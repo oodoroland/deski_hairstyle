@@ -1,0 +1,16 @@
+node_modules/
+.pnpm-store/
+
+.env
+.env.*
+!.env.example
+
+.next/
+dist/
+build/
+coverage/
+
+*.log
+.DS_Store
+
+docker-data/
