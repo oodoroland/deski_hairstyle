@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Store {
+    id     String    @id @default(uuid()) @db.Uuid
+    name   String
+    singleton Boolean @unique @default(true)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    users User[]
+}
+
+model User {
+    id    String @id @default(uuid()) @db.Uuid
+    email String @unique
+    passwordHash String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    storeId String @db.Uuid
+    store  Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+    sessions Session[]
+
+    @@index([storeId])
+}
+
+
+model Session {
+    id String @id @default(uuid()) @db.Uuid
+    tokenHash String @unique
+    userId String @db.Uuid
+    expiresAt DateTime
+    createdAt DateTime @default(now())
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([expiresAt])
+}
