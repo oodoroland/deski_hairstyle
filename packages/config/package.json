@@ -1,8 +1,8 @@
 {
-  "name": "@deski/config",
-  "version": "1.0.0",
-  "private": true,
-  "exports": {
-    "./typescript/*": "./typescript/*"
-  }
+    "name": "@deski/config",
+    "version": "1.0.0",
+    "private": true,
+    "exports": {
+        "./typescript/*": "./typescript/*"
+    }
 }

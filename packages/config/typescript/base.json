@@ -1,9 +1,10 @@
 {
-    "conpilerOptions": {
+    "compilerOptions": {
         "strict": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
         "resolveJsonModule": true,
-        "esModuleInterop": true
+        "esModuleInterop": true,
+        "noUncheckedIndexedAccess": true
     }
 }

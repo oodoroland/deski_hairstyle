@@ -1,0 +1,75 @@
+/* Design tokens. Components reference these; no raw colours in component CSS. */
+:root {
+    --color-primary: #d0105a;
+    --color-primary-hover: #b30d4d;
+    --color-primary-soft: #fde7ef;
+    --color-text: #16131a;
+    --color-text-muted: #5b5563;
+    --color-text-subtle: #8a8392;
+    --color-text-inverse: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-tinted: #fdf4f7;
+    --color-border: #e3dde3;
+    --color-border-strong: #b9b1ba;
+    --color-danger: #b42318;
+    --color-danger-soft: #fef3f2;
+    --color-focus: #d0105a;
+
+    --font-sans: var(--font-instrument-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 24px;
+
+    --shadow-card: 0 24px 60px -24px rgb(120 20 60 / 0.25), 0 2px 6px rgb(0 0 0 / 0.04);
+    --focus-ring: 0 0 0 3px rgb(208 16 90 / 0.25);
+
+    --transition-fast: 150ms ease;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-text);
+    background: var(--color-surface);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

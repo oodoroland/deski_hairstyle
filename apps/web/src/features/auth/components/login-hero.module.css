@@ -1,0 +1,88 @@
+.hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    overflow: hidden;
+    color: var(--color-text-inverse);
+}
+
+.image {
+    object-fit: cover;
+    object-position: 40% center;
+}
+
+/* Darkens the lower-left so the copy stays readable over the photo. */
+.overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgb(30 12 20 / 0.85) 0%, rgb(30 12 20 / 0.45) 45%, transparent 75%),
+        linear-gradient(to right, rgb(30 12 20 / 0.35), transparent 60%);
+}
+
+.content {
+    position: relative;
+    max-width: 440px;
+    padding: 0 56px clamp(32px, 7vh, 72px);
+}
+
+.eyebrow {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.title {
+    margin-top: 18px;
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, min(3.4vw, 5vh), 3rem);
+    font-weight: 700;
+    line-height: 1.12;
+    text-wrap: balance;
+}
+
+.description {
+    margin-top: 18px;
+    font-size: 1.0625rem;
+    color: rgb(255 255 255 / 0.9);
+}
+
+.features {
+    display: flex;
+    gap: 0;
+    margin: clamp(20px, 4vh, 40px) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.feature:first-child {
+    padding-left: 0;
+}
+
+.feature + .feature {
+    border-left: 1px solid rgb(255 255 255 / 0.3);
+}
+
+.featureIcon {
+    display: grid;
+    place-items: center;
+    width: clamp(46px, 5.5vh, 56px);
+    height: clamp(46px, 5.5vh, 56px);
+    border: 1px solid rgb(232 196 160 / 0.7);
+    border-radius: 14px;
+    color: #f1d3b3;
+    background: rgb(255 255 255 / 0.06);
+}

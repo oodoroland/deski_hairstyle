@@ -1,0 +1,68 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "oxc", "import", "react", "nextjs", "vitest"],
+    "categories": {
+        "correctness": "error"
+    },
+    "ignorePatterns": [
+        "**/generated/**",
+        "**/.next/**",
+        "**/dist/**",
+        "**/next-env.d.ts",
+        "**/test-results/**",
+        "**/playwright-report/**"
+    ],
+    "rules": {
+        "max-lines": [
+            "error",
+            {
+                "max": 250,
+                "skipBlankLines": false,
+                "skipComments": false
+            }
+        ],
+        "react/exhaustive-deps": "error",
+        "react/rules-of-hooks": "error",
+        "vitest/expect-expect": [
+            "error",
+            {
+                "assertFunctionNames": ["expect", "**.expect"]
+            }
+        ],
+        "vitest/require-mock-type-parameters": "off"
+    },
+    "overrides": [
+        {
+            "files": ["apps/api/src/modules/**/*-routes.ts"],
+            "rules": {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            {
+                                "group": ["**/lib/prisma*", "**/generated/prisma/**", "@prisma/*"],
+                                "message": "Route files call services; services own database access (ADR-016)."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "files": ["apps/web/**"],
+            "rules": {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            {
+                                "group": ["@prisma/*", "**/apps/api/**", "@deski/api"],
+                                "message": "The web app never imports API code or Prisma (ADR-008)."
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

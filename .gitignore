@@ -14,3 +14,12 @@ coverage/
 .DS_Store
 
 docker-data/
+
+*.tsbuildinfo
+
+# Playwright
+test-results/
+playwright-report/
+
+# Generated Prisma client (rebuilt by postinstall)
+apps/api/src/generated/
