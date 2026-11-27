@@ -14,7 +14,7 @@ export const owner = {
     password: requireEnv("E2E_OWNER_PASSWORD"),
 };
 
-export const API_URL = "http://localhost:4000";
+export const API_URL = `http://localhost:${process.env.E2E_API_PORT ?? "4000"}`;
 export const SESSION_COOKIE = /^(__Host-)?deski_session$/;
 
 export async function fillLogin(page: Page, credentials: { email: string; password: string }) {

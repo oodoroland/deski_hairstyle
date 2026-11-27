@@ -69,6 +69,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
             )}
 
             <Button
+                size="lg"
                 type="submit"
                 icon={LogIn}
                 isLoading={isSubmitting}

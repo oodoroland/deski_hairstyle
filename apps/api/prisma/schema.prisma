@@ -8,40 +8,89 @@ datasource db {
 }
 
 model Store {
-    id     String    @id @default(uuid()) @db.Uuid
-    name   String
-    singleton Boolean @unique @default(true)
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  singleton Boolean  @unique @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    users User[]
+  users User[]
 }
 
 model User {
-    id    String @id @default(uuid()) @db.Uuid
-    email String @unique
-    passwordHash String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-    storeId String @db.Uuid
-    store  Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  storeId String @db.Uuid
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Restrict)
 
-    sessions Session[]
+  sessions Session[]
 
-    @@index([storeId])
+  @@index([storeId])
 }
 
-
 model Session {
-    id String @id @default(uuid()) @db.Uuid
-    tokenHash String @unique
-    userId String @db.Uuid
-    expiresAt DateTime
-    createdAt DateTime @default(now())
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 
-    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-    @@index([userId])
-    @@index([expiresAt])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Category {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String   @unique
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  categoryId String?   @db.Uuid
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  variants ProductVariant[]
+
+  @@index([categoryId])
+  @@index([createdAt, id])
+}
+
+/// A purchasable item. Never deleted (orders will reference it); deactivated instead.
+/// DB-only constraints (see migrations): priceKobo > 0, compareAtPriceKobo > priceKobo,
+/// one default variant per product. Generated SKUs number from "ProductVariant_sku_seq".
+model ProductVariant {
+  id                 String   @id @default(uuid()) @db.Uuid
+  /// Generated as <initials>-<number> (e.g. BS-0042) unless the owner sets one. Never changes on rename.
+  sku                String   @unique
+  /// Ordered [{ name, value }] pairs, e.g. [{ "name": "Length", "value": "16 inch" }].
+  options            Json     @default("[]")
+  priceKobo          Int
+  /// "Old price" shown crossed out on the storefront. Must be higher than priceKobo.
+  compareAtPriceKobo Int?
+  isDefault          Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
 }

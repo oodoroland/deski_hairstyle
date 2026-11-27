@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api-error";
 import { getCurrentUser } from "../auth-api";
@@ -16,8 +16,16 @@ type SessionState =
 export function useSessionGuard(): SessionState {
     const router = useRouter();
     const pathname = usePathname();
+    const pathRef = useRef(pathname);
     const [state, setState] = useState<SessionState>({ status: "loading" });
 
+    useEffect(() => {
+        pathRef.current = pathname;
+    });
+
+    // Checked once per dashboard visit, not on every navigation inside it: re-checking
+    // would unmount the page on each click. Expired sessions surface as 401s on the
+    // next API call (useApiResource redirects).
     useEffect(() => {
         const controller = new AbortController();
 
@@ -26,14 +34,14 @@ export function useSessionGuard(): SessionState {
             .catch((error: unknown) => {
                 if (controller.signal.aborted) return;
                 if (error instanceof ApiError && error.isUnauthorized) {
-                    router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+                    router.replace(`/login?next=${encodeURIComponent(pathRef.current)}`);
                     return;
                 }
                 setState({ status: "error" });
             });
 
         return () => controller.abort();
-    }, [router, pathname]);
+    }, [router]);
 
     return state;
 }

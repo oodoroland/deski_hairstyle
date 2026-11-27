@@ -3,7 +3,9 @@ import { LoaderCircle, type LucideIcon } from "lucide-react";
 import styles from "./button.module.css";
 
 type ButtonProps = ComponentProps<"button"> & {
-    variant?: "primary";
+    variant?: "primary" | "secondary" | "danger";
+    /** `lg` for standalone forms (login); `md` inside the dashboard. */
+    size?: "md" | "lg";
     icon?: LucideIcon;
     isLoading?: boolean;
     fullWidth?: boolean;
@@ -11,6 +13,7 @@ type ButtonProps = ComponentProps<"button"> & {
 
 export function Button({
     variant = "primary",
+    size = "md",
     icon: Icon,
     isLoading = false,
     fullWidth = false,
@@ -23,6 +26,7 @@ export function Button({
     const classes = [
         styles.button,
         styles[variant],
+        styles[size],
         fullWidth ? styles.fullWidth : "",
         className ?? "",
     ]
@@ -41,7 +45,7 @@ export function Button({
             {LeadingIcon && (
                 <LeadingIcon
                     className={isLoading ? styles.spinner : undefined}
-                    size={20}
+                    size={size === "lg" ? 20 : 18}
                     strokeWidth={2}
                     aria-hidden
                 />

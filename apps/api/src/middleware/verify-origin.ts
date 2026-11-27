@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { errors } from "../lib/errors.js";
+import { env } from "../lib/env.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -12,6 +13,14 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 export function verifyOrigin(allowedOrigin: string): RequestHandler {
     return (req, _res, next) => {
         if (SAFE_METHODS.has(req.method)) return next();
+
+        const origin = req.get("Origin");
+
+        // Allow non-browser clients during development.
+        if (env.NODE_ENV === "development" && !origin) {
+            return next();
+        }
+
         if (req.get("Origin") !== allowedOrigin) return next(errors.forbiddenOrigin());
         next();
     };

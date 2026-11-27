@@ -5,7 +5,7 @@ import { validateSession } from "./session-service.js";
 
 /**
  * Authenticates the request from the session cookie and exposes
- * `res.locals.auth`. Mount once per router, never per route (docs/plan.md).
+ * `res.locals.auth`. Mount once per router, never per route
  */
 export const requireAuth: RequestHandler = async (req, res, next) => {
     const token = readSessionCookie(req.cookies);

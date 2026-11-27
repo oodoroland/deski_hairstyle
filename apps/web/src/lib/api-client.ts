@@ -34,6 +34,7 @@ export async function apiRequest(
             response.status,
             parsed?.code ?? "HTTP_ERROR",
             parsed?.message ?? `Request failed with status ${response.status}.`,
+            parsed?.fields,
         );
     }
 

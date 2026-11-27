@@ -28,7 +28,7 @@ test.describe("admin sign-in", () => {
     }) => {
         await signIn(page);
         await expect(page).toHaveURL("/dashboard");
-        await expect(page.getByText(`Signed in as ${owner.email.toLowerCase()}`)).toBeVisible();
+        await expect(page.getByText(owner.email.toLowerCase())).toBeVisible();
 
         const cookie = await sessionCookie(page);
         expect(cookie?.httpOnly).toBe(true);

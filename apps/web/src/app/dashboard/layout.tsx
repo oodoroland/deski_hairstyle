@@ -2,10 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { logout } from "@/features/auth/auth-api";
 import { useSessionGuard } from "@/features/auth/hooks/use-session-guard";
+import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
 
 export default function DashboardLayout({ children }: Readonly<{ children: ReactNode }>) {
     const router = useRouter();
@@ -37,15 +36,13 @@ export default function DashboardLayout({ children }: Readonly<{ children: React
     }
 
     return (
-        <div>
-            <header>
-                <p>Signed in as {session.user.email}</p>
-                <Button icon={LogOut} onClick={handleLogout} isLoading={isLoggingOut}>
-                    {isLoggingOut ? "Signing out…" : "Sign out"}
-                </Button>
-                {logoutError && <p role="alert">{logoutError}</p>}
-            </header>
-            <main>{children}</main>
-        </div>
+        <DashboardShell
+            email={session.user.email}
+            onLogout={handleLogout}
+            isLoggingOut={isLoggingOut}
+            logoutError={logoutError}
+        >
+            {children}
+        </DashboardShell>
     );
 }

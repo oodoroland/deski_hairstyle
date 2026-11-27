@@ -8,8 +8,11 @@ import { defineConfig, devices } from "@playwright/test";
  * E2E_OWNER_EMAIL / E2E_OWNER_PASSWORD set to its credentials.
  */
 const isCI = Boolean(process.env.CI);
-const WEB_URL = "http://localhost:3000";
-const API_URL = "http://localhost:4000";
+// Override to run alongside local dev servers, e.g. E2E_WEB_PORT=3100 E2E_API_PORT=4100.
+const WEB_PORT = process.env.E2E_WEB_PORT ?? "3000";
+const API_PORT = process.env.E2E_API_PORT ?? "4000";
+const WEB_URL = `http://localhost:${WEB_PORT}`;
+const API_URL = `http://localhost:${API_PORT}`;
 
 export default defineConfig({
     testDir: "./e2e",
@@ -31,10 +34,11 @@ export default defineConfig({
             url: `${API_URL}/health/live`,
             reuseExistingServer: !isCI,
             timeout: 60_000,
+            env: { PORT: API_PORT, WEB_ORIGIN: WEB_URL },
         },
         {
             // Production build: catches issues `next dev` hides.
-            command: "pnpm build && pnpm start --port 3000",
+            command: `pnpm build && pnpm start --port ${WEB_PORT}`,
             url: `${WEB_URL}/login`,
             reuseExistingServer: !isCI,
             timeout: 180_000,

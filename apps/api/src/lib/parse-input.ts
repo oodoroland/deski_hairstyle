@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 import { errors, type FieldErrors } from "./errors.js";
 
 /**
@@ -16,4 +16,16 @@ export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.in
         fields[key] ??= issue.message;
     }
     throw errors.validation(fields);
+}
+
+const uuidSchema = z.uuid();
+
+/**
+ * Route ids are UUIDs. A malformed id cannot match any row, so it is a 404,
+ * not a 400, and it never reaches Prisma (which would throw a 500).
+ */
+export function parseId(value: unknown): string {
+    const result = uuidSchema.safeParse(value);
+    if (!result.success) throw errors.notFound();
+    return result.data;
 }

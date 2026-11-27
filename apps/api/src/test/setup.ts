@@ -2,7 +2,9 @@ import { afterAll, beforeEach } from "vitest";
 import { prisma } from "../lib/prisma.js";
 
 beforeEach(async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "Session", "User", "Store" RESTART IDENTITY CASCADE');
+    await prisma.$executeRawUnsafe(
+        'TRUNCATE "ProductVariant", "Product", "Category", "Session", "User", "Store" RESTART IDENTITY CASCADE',
+    );
 });
 
 afterAll(async () => {

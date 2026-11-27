@@ -52,3 +52,18 @@ export function sessionCookieFrom(setCookie: string | string[] | undefined): str
 export function rawSetCookie(setCookie: string | string[] | undefined): string {
     return [setCookie ?? []].flat().find((value) => value.startsWith(`${SESSION_COOKIE}=`)) ?? "";
 }
+
+/** Creates the owner, signs in, and returns request builders with cookie and Origin set. */
+export async function signedInOwner(app: Express) {
+    await createTestOwner();
+    const cookie = await loginAs(app);
+    const withAuth = (req: request.Test) => req.set("Cookie", cookie).set("Origin", WEB_ORIGIN);
+    return {
+        get: (path: string) => withAuth(request(app).get(path)),
+        post: (path: string, body?: object) => withAuth(request(app).post(path)).send(body),
+        patch: (path: string, body?: object) => withAuth(request(app).patch(path)).send(body),
+        delete: (path: string) => withAuth(request(app).delete(path)),
+    };
+}
+
+export type OwnerClient = Awaited<ReturnType<typeof signedInOwner>>;

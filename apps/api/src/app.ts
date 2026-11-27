@@ -7,6 +7,7 @@ import { prisma } from "./lib/prisma.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { requestLogger } from "./middleware/request-logger.js";
 import { verifyOrigin } from "./middleware/verify-origin.js";
+import { createAdminRouter } from "./modules/admin/admin-router.js";
 import { createAuthRouter } from "./modules/auth/auth-routes.js";
 import { createHealthRouter, type DatabaseCheck } from "./modules/health/health-routes.js";
 
@@ -27,7 +28,7 @@ export function createApp({ checkDatabase = defaultDatabaseCheck }: AppOptions =
     app.use(helmet());
     app.use("/health", createHealthRouter(checkDatabase));
 
-    // Future: mount /webhooks/* here, before the origin check and JSON parser (ADR-004).
+    // Future: mount /webhooks/* here, before the origin check and JSON parser.
 
     app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
     app.use(verifyOrigin(env.WEB_ORIGIN));
@@ -35,6 +36,7 @@ export function createApp({ checkDatabase = defaultDatabaseCheck }: AppOptions =
     app.use(express.json({ limit: "100kb" }));
 
     app.use("/auth", createAuthRouter());
+    app.use("/admin", createAdminRouter());
 
     app.use(notFoundHandler);
     app.use(errorHandler);

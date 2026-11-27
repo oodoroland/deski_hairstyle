@@ -1,0 +1,18 @@
+/* A link styled as the primary button: navigation stays a real link. */
+.primaryLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.primaryLink:hover {
+    background: var(--color-primary-hover);
+}
