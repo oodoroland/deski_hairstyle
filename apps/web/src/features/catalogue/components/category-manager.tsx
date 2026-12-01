@@ -4,32 +4,29 @@ import { useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SkeletonRows } from "@/components/ui/skeleton";
+import table from "@/components/ui/table.module.css";
 import { TextField } from "@/components/ui/text-field";
 import { errorMessage } from "@/lib/api-error";
-import { useApiResource } from "@/lib/use-api-resource";
-import { createCategory, listCategories } from "../catalogue-api";
+import { useCategories, useCreateCategory } from "../catalogue-queries";
 import { CategoryRow } from "./category-row";
 import styles from "./catalogue.module.css";
 
 export function CategoryManager() {
-    const { state, reload } = useApiResource("categories", listCategories);
+    const categories = useCategories();
+    const createCategory = useCreateCategory();
     const [name, setName] = useState("");
     const [error, setError] = useState("");
-    const [isSaving, setIsSaving] = useState(false);
 
     async function handleAdd(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!name.trim() || isSaving) return;
-        setIsSaving(true);
+        if (!name.trim() || createCategory.isPending) return;
         setError("");
         try {
-            await createCategory(name.trim());
+            await createCategory.mutateAsync([name.trim()]);
             setName("");
-            reload();
         } catch (caught) {
             setError(errorMessage(caught));
-        } finally {
-            setIsSaving(false);
         }
     }
 
@@ -45,28 +42,31 @@ export function CategoryManager() {
                         placeholder="e.g. Lace wigs"
                     />
                 </div>
-                <Button type="submit" icon={Plus} isLoading={isSaving} disabled={!name.trim()}>
+                <Button
+                    type="submit"
+                    icon={Plus}
+                    isLoading={createCategory.isPending}
+                    disabled={!name.trim()}
+                >
                     Add category
                 </Button>
             </form>
 
             {error && <Alert>{error}</Alert>}
 
-            {state.status === "loading" && <p aria-busy="true">Loading categories…</p>}
-            {state.status === "error" && (
+            {categories.isError ? (
                 <Alert
                     action={
-                        <Button variant="secondary" onClick={reload}>
+                        <Button variant="secondary" onClick={() => categories.refetch()}>
                             Retry
                         </Button>
                     }
                 >
-                    {state.message}
+                    {errorMessage(categories.error)}
                 </Alert>
-            )}
-            {state.status === "ready" && (
-                <div className={styles.tableWrap}>
-                    <table className={styles.table}>
+            ) : (
+                <div className={table.wrap}>
+                    <table className={table.table} aria-busy={categories.isPending}>
                         <thead>
                             <tr>
                                 <th scope="col">Name</th>
@@ -77,19 +77,17 @@ export function CategoryManager() {
                             </tr>
                         </thead>
                         <tbody>
-                            {state.data.items.length === 0 ? (
+                            {categories.isPending ? (
+                                <SkeletonRows columns={3} rows={4} label="Loading categories" />
+                            ) : categories.data.items.length === 0 ? (
                                 <tr>
-                                    <td colSpan={3} className={styles.empty}>
+                                    <td colSpan={3} className={table.empty}>
                                         No categories yet.
                                     </td>
                                 </tr>
                             ) : (
-                                state.data.items.map((category) => (
-                                    <CategoryRow
-                                        key={category.id}
-                                        category={category}
-                                        onChanged={reload}
-                                    />
+                                categories.data.items.map((category) => (
+                                    <CategoryRow key={category.id} category={category} />
                                 ))
                             )}
                         </tbody>

@@ -1,0 +1,114 @@
+/* Bottom right on wide screens; top on phones so the form's bottom bar stays visible. */
+.region {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 10px 12px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow:
+        0 12px 32px -12px rgb(0 0 0 / 0.25),
+        0 2px 6px rgb(0 0 0 / 0.06);
+    pointer-events: auto;
+    animation: enter 180ms ease-out;
+}
+
+.toast[data-kind="success"] {
+    --tone: var(--color-success);
+    --tone-soft: var(--color-success-soft);
+}
+
+.toast[data-kind="error"] {
+    --tone: var(--color-danger);
+    --tone-soft: var(--color-danger-soft);
+}
+
+/* The icon carries the meaning: a small tinted circle, no coloured edge. */
+.icon {
+    flex-shrink: 0;
+    box-sizing: content-box;
+    padding: 6px;
+    border-radius: 50%;
+    background: var(--tone-soft);
+    color: var(--tone);
+}
+
+.text {
+    flex: 1;
+    min-width: 0;
+    padding-top: 6px;
+}
+
+.title {
+    font-weight: 600;
+}
+
+.description {
+    margin-top: 2px;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.close:hover {
+    background: var(--color-surface-tinted);
+    color: var(--color-text);
+}
+
+.close:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (max-width: 640px) {
+    .region {
+        top: 12px;
+        right: 16px;
+        bottom: auto;
+    }
+
+    @keyframes enter {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+    }
+}

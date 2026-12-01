@@ -1,5 +1,6 @@
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { VariantOption } from "./catalogue-schemas.js";
+import type { OptionDefinition } from "./product-options.js";
 
 /** Selects and mappers shared by product and variant services (admin shapes). */
 export const variantSelect = {
@@ -8,6 +9,8 @@ export const variantSelect = {
     options: true,
     priceKobo: true,
     compareAtPriceKobo: true,
+    costPriceKobo: true,
+    onHand: true,
     isDefault: true,
     isActive: true,
 } satisfies Prisma.ProductVariantSelect;
@@ -17,6 +20,11 @@ export const productDetailSelect = {
     name: true,
     slug: true,
     description: true,
+    features: true,
+    tags: true,
+    status: true,
+    publishAt: true,
+    options: true,
     createdAt: true,
     updatedAt: true,
     category: { select: { id: true, name: true } },
@@ -29,6 +37,8 @@ type VariantRow = {
     options: unknown;
     priceKobo: number;
     compareAtPriceKobo: number | null;
+    costPriceKobo: number | null;
+    onHand: number;
     isDefault: boolean;
     isActive: boolean;
 };
@@ -38,14 +48,11 @@ export function toVariant(row: VariantRow) {
     return { ...row, options: row.options as VariantOption[] };
 }
 
-export function toProductDetail<T extends { variants: VariantRow[] }>(row: T) {
-    return { ...row, variants: row.variants.map(toVariant) };
-}
-
-/** Order-insensitive, case-insensitive identity of a variant's options. */
-export function optionsKey(options: VariantOption[]): string {
-    return options
-        .map((o) => `${o.name.toLowerCase()}=${o.value.toLowerCase()}`)
-        .sort()
-        .join("|");
+/** `options` is written only by the services from validated variants (ADR-021). */
+export function toProductDetail<T extends { options: unknown; variants: VariantRow[] }>(row: T) {
+    return {
+        ...row,
+        options: row.options as OptionDefinition[],
+        variants: row.variants.map(toVariant),
+    };
 }

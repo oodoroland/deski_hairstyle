@@ -87,6 +87,32 @@ textarea.input {
     color: var(--color-text-muted);
 }
 
-select.input {
+.select {
+    padding-right: 44px;
+    appearance: none;
     cursor: pointer;
+}
+
+.selectIcon {
+    position: absolute;
+    right: 14px;
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.labelRow {
+    display: flex;
+    gap: 4px;
+}
+
+.required {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+.counter {
+    margin-top: -4px;
+    color: var(--color-text-subtle);
+    font-size: 0.8125rem;
+    text-align: right;
 }

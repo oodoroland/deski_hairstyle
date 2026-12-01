@@ -1,43 +1,95 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { TextAreaField } from "@/components/ui/textarea-field";
+import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { TextField } from "@/components/ui/text-field";
-import { deleteProduct, updateProduct } from "../catalogue-api";
-import type { Product } from "../catalogue-schemas";
+import { useStepParam } from "@/lib/use-step-param";
+import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes-warning";
+import { useDeleteProduct, useProductTags, useUpdateProduct } from "../catalogue-queries";
+import { MAX_DESCRIPTION_TEXT, MAX_FEATURES, MAX_TAGS, type Product } from "../catalogue-schemas";
+import { useFieldErrors } from "@/lib/use-field-errors";
 import { apiErrors, type FormErrors } from "../form-errors";
+import { EDIT_STEPS, type EditStepId } from "../product-form-steps";
 import { CategorySelect } from "./category-select";
-import styles from "./catalogue.module.css";
+import { preventEnterSubmit } from "./product-create-form";
+import { MediaStep } from "./product-create-steps";
+import { ProductFormLayout } from "./product-form-layout";
+import { PublishCard, publishChoiceFrom, toPublishFields } from "./publish-card";
+import { PublishChecklist, type ChecklistItem } from "./publish-checklist";
+import { TagInput } from "./tag-input";
+import { VariantList } from "./variant-list";
+import styles from "./product-form.module.css";
 
-type ProductDetailsFormProps = { product: Product; onSaved: () => void };
-
-export function ProductDetailsForm({ product, onSaved }: ProductDetailsFormProps) {
+/** Edit a product in the same steps as adding one: details, media, then its variants. */
+export function ProductDetailsForm({ product }: { product: Product }) {
+    const formId = useId();
     const router = useRouter();
+    const updateProduct = useUpdateProduct();
+    const deleteProduct = useDeleteProduct();
+    const tagSuggestions = useProductTags().data?.items ?? [];
+    const [step, setStep] = useStepParam(EDIT_STEPS);
     const [name, setName] = useState(product.name);
-    const [description, setDescription] = useState(product.description);
     const [categoryId, setCategoryId] = useState(product.category?.id ?? "");
-    const [errors, setErrors] = useState<FormErrors>({});
+    const [description, setDescription] = useState(product.description);
+    const [features, setFeatures] = useState(product.features);
+    const [tags, setTags] = useState(product.tags);
+    const [publish, setPublish] = useState(() => publishChoiceFrom(product));
+    const { errors, setErrors, clear } = useFieldErrors<FormErrors>();
+    /** Changing a field clears its error straight away. */
+    const edit =
+        <T,>(setter: (value: T) => void, field: string) =>
+        (value: T) => {
+            setter(value);
+            clear(field);
+        };
     const [status, setStatus] = useState<"idle" | "saving" | "saved" | "deleting">("idle");
+
+    const saved = publishChoiceFrom(product);
+    const isDirty =
+        name !== product.name ||
+        categoryId !== (product.category?.id ?? "") ||
+        description !== product.description ||
+        features.join("\n") !== product.features.join("\n") ||
+        tags.join("\n") !== product.tags.join("\n") ||
+        publish.mode !== saved.mode ||
+        publish.scheduledFor !== saved.scheduledFor;
+    useUnsavedChangesWarning(isDirty && status !== "saving");
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!name.trim()) return setErrors({ name: "Name is required." });
-        setErrors({});
+        const invalid: FormErrors = {};
+        if (!name.trim()) invalid.name = "Name is required.";
+        if (publish.mode === "schedule" && !publish.scheduledFor) {
+            invalid.publishAt = "Choose a date and time.";
+        }
+        setErrors(invalid);
+        if (invalid.name) setStep("details");
+        if (Object.keys(invalid).length > 0) return;
+
         setStatus("saving");
         try {
-            await updateProduct(product.id, {
-                name: name.trim(),
-                description: description.trim(),
-                categoryId: categoryId || null,
-            });
+            await updateProduct.mutateAsync([
+                product.id,
+                {
+                    name: name.trim(),
+                    description,
+                    features,
+                    tags,
+                    categoryId: categoryId || null,
+                    ...toPublishFields(publish),
+                },
+            ]);
             setStatus("saved");
-            onSaved();
         } catch (caught) {
-            setErrors(apiErrors(caught));
+            const failed = apiErrors(caught);
+            setErrors(failed);
+            if (Object.keys(failed).some((field) => field !== "form" && field !== "publishAt")) {
+                setStep("details");
+            }
             setStatus("idle");
         }
     }
@@ -46,7 +98,7 @@ export function ProductDetailsForm({ product, onSaved }: ProductDetailsFormProps
         if (!window.confirm(`Delete "${product.name}" and all its variants?`)) return;
         setStatus("deleting");
         try {
-            await deleteProduct(product.id);
+            await deleteProduct.mutateAsync([product.id]);
             router.push("/dashboard/products");
         } catch (caught) {
             setErrors(apiErrors(caught));
@@ -54,45 +106,115 @@ export function ProductDetailsForm({ product, onSaved }: ProductDetailsFormProps
         }
     }
 
-    return (
-        <form className={`${styles.card} ${styles.stack}`} onSubmit={handleSubmit} noValidate>
-            <h2 className={styles.sectionTitle}>Details</h2>
-            {errors.form && <Alert>{errors.form}</Alert>}
-            <TextField
-                label="Name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                maxLength={120}
-                error={errors.name}
-                required
-            />
-            <CategorySelect value={categoryId} onChange={setCategoryId} error={errors.categoryId} />
-            <TextAreaField
-                label="Description"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                maxLength={5000}
-                error={errors.description}
-            />
-            <div className={styles.row}>
-                <Button type="submit" icon={Save} isLoading={status === "saving"}>
-                    Save details
-                </Button>
-                {status === "saved" && (
-                    <span role="status" className={styles.muted}>
-                        Saved.
-                    </span>
-                )}
-                <Button
-                    variant="danger"
-                    icon={Trash2}
-                    onClick={handleDelete}
-                    isLoading={status === "deleting"}
-                    className={styles.pushRight}
-                >
-                    Delete product
-                </Button>
+    const activeVariants = product.variants.filter((variant) => variant.isActive).length;
+    const checklist: ChecklistItem<EditStepId>[] = [
+        { label: "Name", done: Boolean(name.trim()), required: true, step: "details" },
+        { label: "Description", done: Boolean(description), required: false, step: "details" },
+        { label: "Images", done: false, required: false, step: "media" },
+        {
+            label: `${activeVariants} active variant${activeVariants === 1 ? "" : "s"}`,
+            done: activeVariants > 0,
+            required: true,
+            step: "variants",
+        },
+    ];
+    const detailsHaveErrors = Object.keys(errors).some((f) => f !== "form" && f !== "publishAt");
+
+    const details = (
+        <form id={formId} onSubmit={handleSubmit} onKeyDown={preventEnterSubmit} noValidate>
+            <div className={styles.stepCard}>
+                <h2 className={styles.cardHeader}>Product Details</h2>
+                <div className={styles.cardBody}>
+                    <TextField
+                        label="Product Name"
+                        value={name}
+                        onChange={(event) => edit(setName, "name")(event.target.value)}
+                        maxLength={120}
+                        error={errors.name}
+                        required
+                    />
+                    <CategorySelect
+                        value={categoryId}
+                        onChange={edit(setCategoryId, "categoryId")}
+                        error={errors.categoryId}
+                    />
+                    <RichTextEditor
+                        label="Product Description"
+                        defaultValue={product.description}
+                        onChange={edit(setDescription, "description")}
+                        maxLength={MAX_DESCRIPTION_TEXT}
+                        error={errors.description}
+                    />
+                    <TagInput
+                        label="Key Features"
+                        values={features}
+                        onChange={edit(setFeatures, "features")}
+                        max={MAX_FEATURES}
+                        maxLength={80}
+                        placeholder="Add feature…"
+                        error={errors.features}
+                    />
+                    <TagInput
+                        label="Tags"
+                        values={tags}
+                        onChange={edit(setTags, "tags")}
+                        max={MAX_TAGS}
+                        maxLength={30}
+                        placeholder="Add tag…"
+                        suggestions={tagSuggestions}
+                        error={errors.tags}
+                    />
+                </div>
             </div>
         </form>
+    );
+
+    const saveButton = (
+        <Button type="submit" form={formId} isLoading={status === "saving"}>
+            Save changes
+        </Button>
+    );
+
+    return (
+        <ProductFormLayout
+            current={step}
+            onStepChange={setStep}
+            steps={[
+                { id: "details", label: "Details", hasError: detailsHaveErrors, content: details },
+                { id: "media", label: "Media", content: <MediaStep /> },
+                { id: "variants", label: "Variants", content: <VariantList product={product} /> },
+            ]}
+            aside={
+                <PublishCard
+                    title="Visibility"
+                    wording="edit"
+                    value={publish}
+                    onChange={edit(setPublish, "publishAt")}
+                    isSaving={status === "saving"}
+                    error={errors.publishAt}
+                    alert={errors.form ? <Alert>{errors.form}</Alert> : null}
+                    submitLabel="Save changes"
+                    formId={formId}
+                >
+                    <PublishChecklist items={checklist} onOpenStep={setStep} />
+                    <Button
+                        variant="danger"
+                        icon={Trash2}
+                        onClick={handleDelete}
+                        isLoading={status === "deleting"}
+                    >
+                        Delete product
+                    </Button>
+                </PublishCard>
+            }
+            mobileBar={
+                <>
+                    <p className={styles.barStatus}>
+                        {isDirty ? "Unsaved changes" : "No unsaved changes"}
+                    </p>
+                    {saveButton}
+                </>
+            }
+        />
     );
 }

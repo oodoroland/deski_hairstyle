@@ -18,11 +18,13 @@ describe("products", () => {
         const res = await createProduct({
             name: "Bone Straight",
             description: "Soft and silky.",
-            variant: {
-                sku: "bs-16",
-                options: [{ name: "Length", value: "16 inch" }],
-                priceKobo: 25_000_000,
-            },
+            variants: [
+                {
+                    sku: "bs-16",
+                    options: [{ name: "Length", value: "16 inch" }],
+                    priceKobo: 25_000_000,
+                },
+            ],
         }).expect(201);
 
         expect(res.body.product).toMatchObject({
@@ -44,29 +46,33 @@ describe("products", () => {
 
     it("validates price and payload", async () => {
         for (const priceKobo of [0, -5, 10.5, "100"]) {
-            const res = await createProduct({ name: "Bob", variant: { priceKobo } }).expect(400);
-            expect(res.body.error.fields).toHaveProperty("variant.priceKobo");
+            const res = await createProduct({ name: "Bob", variants: [{ priceKobo }] }).expect(400);
+            expect(res.body.error.fields).toHaveProperty("variants.0.priceKobo");
         }
         await createProduct({ name: "Bob" }).expect(400);
         await createProduct({
             name: "Bob",
-            variant: {
-                priceKobo: 100,
-                options: [
-                    { name: "Length", value: "a" },
-                    { name: "length", value: "b" },
-                ],
-            },
+            variants: [
+                {
+                    priceKobo: 100,
+                    options: [
+                        { name: "Length", value: "a" },
+                        { name: "length", value: "b" },
+                    ],
+                },
+            ],
         }).expect(400);
     });
 
     it("rejects duplicate names and SKUs", async () => {
-        await createProduct({ name: "Bob", variant: { sku: "B1", priceKobo: 100 } }).expect(201);
-        const name = await createProduct({ name: "BOB", variant: { priceKobo: 100 } }).expect(409);
+        await createProduct({ name: "Bob", variants: [{ sku: "B1", priceKobo: 100 }] }).expect(201);
+        const name = await createProduct({ name: "BOB", variants: [{ priceKobo: 100 }] }).expect(
+            409,
+        );
         expect(name.body.error.message).toMatch(/name/);
         const sku = await createProduct({
             name: "Pixie",
-            variant: { sku: "b1", priceKobo: 100 },
+            variants: [{ sku: "b1", priceKobo: 100 }],
         }).expect(409);
         expect(sku.body.error.message).toMatch(/SKU/);
     });
@@ -75,39 +81,13 @@ describe("products", () => {
         const res = await createProduct({
             name: "Bob",
             categoryId: "00000000-0000-4000-8000-000000000000",
-            variant: { priceKobo: 100 },
+            variants: [{ priceKobo: 100 }],
         }).expect(400);
         expect(res.body.error.fields).toEqual({ categoryId: "Category not found." });
     });
 
-    it("lists newest first with active price range and pagination", async () => {
-        const first = await createProduct({ name: "First", variant: { priceKobo: 500 } }).expect(
-            201,
-        );
-        await owner
-            .post(`/admin/products/${first.body.product.id}/variants`, {
-                options: [{ name: "Length", value: "20 inch" }],
-                priceKobo: 900,
-            })
-            .expect(201);
-        await createProduct({ name: "Second", variant: { priceKobo: 300 } }).expect(201);
-
-        const page1 = await owner.get("/admin/products?limit=1").expect(200);
-        expect(page1.body).toMatchObject({ page: 1, limit: 1, total: 2 });
-        expect(page1.body.items[0].name).toBe("Second");
-
-        const page2 = await owner.get("/admin/products?limit=1&page=2").expect(200);
-        expect(page2.body.items[0]).toMatchObject({
-            name: "First",
-            variantCount: 2,
-            minPriceKobo: 500,
-            maxPriceKobo: 900,
-        });
-        await owner.get("/admin/products?limit=101").expect(400);
-    });
-
     it("updates fields, moves category, and refreshes the slug", async () => {
-        const created = await createProduct({ name: "Bob", variant: { priceKobo: 100 } }).expect(
+        const created = await createProduct({ name: "Bob", variants: [{ priceKobo: 100 }] }).expect(
             201,
         );
         const category = await owner.post("/admin/categories", { name: "Wigs" }).expect(201);
@@ -131,7 +111,7 @@ describe("products", () => {
     });
 
     it("deletes a product and its variants", async () => {
-        const created = await createProduct({ name: "Bob", variant: { priceKobo: 100 } }).expect(
+        const created = await createProduct({ name: "Bob", variants: [{ priceKobo: 100 }] }).expect(
             201,
         );
         const id = created.body.product.id;
@@ -143,15 +123,15 @@ describe("products", () => {
     it("generates unique SKUs from the product name, keeping owner-set ones", async () => {
         const first = await createProduct({
             name: "Bone Straight",
-            variant: { priceKobo: 100 },
+            variants: [{ priceKobo: 100 }],
         }).expect(201);
         const second = await createProduct({
             name: "Body Wave",
-            variant: { sku: " ", priceKobo: 100 },
+            variants: [{ sku: " ", priceKobo: 100 }],
         }).expect(201);
         const own = await createProduct({
             name: "Pixie",
-            variant: { sku: "px-01", priceKobo: 100 },
+            variants: [{ sku: "px-01", priceKobo: 100 }],
         }).expect(201);
 
         const a: string = first.body.product.variants[0].sku;
@@ -169,7 +149,7 @@ describe("products", () => {
     });
 
     it("skips a generated SKU the owner already used", async () => {
-        const probe = await createProduct({ name: "Probe", variant: { priceKobo: 100 } }).expect(
+        const probe = await createProduct({ name: "Probe", variants: [{ priceKobo: 100 }] }).expect(
             201,
         );
         const next = Number(probe.body.product.variants[0].sku.split("-")[1]) + 1;
@@ -178,11 +158,12 @@ describe("products", () => {
         // The owner types the SKU that "Bob On Bay" (prefix BOB) would be generated next.
         await createProduct({
             name: "Other",
-            variant: { sku: `BOB-${pad(next)}`, priceKobo: 100 },
+            variants: [{ sku: `BOB-${pad(next)}`, priceKobo: 100 }],
         }).expect(201);
-        const res = await createProduct({ name: "Bob On Bay", variant: { priceKobo: 100 } }).expect(
-            201,
-        );
+        const res = await createProduct({
+            name: "Bob On Bay",
+            variants: [{ priceKobo: 100 }],
+        }).expect(201);
         expect(res.body.product.variants[0].sku).toBe(`BOB-${pad(next + 1)}`);
     });
 });

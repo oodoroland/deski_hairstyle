@@ -1,0 +1,218 @@
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+}
+
+.table th,
+.table td {
+    padding-right: 12px;
+    padding-left: 12px;
+}
+
+.table td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.sortButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.sortIdle {
+    opacity: 0.5;
+}
+
+.actionsHeader {
+    text-align: right;
+}
+
+.productCell {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 200px;
+}
+
+.thumb {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-tinted);
+    color: var(--color-text-subtle);
+}
+
+.productText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.productName {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.productName:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.meta {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.categoryBadge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.price {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.salePrice {
+    color: var(--color-primary);
+}
+
+.oldPrice {
+    color: var(--color-text-subtle);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.stock {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status_in {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.status_low {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.status_out {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.updated {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.rowActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.iconButton {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.iconButton:hover {
+    background: var(--color-surface-tinted);
+    color: var(--color-text);
+}
+
+.danger {
+    color: var(--color-danger);
+}
+
+.danger:hover {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.iconButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.nameRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.listingBadge {
+    padding: 1px 8px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}

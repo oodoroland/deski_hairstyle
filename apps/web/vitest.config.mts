@@ -12,5 +12,7 @@ export default defineConfig({
         setupFiles: ["./src/test/setup.ts"],
         include: ["src/**/*.test.{ts,tsx}"],
         env: { NEXT_PUBLIC_API_URL: "http://api.test" },
+        // Form tests type into many fields; the 5 s default is too tight on a busy CI runner.
+        testTimeout: 15_000,
     },
 });

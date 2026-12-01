@@ -3,6 +3,10 @@ import {
     categoriesResponseSchema,
     categoryResponseSchema,
     productListResponseSchema,
+    productSummaryResponseSchema,
+    tagsResponseSchema,
+    type ProductStatus,
+    type StockStatus,
     productResponseSchema,
     variantResponseSchema,
 } from "./catalogue-schemas";
@@ -10,11 +14,22 @@ import {
 type VariantPayload = {
     priceKobo: number;
     compareAtPriceKobo: number | null;
+    costPriceKobo: number | null;
     /** Omitted: generated on create, unchanged on update. */
     sku?: string;
     options: { name: string; value: string }[];
 };
-type ProductFields = { name: string; description: string; categoryId: string | null };
+type ProductFields = {
+    name: string;
+    /** HTML from the rich-text editor; the API sanitises it. */
+    description: string;
+    features: string[];
+    tags: string[];
+    categoryId: string | null;
+    status: ProductStatus;
+    /** ISO date-time for a scheduled product, else null. */
+    publishAt: string | null;
+};
 type VariantChanges = Partial<VariantPayload & { isActive: boolean; isDefault: true }>;
 
 const optionalSignal = (signal?: AbortSignal) => (signal ? { signal } : {});
@@ -46,9 +61,36 @@ export function deleteCategory(id: string) {
     return apiRequest(`/admin/categories/${id}`, { method: "DELETE" });
 }
 
-export function listProducts(page: number, signal?: AbortSignal) {
-    return apiRequest(`/admin/products?page=${page}&limit=20`, {
+export type ProductFilters = {
+    page: number;
+    q: string;
+    categoryId: string;
+    status: StockStatus | "";
+    sort: "name" | "updated";
+    dir: "asc" | "desc";
+};
+
+export const PRODUCTS_PER_PAGE = 20;
+
+export function listProducts(filters: ProductFilters, signal?: AbortSignal) {
+    const params = new URLSearchParams({
+        page: String(filters.page),
+        limit: String(PRODUCTS_PER_PAGE),
+        sort: filters.sort,
+        dir: filters.dir,
+    });
+    if (filters.q) params.set("q", filters.q);
+    if (filters.categoryId) params.set("categoryId", filters.categoryId);
+    if (filters.status) params.set("status", filters.status);
+    return apiRequest(`/admin/products?${params}`, {
         schema: productListResponseSchema,
+        ...optionalSignal(signal),
+    });
+}
+
+export function getProductSummary(signal?: AbortSignal) {
+    return apiRequest("/admin/products/summary", {
+        schema: productSummaryResponseSchema,
         ...optionalSignal(signal),
     });
 }
@@ -60,7 +102,12 @@ export function getProduct(id: string, signal?: AbortSignal) {
     });
 }
 
-export function createProduct(fields: ProductFields & { variant: VariantPayload }) {
+export type NewVariant = VariantPayload & { openingStock: number };
+
+/** variants in display order; defaultIndex picks the one shown first in the shop. */
+export function createProduct(
+    fields: ProductFields & { variants: NewVariant[]; defaultIndex: number },
+) {
     return apiRequest("/admin/products", {
         method: "POST",
         json: fields,
@@ -80,11 +127,20 @@ export function deleteProduct(id: string) {
     return apiRequest(`/admin/products/${id}`, { method: "DELETE" });
 }
 
-export function addVariant(productId: string, variant: VariantPayload) {
+export function addVariant(productId: string, variant: NewVariant) {
     return apiRequest(`/admin/products/${productId}/variants`, {
         method: "POST",
         json: variant,
         schema: variantResponseSchema,
+    });
+}
+
+/** A new option on every existing variant, each getting `value`. Returns the product. */
+export function addOption(productId: string, option: { name: string; value: string }) {
+    return apiRequest(`/admin/products/${productId}/options`, {
+        method: "POST",
+        json: option,
+        schema: productResponseSchema,
     });
 }
 
@@ -93,5 +149,12 @@ export function updateVariant(productId: string, variantId: string, changes: Var
         method: "PATCH",
         json: changes,
         schema: variantResponseSchema,
+    });
+}
+
+export function listTags(signal?: AbortSignal) {
+    return apiRequest("/admin/products/tags", {
+        schema: tagsResponseSchema,
+        ...optionalSignal(signal),
     });
 }

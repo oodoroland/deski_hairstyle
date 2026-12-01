@@ -6,14 +6,17 @@ import { apiErrors, zodErrors } from "./form-errors";
 describe("form errors", () => {
     it("maps API field paths onto form fields", () => {
         const error = new ApiError(400, "VALIDATION_FAILED", "The request is invalid.", {
-            "variant.priceKobo": "Price is too high.",
+            priceKobo: "Price is too high.",
             "options.1.value": "Required.",
             categoryId: "Category not found.",
+            "variants.2.compareAtPriceKobo": "Must be higher.",
+            defaultIndex: "Choose one.",
         });
         expect(apiErrors(error)).toEqual({
             price: "Price is too high.",
             options: "Required.",
             categoryId: "Category not found.",
+            "variants.2.compareAtPrice": "Must be higher.",
         });
     });
 
@@ -27,8 +30,10 @@ describe("form errors", () => {
     it("validates the variant form and builds kobo", () => {
         const ok = variantFormSchema.safeParse({
             price: "25,000.50",
-            oldPrice: "30000",
+            compareAtPrice: "30000",
+            costPrice: "18,000",
             sku: " ",
+            openingStock: "4",
             options: [
                 { name: "Length", value: "16" },
                 { name: "", value: "" },
@@ -36,39 +41,53 @@ describe("form errors", () => {
         });
         expect(ok.success && ok.data).toEqual({
             price: 2_500_050,
-            oldPrice: 3_000_000,
+            compareAtPrice: 3_000_000,
+            costPrice: 1_800_000,
             sku: "",
+            openingStock: 4,
             options: [{ name: "Length", value: "16" }],
         });
 
         const bad = variantFormSchema.safeParse({
             price: "free",
-            oldPrice: "",
+            compareAtPrice: "",
+            costPrice: "0",
             sku: "",
+            openingStock: "-1",
             options: [{ name: "Length", value: "" }],
         });
         expect(bad.success ? {} : zodErrors(bad.error)).toEqual({
             price: "Enter a price like 25000 or 25000.50.",
+            costPrice: "Enter a price like 25000 or 25000.50.",
+            openingStock: "Enter a whole number from 0 to 10000.",
             options: "Each option needs a name and a value.",
         });
     });
 
-    it("requires the old price to be above the price", () => {
+    it("requires the compare-at price to be above the price", () => {
         const result = variantFormSchema.safeParse({
             price: "300",
-            oldPrice: "300",
+            compareAtPrice: "300",
+            costPrice: "",
             sku: "",
+            openingStock: "",
             options: [],
         });
         expect(result.success ? {} : zodErrors(result.error)).toEqual({
-            oldPrice: "Old price must be higher than the price.",
+            compareAtPrice: "Compare-at price must be higher than the price.",
         });
         expect(
             apiErrors(
                 new ApiError(400, "VALIDATION_FAILED", "Invalid.", {
-                    compareAtPriceKobo: "Old price must be higher than the price.",
+                    compareAtPriceKobo: "Compare-at price must be higher than the price.",
+                    costPriceKobo: "Must be greater than zero.",
+                    "features.2": "At most 80 characters.",
                 }),
             ),
-        ).toEqual({ oldPrice: "Old price must be higher than the price." });
+        ).toEqual({
+            compareAtPrice: "Compare-at price must be higher than the price.",
+            costPrice: "Must be greater than zero.",
+            features: "At most 80 characters.",
+        });
     });
 });

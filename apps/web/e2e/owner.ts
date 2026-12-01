@@ -30,3 +30,11 @@ export async function signIn(page: Page, options: { rememberMe?: boolean; next?:
     }
     await page.getByRole("button", { name: "Sign In" }).click();
 }
+
+/** Opens a step of the add/edit product form from the step bar (steps never lock). */
+export async function openStep(page: Page, label: string) {
+    await page
+        .getByRole("navigation", { name: "Steps" })
+        .getByRole("button", { name: label, exact: true })
+        .click();
+}

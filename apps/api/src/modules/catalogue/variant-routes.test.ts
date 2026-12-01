@@ -15,7 +15,7 @@ beforeEach(async () => {
     const res = await owner
         .post("/admin/products", {
             name: "Bob",
-            variant: { options: length("12"), priceKobo: 100 },
+            variants: [{ options: length("12"), priceKobo: 100 }],
         })
         .expect(201);
     productId = res.body.product.id;
@@ -41,17 +41,63 @@ describe("variants", () => {
         });
     });
 
-    it("rejects options another variant already has, ignoring order and case", async () => {
-        const two = [
-            { name: "Length", value: "16" },
-            { name: "Colour", value: "Black" },
-        ];
-        await addVariant({ options: two, priceKobo: 200 }).expect(201);
-        await addVariant({
-            options: [...two].reverse().map((o) => ({ ...o, value: o.value.toUpperCase() })),
+    it("rejects options another variant already has, ignoring case", async () => {
+        await addVariant({ options: length("16"), priceKobo: 200 }).expect(201);
+        const again = await addVariant({ options: length("16"), priceKobo: 200 }).expect(409);
+        expect(again.body.error.message).toMatch(/already has these options/);
+        await addVariant({ options: [{ name: "length", value: "12" }], priceKobo: 200 }).expect(
+            409,
+        );
+        await updateVariant(defaultId, { options: length("16") }).expect(409);
+    });
+
+    it("requires exactly the product's options", async () => {
+        const extra = await addVariant({
+            options: [...length("16"), { name: "Colour", value: "Black" }],
             priceKobo: 200,
-        }).expect(409);
-        await updateVariant(defaultId, { options: two }).expect(409);
+        }).expect(400);
+        expect(extra.body.error.fields.options).toMatch(/Length/);
+        await addVariant({ options: [], priceKobo: 200 }).expect(400);
+    });
+
+    it("keeps the product's options in step with its variants", async () => {
+        const added = await addVariant({
+            options: [{ name: "length", value: "16" }],
+            priceKobo: 200,
+        });
+        expect(added.body.variant.options).toEqual(length("16")); // product's spelling of the name
+        await updateVariant(defaultId, { options: length("20") }).expect(200);
+
+        const product = await owner.get(`/admin/products/${productId}`).expect(200);
+        // 12 is no longer used by any variant, so it is gone; new values join at the end.
+        expect(product.body.product.options).toEqual([{ name: "Length", values: ["16", "20"] }]);
+    });
+
+    it("adds an option to every variant, turning a single version into versions", async () => {
+        const single = await owner
+            .post("/admin/products", { name: "Pixie", variants: [{ priceKobo: 100 }] })
+            .expect(201);
+        const id = single.body.product.id;
+        const blocked = await owner
+            .post(`/admin/products/${id}/variants`, { priceKobo: 100 })
+            .expect(409);
+        expect(blocked.body.error.message).toMatch(/Add an option/);
+
+        const res = await owner
+            .post(`/admin/products/${id}/options`, { name: "Colour", value: "Black" })
+            .expect(201);
+        expect(res.body.product.options).toEqual([{ name: "Colour", values: ["Black"] }]);
+        expect(res.body.product.variants[0].options).toEqual([{ name: "Colour", value: "Black" }]);
+        await owner
+            .post(`/admin/products/${id}/variants`, {
+                options: [{ name: "Colour", value: "Brown" }],
+                priceKobo: 100,
+            })
+            .expect(201);
+
+        await owner
+            .post(`/admin/products/${id}/options`, { name: "colour", value: "Red" })
+            .expect(400);
     });
 
     it("switches the default variant", async () => {
@@ -112,7 +158,7 @@ describe("variants", () => {
 
     it("returns 404 for a variant of another product or an unknown product", async () => {
         const other = await owner
-            .post("/admin/products", { name: "Pixie", variant: { priceKobo: 100 } })
+            .post("/admin/products", { name: "Pixie", variants: [{ priceKobo: 100 }] })
             .expect(201);
         const foreignVariant = other.body.product.variants[0].id;
         await updateVariant(foreignVariant, { priceKobo: 5 }).expect(404);
@@ -138,7 +184,7 @@ describe("variants", () => {
 
         const raise = await updateVariant(id, { priceKobo: 250 }).expect(400);
         expect(raise.body.error.fields).toEqual({
-            compareAtPriceKobo: "Old price must be higher than the price.",
+            compareAtPriceKobo: "Compare-at price must be higher than the price.",
         });
         await updateVariant(id, { priceKobo: 240 }).expect(200);
         await updateVariant(id, { compareAtPriceKobo: 100 }).expect(400);

@@ -7,17 +7,38 @@ type FieldShellProps = {
     label: string;
     error?: string | undefined;
     hint?: string | undefined;
+    /** Shows a "*" after the label. The control itself carries `required` for assistive tech. */
+    required?: boolean | undefined;
+    /** Shown after the control, e.g. a character counter. */
+    footer?: ReactNode;
     children: ReactNode;
 };
 
 /** Label, control and error/hint text, shared by every form field. */
-export function FieldShell({ id, label, error, hint, children }: FieldShellProps) {
+export function FieldShell({
+    id,
+    label,
+    error,
+    hint,
+    required,
+    footer,
+    children,
+}: FieldShellProps) {
     return (
         <div className={styles.field}>
-            <label htmlFor={id} className={styles.label}>
-                {label}
-            </label>
+            {/* The mark sits outside <label> so the field's name stays exactly its label. */}
+            <div className={styles.labelRow}>
+                <label htmlFor={id} className={styles.label}>
+                    {label}
+                </label>
+                {required && (
+                    <span className={styles.required} aria-hidden>
+                        *
+                    </span>
+                )}
+            </div>
             {children}
+            {footer}
             {error ? (
                 <p id={`${id}-error`} className={styles.error}>
                     <CircleAlert size={16} aria-hidden />

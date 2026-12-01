@@ -25,7 +25,7 @@ export function useSessionGuard(): SessionState {
 
     // Checked once per dashboard visit, not on every navigation inside it: re-checking
     // would unmount the page on each click. Expired sessions surface as 401s on the
-    // next API call (useApiResource redirects).
+    // next API call (the query client redirects on any 401).
     useEffect(() => {
         const controller = new AbortController();
 

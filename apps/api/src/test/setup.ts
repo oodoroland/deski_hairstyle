@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma.js";
 
 beforeEach(async () => {
     await prisma.$executeRawUnsafe(
-        'TRUNCATE "ProductVariant", "Product", "Category", "Session", "User", "Store" RESTART IDENTITY CASCADE',
+        'TRUNCATE "InventoryMovement", "ProductVariant", "Product", "Category", "Session", "User", "Store" RESTART IDENTITY CASCADE',
     );
 });
 

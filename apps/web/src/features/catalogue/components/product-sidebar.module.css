@@ -1,0 +1,162 @@
+/* Add-product sidebar cards: Publish, Inventory, Organization, Tips. */
+.sideCard {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.sideBody {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px 22px 22px;
+}
+
+.radios {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.radio {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9375rem;
+    cursor: pointer;
+}
+
+.radio input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dateInput {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font: inherit;
+}
+
+.dateInput:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-ring);
+}
+
+.tips {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: var(--color-primary-soft);
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+}
+
+.tipsTitle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-primary);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.sideTitle {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface-tinted), var(--color-surface));
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.fieldLabel {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.fieldHint {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.fieldError {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}
+
+@media (max-width: 1536px) {
+    .sideBody {
+        padding: 16px 18px 18px;
+    }
+}
+
+.checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+}
+
+.checkItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.checkItem:hover {
+    background: var(--color-surface-tinted);
+}
+
+.checkItem[data-done] {
+    color: var(--color-text);
+}
+
+.checkItem[data-done] svg {
+    color: var(--color-success);
+}
+
+.checkItem:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.optional {
+    color: var(--color-text-subtle);
+}
+
+/* The bottom bar carries the button on narrow screens. */
+@media (max-width: 1024px) {
+    .desktopOnly {
+        display: none;
+    }
+}

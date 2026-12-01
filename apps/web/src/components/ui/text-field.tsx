@@ -32,7 +32,7 @@ export function TextField({
         .join(" ");
 
     return (
-        <FieldShell id={id} label={label} error={error} hint={hint}>
+        <FieldShell id={id} label={label} error={error} hint={hint} required={inputProps.required}>
             <div className={styles.control}>
                 {Icon && <Icon className={styles.icon} size={20} strokeWidth={1.75} aria-hidden />}
                 <input

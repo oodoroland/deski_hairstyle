@@ -1,0 +1,33 @@
+.skeleton {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        var(--color-primary-soft) 25%,
+        var(--color-surface-tinted) 50%,
+        var(--color-primary-soft) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.round {
+    border-radius: 50%;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* Reduced motion: a still placeholder (the global rule shortens animations; this stops it). */
+@media (prefers-reduced-motion: reduce) {
+    .skeleton {
+        animation: none;
+    }
+}

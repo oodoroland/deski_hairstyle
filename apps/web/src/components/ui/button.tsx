@@ -4,8 +4,8 @@ import styles from "./button.module.css";
 
 type ButtonProps = ComponentProps<"button"> & {
     variant?: "primary" | "secondary" | "danger";
-    /** `lg` for standalone forms (login); `md` inside the dashboard. */
-    size?: "md" | "lg";
+    /** `lg` for standalone forms (login); `md` inside the dashboard; `sm` for row actions. */
+    size?: "sm" | "md" | "lg";
     icon?: LucideIcon;
     isLoading?: boolean;
     fullWidth?: boolean;
@@ -45,7 +45,7 @@ export function Button({
             {LeadingIcon && (
                 <LeadingIcon
                     className={isLoading ? styles.spinner : undefined}
-                    size={size === "lg" ? 20 : 18}
+                    size={size === "lg" ? 20 : size === "sm" ? 16 : 18}
                     strokeWidth={2}
                     aria-hidden
                 />

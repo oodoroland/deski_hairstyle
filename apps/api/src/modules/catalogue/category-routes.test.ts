@@ -67,7 +67,7 @@ describe("categories", () => {
         const category = await owner.post("/admin/categories", { name: "Wigs" }).expect(201);
         const categoryId = category.body.category.id;
         await owner
-            .post("/admin/products", { name: "Bob", categoryId, variant: { priceKobo: 100 } })
+            .post("/admin/products", { name: "Bob", categoryId, variants: [{ priceKobo: 100 }] })
             .expect(201);
 
         const res = await owner.delete(`/admin/categories/${categoryId}`).expect(409);

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { logout } from "@/features/auth/auth-api";
 import { useSessionGuard } from "@/features/auth/hooks/use-session-guard";
 import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
+import { ToastProvider } from "@/components/ui/toast";
+import { QueryProvider } from "@/lib/query-provider";
 
 export default function DashboardLayout({ children }: Readonly<{ children: ReactNode }>) {
     const router = useRouter();
@@ -35,14 +37,21 @@ export default function DashboardLayout({ children }: Readonly<{ children: React
         );
     }
 
+    // The data cache lives here: signing out leaves this layout for /login,
+    // which unmounts the provider and discards every cached response.
     return (
-        <DashboardShell
-            email={session.user.email}
-            onLogout={handleLogout}
-            isLoggingOut={isLoggingOut}
-            logoutError={logoutError}
-        >
-            {children}
-        </DashboardShell>
+        <QueryProvider>
+            {/* Toasts live here so a message survives the page change after a save. */}
+            <ToastProvider>
+                <DashboardShell
+                    email={session.user.email}
+                    onLogout={handleLogout}
+                    isLoggingOut={isLoggingOut}
+                    logoutError={logoutError}
+                >
+                    {children}
+                </DashboardShell>
+            </ToastProvider>
+        </QueryProvider>
     );
 }

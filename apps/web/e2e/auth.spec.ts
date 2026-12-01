@@ -96,3 +96,26 @@ test.describe("login layout", () => {
         });
     }
 });
+
+test("a session that ends mid-visit returns to sign-in, then back to the same view", async ({
+    page,
+}) => {
+    await signIn(page, { next: "/dashboard/products?status=low" });
+    await expect(page).toHaveURL("/dashboard/products?status=low");
+    await expect(page.getByRole("table")).toBeVisible();
+
+    // End the session on the server, as an expiry or a sign-out elsewhere would.
+    const origin = new URL(page.url()).origin;
+    const logout = await page.request.post(`${API_URL}/auth/logout`, {
+        headers: { Origin: origin },
+    });
+    expect(logout.status()).toBe(204);
+
+    // The next data request gets a 401; the query client sends the user to sign in.
+    await page.getByRole("link", { name: "Stock" }).click();
+    await expect(page).toHaveURL("/login?next=%2Fdashboard%2Fstock");
+
+    await fillLogin(page, owner);
+    await page.getByRole("button", { name: "Sign In" }).click();
+    await expect(page).toHaveURL("/dashboard/stock");
+});

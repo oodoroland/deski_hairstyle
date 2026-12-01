@@ -1,55 +1,77 @@
 "use client";
 
 import { TextField } from "@/components/ui/text-field";
-import type { VariantFormValues } from "../catalogue-schemas";
+import type { OptionDefinition, VariantFormValues } from "../catalogue-schemas";
 import type { FormErrors } from "../form-errors";
-import { OptionsEditor } from "./options-editor";
+import { OptionValueFields } from "./option-value-fields";
+import { PriceFields } from "./price-fields";
 import styles from "./catalogue.module.css";
 
 type VariantFieldsProps = {
     values: VariantFormValues;
+    /** The product's options; [] for a single-version product (no option fields). */
+    definitions: OptionDefinition[];
+    /** Opening stock is asked only when creating; later changes go through Stock. */
+    isNew: boolean;
     onChange: (values: VariantFormValues) => void;
     errors: FormErrors;
 };
 
-export const EMPTY_VARIANT: VariantFormValues = { price: "", oldPrice: "", sku: "", options: [] };
+export const EMPTY_VARIANT: VariantFormValues = {
+    price: "",
+    compareAtPrice: "",
+    costPrice: "",
+    sku: "",
+    openingStock: "",
+    options: [],
+};
 
-/** Price, old price, SKU and options: shared by "new product" and "add/edit variant". */
-export function VariantFields({ values, onChange, errors }: VariantFieldsProps) {
+/** Options first (which version this is), then prices, SKU and opening stock. */
+export function VariantFields({
+    values,
+    definitions,
+    isNew,
+    onChange,
+    errors,
+}: VariantFieldsProps) {
     return (
         <div className={styles.stack}>
+            {definitions.length > 0 && (
+                <OptionValueFields
+                    definitions={definitions}
+                    options={values.options}
+                    onChange={(options) => onChange({ ...values, options })}
+                    error={errors.options}
+                />
+            )}
+            <PriceFields
+                values={values}
+                onChange={(patch) => onChange({ ...values, ...patch })}
+                errors={errors}
+            />
             <div className={styles.grid}>
                 <TextField
-                    label="Price (₦)"
-                    value={values.price}
-                    onChange={(event) => onChange({ ...values, price: event.target.value })}
-                    inputMode="decimal"
-                    placeholder="25000"
-                    error={errors.price}
-                    required
-                />
-                <TextField
-                    label="Old price (₦, optional)"
-                    value={values.oldPrice}
-                    onChange={(event) => onChange({ ...values, oldPrice: event.target.value })}
-                    inputMode="decimal"
-                    hint="Shown crossed out in the shop. Must be higher than the price."
-                    error={errors.oldPrice}
-                />
-                <TextField
-                    label="SKU (optional)"
+                    label="SKU"
                     value={values.sku}
                     onChange={(event) => onChange({ ...values, sku: event.target.value })}
                     maxLength={64}
-                    hint="Leave blank to generate one, e.g. BS-0042."
+                    hint={isNew ? "Leave blank to generate one, e.g. BS-0042." : undefined}
                     error={errors.sku}
                 />
+                {isNew && (
+                    <TextField
+                        label="Opening stock"
+                        value={values.openingStock}
+                        onChange={(event) =>
+                            onChange({ ...values, openingStock: event.target.value })
+                        }
+                        inputMode="numeric"
+                        placeholder="0"
+                        hint="Units on the shelf now."
+                        error={errors.openingStock}
+                    />
+                )}
             </div>
-            <OptionsEditor
-                options={values.options}
-                onChange={(options) => onChange({ ...values, options })}
-                error={errors.options}
-            />
         </div>
     );
 }

@@ -5,41 +5,37 @@ import { Check, Pencil, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { errorMessage } from "@/lib/api-error";
-import { deleteCategory, renameCategory } from "../catalogue-api";
+import { useDeleteCategory, useRenameCategory } from "../catalogue-queries";
 import type { Category } from "../catalogue-schemas";
 import styles from "./catalogue.module.css";
 
-type CategoryRowProps = { category: Category; onChanged: () => void };
-
-export function CategoryRow({ category, onChanged }: CategoryRowProps) {
+export function CategoryRow({ category }: { category: Category }) {
+    const renameCategory = useRenameCategory();
+    const deleteCategory = useDeleteCategory();
     const [isEditing, setIsEditing] = useState(false);
     const [name, setName] = useState(category.name);
     const [error, setError] = useState("");
-    const [isBusy, setIsBusy] = useState(false);
+    const isBusy = renameCategory.isPending || deleteCategory.isPending;
 
     async function run(action: () => Promise<unknown>) {
-        setIsBusy(true);
         setError("");
         try {
             await action();
             setIsEditing(false);
-            onChanged();
         } catch (caught) {
             setError(errorMessage(caught));
-        } finally {
-            setIsBusy(false);
         }
     }
 
     function handleRename(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!name.trim() || name.trim() === category.name) return setIsEditing(false);
-        void run(() => renameCategory(category.id, name.trim()));
+        void run(() => renameCategory.mutateAsync([category.id, name.trim()]));
     }
 
     function handleDelete() {
         if (!window.confirm(`Delete the category "${category.name}"?`)) return;
-        void run(() => deleteCategory(category.id));
+        void run(() => deleteCategory.mutateAsync([category.id]));
     }
 
     return (

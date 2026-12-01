@@ -55,13 +55,31 @@ model Category {
   products Product[]
 }
 
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Description is sanitised HTML (allowlist in lib/sanitize-html.ts), never raw input.
+/// DB-only constraints (see migrations): at most 10 features and 20 tags; publishAt only when PUBLISHED.
 model Product {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String        @id @default(uuid()) @db.Uuid
   name        String
-  slug        String   @unique
-  description String   @default("")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  slug        String        @unique
+  description String        @default("")
+  /// Short selling points, e.g. "100% human hair". Ordered, at most 10.
+  features    String[]      @default([])
+  /// Search and grouping labels, e.g. "lace front". At most 20.
+  tags        String[]      @default([])
+  /// PUBLISHED with a future publishAt = scheduled; visible from publishAt (no job needed).
+  status      ProductStatus @default(PUBLISHED)
+  publishAt   DateTime?
+  /// The choices this product comes in, in display order (ADR-021), e.g.
+  /// [{ "name": "Length", "values": ["16\"", "20\""] }]. Derived from the variants on every
+  /// variant write: only values some variant uses. [] = a single version.
+  options     Json          @default("[]")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
   categoryId String?   @db.Uuid
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
@@ -73,17 +91,25 @@ model Product {
 }
 
 /// A purchasable item. Never deleted (orders will reference it); deactivated instead.
-/// DB-only constraints (see migrations): priceKobo > 0, compareAtPriceKobo > priceKobo,
-/// one default variant per product. Generated SKUs number from "ProductVariant_sku_seq".
+/// DB-only constraints (see migrations): priceKobo > 0, compareAtPriceKobo > priceKobo, costPriceKobo > 0,
+/// onHand >= 0, one default variant per product. Generated SKUs number from "ProductVariant_sku_seq".
 model ProductVariant {
   id                 String   @id @default(uuid()) @db.Uuid
   /// Generated as <initials>-<number> (e.g. BS-0042) unless the owner sets one. Never changes on rename.
   sku                String   @unique
-  /// Ordered [{ name, value }] pairs, e.g. [{ "name": "Length", "value": "16 inch" }].
+  /// Ordered [{ name, value }] pairs, e.g. [{ "name": "Length", "value": "16 inch" }],
+  /// in the product's option order.
   options            Json     @default("[]")
+  /// Case- and order-insensitive identity of options ("length=16 inch|texture=straight");
+  /// unique per product, so two variants can never be the same version.
+  optionsKey         String   @default("")
   priceKobo          Int
   /// "Old price" shown crossed out on the storefront. Must be higher than priceKobo.
   compareAtPriceKobo Int?
+  /// What the shop paid per unit. Admin only: never in public responses.
+  costPriceKobo      Int?
+  /// Physical units in the shop. Changed only through inventory-service (one movement per change).
+  onHand             Int      @default(0)
   isDefault          Boolean  @default(false)
   isActive           Boolean  @default(true)
   createdAt          DateTime @default(now())
@@ -92,5 +118,31 @@ model ProductVariant {
   productId String  @db.Uuid
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
+  movements InventoryMovement[]
+
+  @@unique([productId, optionsKey])
   @@index([productId])
+}
+
+enum InventoryReason {
+  RESTOCK
+  ADJUSTMENT
+}
+
+/// Append-only stock history: one row per change to ProductVariant.onHand.
+/// DB-only constraints (see migration): delta <> 0, onHandAfter >= 0.
+model InventoryMovement {
+  id          String          @id @default(uuid()) @db.Uuid
+  delta       Int
+  reason      InventoryReason
+  note        String          @default("")
+  /// Balance right after this change, so history reads without recomputing.
+  onHandAfter Int
+  createdAt   DateTime        @default(now())
+
+  variantId String         @db.Uuid
+  /// Cascade: deleting a product (allowed only before it has orders, Phase 3) removes its history.
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([variantId, createdAt])
 }

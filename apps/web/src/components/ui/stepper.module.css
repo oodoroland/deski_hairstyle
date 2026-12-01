@@ -1,0 +1,106 @@
+.stepper {
+    margin-bottom: 20px;
+}
+
+.compact {
+    display: none;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.list {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Connector line between steps. */
+.item:not(:last-child)::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-border);
+}
+
+.item[data-state="done"]:not(:last-child)::after {
+    background: var(--color-primary);
+}
+
+.button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 6px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--color-surface-tinted);
+}
+
+.button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.marker {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-size: 0.875rem;
+}
+
+.item[data-state="current"] .button {
+    color: var(--color-text);
+}
+
+.item[data-state="current"] .marker,
+.item[data-state="done"] .marker {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+}
+
+.item[data-state="error"] .button {
+    color: var(--color-danger);
+}
+
+.item[data-state="error"] .marker {
+    border-color: var(--color-danger);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+/* Phones: "Step 2 of 3 · Media" plus numbered dots. */
+@media (max-width: 640px) {
+    .compact {
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .label {
+        display: none;
+    }
+}

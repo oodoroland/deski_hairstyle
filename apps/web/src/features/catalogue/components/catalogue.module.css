@@ -38,35 +38,6 @@
     color: var(--color-text-muted);
 }
 
-.tableWrap {
-    overflow-x: auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-}
-
-.table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9375rem;
-}
-
-.table th {
-    padding: 12px 16px;
-    background: var(--color-surface-tinted);
-    color: var(--color-text-muted);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    text-align: left;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.table td {
-    padding: 12px 16px;
-    border-top: 1px solid var(--color-border);
-    vertical-align: middle;
-}
-
 .actions {
     display: flex;
     justify-content: flex-end;
@@ -99,20 +70,6 @@
     color: var(--color-text-subtle);
 }
 
-.empty {
-    padding: 40px 16px;
-    color: var(--color-text-muted);
-    text-align: center;
-}
-
-.pager {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 16px;
-}
-
 .pushRight {
     margin-left: auto;
 }
@@ -120,5 +77,40 @@
 .oldPrice {
     margin-left: 8px;
     color: var(--color-text-subtle);
+    font-size: 0.875rem;
+}
+
+/* align-items: end keeps the inputs level when a label wraps on narrow columns. */
+.priceGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    align-items: end;
+    gap: 14px;
+}
+
+.fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.legend {
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+@media (max-width: 560px) {
+    .priceGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.fieldError {
+    color: var(--color-danger);
     font-size: 0.875rem;
 }

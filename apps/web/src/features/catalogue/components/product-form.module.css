@@ -1,0 +1,111 @@
+/* Cards inside the add/edit product steps. Layout lives in product-form-layout.module.css. */
+.stepCard,
+.optionsCard {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.cardHeader {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface-tinted), var(--color-surface));
+    font-size: 1.1875rem;
+    font-weight: 700;
+}
+
+.cardBody {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 22px;
+}
+
+/* align-items: end keeps the inputs level when a long label wraps. */
+.pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    align-items: end;
+    gap: 20px;
+}
+
+.narrowInput {
+    max-width: 220px;
+}
+
+.fieldHint {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.fieldError {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}
+
+.chipGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chipLabel {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chip {
+    min-width: 62px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.chip:hover {
+    border-color: var(--color-border-strong);
+}
+
+.chip[aria-pressed="true"] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+}
+
+.chip:focus-visible,
+.textButton:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.textButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Phone bottom bar: what is still needed, next to the main button. */
+.barStatus {
+    flex: 1;
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}

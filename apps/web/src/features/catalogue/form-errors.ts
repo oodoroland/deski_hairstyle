@@ -1,15 +1,32 @@
 import type { z } from "zod";
 import { ApiError } from "@/lib/api-error";
 
-/** Flat form errors keyed by form field: name, description, categoryId, price, oldPrice, sku, options. */
+/** Flat form errors keyed by form field: name, price, options, features, "variants.2.price"… */
 export type FormErrors = Partial<Record<string, string>>;
 
-/** API paths → form fields: "variant.priceKobo" → "price", "options.0.name" → "options". */
+const RENAMED: Partial<Record<string, string>> = {
+    priceKobo: "price",
+    compareAtPriceKobo: "compareAtPrice",
+    costPriceKobo: "costPrice",
+};
+
+/** "priceKobo" → "price"; anything inside a list ("options.0.name", "tags.2") → the list. */
+function fieldName([first = "", ...rest]: string[]): string {
+    return rest.length > 0 ? first : (RENAMED[first] ?? first);
+}
+
+/**
+ * API paths → form fields. A new product's variants keep their index:
+ * "variants.2.priceKobo" → "variants.2.price". List-level problems (duplicate
+ * variants, the default) belong to the options that made the list.
+ */
 function formField(apiPath: string): string {
-    const [first = "", second] = apiPath.replace(/^variant\./, "").split(".");
-    if (first === "priceKobo") return "price";
-    if (first === "compareAtPriceKobo") return "oldPrice";
-    return second !== undefined && first === "options" ? "options" : first;
+    const [first = "", index, ...rest] = apiPath.split(".");
+    if (first === "variants" && index !== undefined && rest.length > 0) {
+        return `variants.${index}.${fieldName(rest)}`;
+    }
+    if (first === "variants" || first === "defaultIndex") return "options";
+    return fieldName(index === undefined ? [first] : [first, index, ...rest]);
 }
 
 export function zodErrors(error: z.ZodError): FormErrors {

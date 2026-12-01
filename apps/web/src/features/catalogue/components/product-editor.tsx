@@ -5,16 +5,33 @@ import { ArrowLeft } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
-import { useApiResource } from "@/lib/use-api-resource";
-import { getProduct } from "../catalogue-api";
+import { Skeleton } from "@/components/ui/skeleton";
+import { errorMessage } from "@/lib/api-error";
+import { useProduct } from "../catalogue-queries";
 import { ProductDetailsForm } from "./product-details-form";
-import { VariantList } from "./variant-list";
 import styles from "./catalogue.module.css";
 
-export function ProductEditor({ productId }: { productId: string }) {
-    const { state, reload } = useApiResource(`product:${productId}`, (signal) =>
-        getProduct(productId, signal),
+function EditorSkeleton() {
+    return (
+        <div className={styles.stack} aria-busy="true">
+            <span className="visually-hidden">Loading product…</span>
+            <Skeleton width={280} height={36} />
+            <div className={`${styles.card} ${styles.stack}`} aria-hidden>
+                <Skeleton width={120} height={24} />
+                {[1, 2, 3].map((field) => (
+                    <div key={field} className={styles.stack}>
+                        <Skeleton width={90} />
+                        <Skeleton height={44} />
+                    </div>
+                ))}
+            </div>
+            <Skeleton height={160} />
+        </div>
     );
+}
+
+export function ProductEditor({ productId }: { productId: string }) {
+    const query = useProduct(productId);
 
     const back = (
         <Link href="/dashboard/products" className={styles.link}>
@@ -22,32 +39,37 @@ export function ProductEditor({ productId }: { productId: string }) {
         </Link>
     );
 
-    if (state.status === "loading") return <p aria-busy="true">Loading product…</p>;
-    if (state.status === "error") {
+    if (query.isPending) {
+        return (
+            <div className={styles.stack}>
+                {back}
+                <EditorSkeleton />
+            </div>
+        );
+    }
+    if (query.isError) {
         return (
             <div className={styles.stack}>
                 {back}
                 <Alert
                     action={
-                        <Button variant="secondary" onClick={reload}>
+                        <Button variant="secondary" onClick={() => query.refetch()}>
                             Retry
                         </Button>
                     }
                 >
-                    {state.message}
+                    {errorMessage(query.error)}
                 </Alert>
             </div>
         );
     }
 
-    const { product } = state.data;
+    const { product } = query.data;
     return (
         <div className={styles.stack}>
             {back}
             <PageHeader title={product.name} />
-            {/* Keyed by name so the form resets to saved values after each save. */}
-            <ProductDetailsForm key={product.name} product={product} onSaved={reload} />
-            <VariantList product={product} onChanged={reload} />
+            <ProductDetailsForm key={product.id} product={product} />
         </div>
     );
 }
