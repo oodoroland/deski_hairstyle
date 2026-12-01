@@ -8,7 +8,7 @@ import { createLoginLimiters } from "./login-limiter.js";
 import { clearSessionCookie, readSessionCookie, setSessionCookie } from "./session-cookie.js";
 import { revokeSession } from "./session-service.js";
 
-/** HTTP only: parse → service → JSON. No Prisma here (ADR-016). */
+/** HTTP only: parse, call the service, send JSON. No Prisma here (ADR-016). */
 export function createAuthRouter(): Router {
     const router = Router();
 

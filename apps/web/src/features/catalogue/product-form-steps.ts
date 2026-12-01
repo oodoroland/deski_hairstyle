@@ -1,7 +1,7 @@
 import type { FormErrors } from "./form-errors";
 
 /**
- * Add product, following the product → versions → prices flow (ADR-021):
+ * Add product, following the product, then versions, then prices flow (ADR-021):
  * shared details, images, whether it comes in versions, then prices and stock.
  */
 export const CREATE_STEPS = ["details", "media", "versions", "pricing"] as const;

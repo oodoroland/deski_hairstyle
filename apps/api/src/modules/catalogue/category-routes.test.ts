@@ -18,7 +18,7 @@ describe("admin routes require a session", () => {
         ["post", "/admin/products"],
         ["patch", "/admin/products/00000000-0000-4000-8000-000000000000"],
         ["post", "/admin/products/00000000-0000-4000-8000-000000000000/variants"],
-    ] as const)("%s %s → 401", async (method, path) => {
+    ] as const)("%s %s returns 401", async (method, path) => {
         const res = await request(app)[method](path).set("Origin", WEB_ORIGIN).expect(401);
         expect(res.body.error.code).toBe("UNAUTHENTICATED");
     });

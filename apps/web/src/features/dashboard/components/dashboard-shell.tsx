@@ -3,16 +3,27 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, FolderTree, LayoutDashboard, LogOut, Package, Scissors } from "lucide-react";
+import {
+    Boxes,
+    FolderTree,
+    LayoutDashboard,
+    LogOut,
+    Package,
+    Scissors,
+    ShoppingBag,
+    Users,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import styles from "./dashboard-shell.module.css";
 
 /** Only sections that exist. New phases add their entry here. */
 const NAV_ITEMS = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+    { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag, exact: false },
     { href: "/dashboard/products", label: "Products", icon: Package, exact: false },
     { href: "/dashboard/stock", label: "Stock", icon: Boxes, exact: false },
     { href: "/dashboard/categories", label: "Categories", icon: FolderTree, exact: false },
+    { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
 ] as const;
 
 type DashboardShellProps = {

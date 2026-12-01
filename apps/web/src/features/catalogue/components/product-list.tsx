@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
+import { SortHeader } from "@/components/ui/sort-header";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import table from "@/components/ui/table.module.css";
@@ -37,30 +37,15 @@ export function ProductList() {
         }
     }
 
-    function sortHeader(key: SortKey, label: string) {
-        const active = filters.sort === key;
-        const Icon = !active ? ArrowUpDown : filters.dir === "asc" ? ArrowUp : ArrowDown;
-        // Clicking the active column flips it; a new column starts A→Z or newest first.
-        const toggled = filters.dir === "asc" ? "desc" : "asc";
-        const nextDir = active ? toggled : key === "name" ? "asc" : "desc";
-        return (
-            <th
-                scope="col"
-                aria-sort={
-                    active ? (filters.dir === "asc" ? "ascending" : "descending") : undefined
-                }
-            >
-                <button
-                    type="button"
-                    className={styles.sortButton}
-                    onClick={() => setFilters({ sort: key, dir: nextDir })}
-                >
-                    {label}
-                    <Icon size={16} aria-hidden className={active ? undefined : styles.sortIdle} />
-                </button>
-            </th>
-        );
-    }
+    const sortHeader = (key: SortKey, label: string) => (
+        <SortHeader
+            sortKey={key}
+            label={label}
+            current={filters}
+            onSort={(sort, dir) => setFilters({ sort, dir })}
+            firstDir={key === "name" ? "asc" : "desc"}
+        />
+    );
 
     const data = list.data;
     const total = data?.total ?? 0;

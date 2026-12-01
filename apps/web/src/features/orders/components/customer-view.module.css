@@ -1,0 +1,168 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.back:hover {
+    color: var(--color-text);
+}
+
+.back:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+/* Orders on the left, contact details on the right. */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+    gap: 20px;
+}
+
+.orders {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.sectionTitle {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 500;
+}
+
+.card {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface-tinted), var(--color-surface));
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.cardHeader h2 {
+    font-size: inherit;
+}
+
+.cardBody {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+}
+
+.contact {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 18px;
+}
+
+.contact dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.contact dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.phone {
+    font-weight: 600;
+}
+
+.contactLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-weight: 400;
+}
+
+.contactLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.contactLink:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.contactLink:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.formActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 1100px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Contact first on narrow screens: it is what you reach for. */
+    .layout > .card {
+        order: -1;
+    }
+}

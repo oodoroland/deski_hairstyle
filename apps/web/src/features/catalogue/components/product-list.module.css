@@ -21,24 +21,6 @@
     padding-bottom: 10px;
 }
 
-.sortButton {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    letter-spacing: inherit;
-    text-transform: inherit;
-    cursor: pointer;
-}
-
-.sortIdle {
-    opacity: 0.5;
-}
-
 .actionsHeader {
     text-align: right;
 }

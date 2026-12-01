@@ -18,7 +18,11 @@ export const stockListResponseSchema = z.object({
             productName: z.string(),
             sku: z.string(),
             options: z.array(optionSchema),
+            priceKobo: z.number(),
             onHand: z.number(),
+            /** Held by pending orders; available = onHand - reserved. */
+            reserved: z.number(),
+            available: z.number(),
             isActive: z.boolean(),
             isLow: z.boolean(),
         }),
@@ -48,7 +52,7 @@ export const movementListResponseSchema = z.object({
 
 export const stockChangeResponseSchema = z.object({ onHand: z.number() });
 
-/** Whole units as typed → number, or null when not a whole number in range. */
+/** Whole units as typed, as a number, or null when not a whole number in range. */
 export function parseQuantity(input: string, { allowZero = false } = {}): number | null {
     const value = input.trim();
     if (!/^\d+$/.test(value)) return null;

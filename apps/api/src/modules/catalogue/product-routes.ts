@@ -37,7 +37,7 @@ export function createProductRouter(): Router {
 
     router.post("/", async (req, res) => {
         const input = parseInput(productCreateSchema, req.body);
-       
+
         res.status(201).json({ product: await createProduct(input) });
     });
 

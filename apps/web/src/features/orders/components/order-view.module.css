@@ -1,0 +1,512 @@
+/* Order page: the order on the left, its status and history on the right. */
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.back:hover {
+    color: var(--color-text);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+    gap: 16px;
+}
+
+.main,
+.aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* Each block lays itself out by its own width, not the window's. A size
+   container has no width of its own, so it always takes the column's. */
+.slotStrip,
+.slotCustomer,
+.slotItems {
+    container-type: inline-size;
+    width: 100%;
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.strong {
+    font-weight: 600;
+}
+
+.withIcon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.withIcon > svg {
+    flex-shrink: 0;
+}
+
+/* Cards */
+.card {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface-tinted), var(--color-surface));
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+/* Summary strip */
+.strip {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-tinted);
+}
+
+.stripIcon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+/* Four facts in a row; two by two when the block is narrow (container query below). */
+.stripFacts {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    min-width: 0;
+    margin: 0;
+}
+
+.stripFacts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 20px;
+}
+
+.stripFacts > div + div {
+    border-left: 1px solid var(--color-border);
+}
+
+.stripFacts > div:first-child {
+    padding-left: 0;
+}
+
+.stripFacts dt {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.stripFacts dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+.orderNumber {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+/* Generic channel icons; the WhatsApp logo carries its own green. */
+.sourceIcon {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}
+
+/* Customer */
+.customerGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.customerGrid > .details + .details {
+    border-left: 1px solid var(--color-border);
+}
+
+.details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 16px 18px;
+}
+
+.details {
+    min-width: 0;
+}
+
+.details > div {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+
+/* Delivery labels carry an icon and are longer. */
+.details + .details > div {
+    grid-template-columns: 150px minmax(0, 1fr);
+}
+
+.details dt {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.details dd {
+    margin: 0;
+    overflow-wrap: break-word;
+    min-width: 0;
+}
+
+.whatsApp {
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.whatsApp:hover {
+    color: var(--color-success);
+    text-decoration: underline;
+}
+
+.call {
+    display: grid;
+    place-items: center;
+    /* width: 28px; */
+    padding: 0 8px;
+    text-decoration: none;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+}
+
+.call:hover {
+    background: var(--color-surface-tinted);
+    color: var(--color-primary);
+}
+
+.whatsApp:focus-visible,
+.call:focus-visible,
+.back:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* Actions */
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.cancelButton,
+.completeButton {
+    height: 48px;
+}
+
+.cancelButton {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.cancelButton:hover:not(:disabled) {
+    background: var(--color-primary-soft);
+}
+
+.mobileBar {
+    display: none;
+}
+
+/* Status card */
+.sideBody {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 18px;
+}
+
+.statusBox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid;
+    border-radius: var(--radius-md);
+}
+
+.statusBox[data-status="PENDING"] {
+    border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.statusBox[data-status="COMPLETED"] {
+    border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.statusBox[data-status="CANCELLED"] {
+    border-color: var(--color-border);
+    background: var(--color-surface-tinted);
+    color: var(--color-text-muted);
+}
+
+.statusTitle {
+    font-weight: 700;
+}
+
+.statusText {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.sideRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.sideRow > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.next {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+}
+
+.next li {
+    position: relative;
+    padding-left: 16px;
+}
+
+/* A coloured dot drawn with CSS, not a text bullet. */
+.next li::before {
+    position: absolute;
+    top: 7px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    content: "";
+}
+
+.next li[data-tone="success"]::before {
+    background: var(--color-success);
+}
+
+.next li[data-tone="danger"]::before {
+    background: var(--color-danger);
+}
+
+/* Activity timeline */
+.timeline {
+    margin: 0;
+    padding: 16px 18px 4px;
+    list-style: none;
+}
+
+.event {
+    position: relative;
+    padding: 0 0 18px 28px;
+}
+
+.event::before {
+    position: absolute;
+    top: 4px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    content: "";
+}
+
+.event[data-tone="waiting"]::before {
+    background: var(--color-border-strong);
+}
+
+/* The line joining one event to the next. */
+.event:not(:last-child)::after {
+    position: absolute;
+    top: 18px;
+    bottom: 0;
+    left: 7px;
+    width: 2px;
+    background: var(--color-primary-soft);
+    content: "";
+}
+
+.eventText {
+    margin-top: 4px;
+    font-size: 0.875rem;
+}
+
+/* Narrow screens: one column. The status card moves up under the summary,
+   and the actions sit in a bar on the bottom edge. */
+@media (max-width: 1279px) {
+    .layout {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .main,
+    .aside {
+        display: contents;
+    }
+
+    .slotStrip {
+        order: 1;
+    }
+
+    .slotStatus {
+        order: 2;
+    }
+
+    .slotCustomer {
+        order: 3;
+    }
+
+    .slotItems {
+        order: 4;
+    }
+
+    .slotActivity {
+        order: 5;
+    }
+
+    .actions {
+        display: none;
+    }
+
+    .mobileBar {
+        position: sticky;
+        bottom: calc(-1 * var(--main-padding-block, 0px));
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 0 calc(-1 * var(--main-padding-inline, 16px))
+            calc(-1 * var(--main-padding-block, 0px));
+        padding: 12px var(--main-padding-inline, 16px);
+        border-top: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: 0 -6px 16px rgb(0 0 0 / 0.06);
+    }
+
+    /* Two buttons must fit side by side on the smallest phones. */
+    .mobileBar > button {
+        min-width: 0;
+        padding-inline: 10px;
+    }
+}
+
+/* Narrow blocks: the strip goes two by two, the customer details stack. */
+@container (max-width: 680px) {
+    .strip {
+        align-items: flex-start;
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .stripIcon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .stripFacts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 0;
+    }
+
+    .stripFacts > div,
+    .stripFacts > div:first-child {
+        padding: 0 12px;
+    }
+
+    .stripFacts > div:nth-child(odd) {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .orderNumber {
+        font-size: 1.25rem;
+    }
+
+    .stripFacts {
+        min-width: 0;
+    }
+
+    .stripFacts dd {
+        white-space: normal;
+    }
+
+    .customerGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .customerGrid > .details + .details {
+        border-top: 1px solid var(--color-border);
+        border-left: 0;
+    }
+
+    .details > div,
+    .details + .details > div {
+        grid-template-columns: 104px minmax(0, 1fr);
+    }
+}

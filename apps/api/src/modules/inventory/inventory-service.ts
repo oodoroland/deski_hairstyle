@@ -21,22 +21,23 @@ const movementSelect = {
 type StockChange = { variantId: string; delta: number; reason: InventoryReason; note: string };
 
 /**
- * The only way onHand changes. One conditional UPDATE (atomic under concurrency,
- * never below zero) plus its movement row, in the caller's transaction.
+ * The only way onHand changes outside orders. One conditional UPDATE (atomic
+ * under concurrency) plus its movement row, in the caller's transaction. Stock
+ * held by pending orders cannot be removed (ADR-018).
  * Other modules call this with their own `tx` (ADR-016).
  */
 export async function changeStock(tx: Prisma.TransactionClient, change: StockChange) {
-    const { count } = await tx.productVariant.updateMany({
-        where: { id: change.variantId, onHand: { gte: -Math.min(change.delta, 0) } },
-        data: { onHand: { increment: change.delta } },
-    });
+    const changed = await tx.$executeRaw`
+        UPDATE "ProductVariant" SET "onHand" = "onHand" + ${change.delta}
+        WHERE "id" = ${change.variantId}::uuid AND "onHand" + ${change.delta} >= "reserved"`;
     const variant = await tx.productVariant.findUnique({
         where: { id: change.variantId },
-        select: { onHand: true },
+        select: { onHand: true, reserved: true },
     });
     if (!variant) throw errors.notFound();
-    if (count === 0) {
-        throw errors.conflict(`Not enough stock: ${variant.onHand} on hand.`);
+    if (changed === 0) {
+        const held = variant.reserved > 0 ? `, ${variant.reserved} held for orders` : "";
+        throw errors.conflict(`Not enough stock: ${variant.onHand} on hand${held}.`);
     }
 
     const movement = await tx.inventoryMovement.create({
@@ -70,7 +71,7 @@ export async function listStock({ page, limit, q, low }: StockListQuery) {
             : {}),
         ...(low ? { isActive: true, onHand: { lte: LOW_STOCK_THRESHOLD } } : {}),
     };
-    const [total, rows] = await prisma.$transaction([
+    const [total, rows] = await Promise.all([
         prisma.productVariant.count({ where }),
         prisma.productVariant.findMany({
             where,
@@ -78,7 +79,9 @@ export async function listStock({ page, limit, q, low }: StockListQuery) {
                 id: true,
                 sku: true,
                 options: true,
+                priceKobo: true,
                 onHand: true,
+                reserved: true,
                 isActive: true,
                 product: { select: { id: true, name: true } },
             },
@@ -93,8 +96,10 @@ export async function listStock({ page, limit, q, low }: StockListQuery) {
         productId: product.id,
         productName: product.name,
         ...variant,
+        available: variant.onHand - variant.reserved,
         isLow: variant.isActive && variant.onHand <= LOW_STOCK_THRESHOLD,
     }));
+
     return { items, page, limit, total, lowStockThreshold: LOW_STOCK_THRESHOLD };
 }
 

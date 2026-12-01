@@ -29,7 +29,7 @@ function localNow(): string {
     return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-/** Stored product → choice, for the edit form. */
+/** The stored product as a publish choice, for the edit form. */
 export function publishChoiceFrom(product: {
     status: string;
     publishAt: string | null;
@@ -43,7 +43,7 @@ export function publishChoiceFrom(product: {
     return { mode: "now", scheduledFor: "" };
 }
 
-/** Choice → API fields. A scheduled time is sent as an absolute ISO instant. */
+/** The publish choice as API fields. A scheduled time is sent as an absolute ISO instant. */
 export function toPublishFields({ mode, scheduledFor }: PublishChoice) {
     if (mode === "draft") return { status: "DRAFT" as const, publishAt: null };
     if (mode === "schedule" && scheduledFor) {

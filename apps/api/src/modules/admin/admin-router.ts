@@ -2,7 +2,9 @@ import { Router } from "express";
 import { requireAuth } from "../auth/auth-middleware.js";
 import { createCategoryRouter } from "../catalogue/category-routes.js";
 import { createProductRouter } from "../catalogue/product-routes.js";
+import { createCustomerRouter } from "../customers/customer-routes.js";
 import { createInventoryRouter } from "../inventory/inventory-routes.js";
+import { createOrderRouter } from "../orders/order-routes.js";
 
 /** Owner dashboard API. Authentication is applied once, here (docs/plan.md). */
 export function createAdminRouter(): Router {
@@ -11,5 +13,7 @@ export function createAdminRouter(): Router {
     router.use("/categories", createCategoryRouter());
     router.use("/products", createProductRouter());
     router.use("/inventory", createInventoryRouter());
+    router.use("/orders", createOrderRouter());
+    router.use("/customers", createCustomerRouter());
     return router;
 }

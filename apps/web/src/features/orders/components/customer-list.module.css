@@ -1,0 +1,187 @@
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.search {
+    max-width: 520px;
+}
+
+.muted {
+    color: var(--color-text-muted);
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.email {
+    overflow-wrap: anywhere;
+}
+
+/* Initials avatar, name and badge */
+.identity {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.identity[data-size="lg"] .avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.125rem;
+}
+
+.identityText {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+}
+
+.name {
+    font-weight: 600;
+}
+
+.identity[data-size="lg"] .name {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 500;
+}
+
+.repeat,
+.vip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.repeat {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.vip {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+/* Columns */
+.count {
+    display: inline-block;
+    min-width: 36px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 700;
+    text-align: center;
+}
+
+.cancelled {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+.spent {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.actionsHeader {
+    text-align: right;
+}
+
+.actionsCell {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.iconLink {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+}
+
+.iconLink:hover {
+    background: var(--color-surface-tinted);
+    color: var(--color-primary);
+}
+
+.iconLink:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Narrow screens: each customer becomes a card with labelled details. */
+@media (max-width: 900px) {
+    .table thead {
+        display: none;
+    }
+
+    .table tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 16px;
+        padding: 16px;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .table td {
+        padding: 0;
+        border: 0;
+    }
+
+    .table td[data-label]::before {
+        display: block;
+        font-weight: 400;
+        margin-bottom: 2px;
+        color: var(--color-text-muted);
+        font-size: 0.75rem;
+        content: attr(data-label);
+    }
+
+    .customerCell {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .actionsCell {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+    }
+}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { SearchField } from "@/components/ui/search-field";
 import type { ProductFilters } from "../catalogue-api";
 import { useCategories } from "../catalogue-queries";
 import type { StockStatus } from "../catalogue-schemas";
@@ -36,18 +37,13 @@ export function ProductFiltersBar({ filters, onChange }: ProductFiltersBarProps)
 
     return (
         <div className={styles.filters} role="search">
-            <label className={styles.searchBox}>
-                <span className="visually-hidden">Search products</span>
-                <Search size={20} strokeWidth={1.75} aria-hidden className={styles.searchIcon} />
-                <input
-                    type="search"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search products or SKU (e.g. lace front, curly, BS-0042)"
-                    maxLength={120}
-                    className={styles.searchInput}
-                />
-            </label>
+            <SearchField
+                label="Search products"
+                value={search}
+                onChange={setSearch}
+                placeholder="Search products or SKU (e.g. lace front, curly, BS-0042)"
+                className={styles.search}
+            />
             <label className={styles.selectBox}>
                 <span className="visually-hidden">Category</span>
                 <select

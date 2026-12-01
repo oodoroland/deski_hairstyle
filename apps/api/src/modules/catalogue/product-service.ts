@@ -129,6 +129,14 @@ export async function listTags(): Promise<string[]> {
 }
 
 /** Variants go with it. From Phase 3, products with orders are protected by foreign keys. */
+/** Only before anything was ordered: orders keep pointing at their variants. */
 export async function deleteProduct(id: string) {
-    await prisma.product.delete({ where: { id } }).catch(productWriteError);
+    await prisma.product.delete({ where: { id } }).catch((error: unknown) => {
+        if (isForeignKeyViolation(error)) {
+            throw errors.conflict(
+                "This product has orders, so it cannot be deleted. Save it as a draft to hide it from the shop.",
+            );
+        }
+        return productWriteError(error);
+    });
 }

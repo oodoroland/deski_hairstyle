@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { openStep, signIn } from "./owner";
 
 /**
- * Phase 2 owner journey: opening stock → restock → refused over-removal →
- * adjustment with a reason → low-stock filter → history.
+ * Phase 2 owner journey: opening stock, restock, a refused over-removal, an
+ * adjustment with a reason, the low-stock filter, then history.
  * Names carry a run id because the end-to-end database is not reset between runs.
  */
 test("owner restocks, corrects and reviews stock", async ({ page }) => {
@@ -19,8 +19,8 @@ test("owner restocks, corrects and reviews stock", async ({ page }) => {
     await expect(page.getByRole("heading", { name: productName })).toBeVisible();
 
     await page.getByRole("link", { name: "Stock" }).click();
-    await page.getByLabel("Search products or SKU").fill(productName);
-    await page.getByRole("button", { name: "Search", exact: true }).click();
+    // Applied as you type, after a short pause.
+    await page.getByRole("searchbox", { name: "Search products or SKU" }).fill(productName);
     const row = page.getByRole("row", { name: new RegExp(productName) });
     await expect(row.getByRole("cell").nth(2)).toHaveText("5");
 

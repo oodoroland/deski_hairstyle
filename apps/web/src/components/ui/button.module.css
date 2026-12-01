@@ -13,6 +13,11 @@
         box-shadow var(--transition-fast);
 }
 
+/* Icons keep their size when a button is short of room; the text gives way. */
+.button > svg {
+    flex-shrink: 0;
+}
+
 .button:disabled {
     cursor: not-allowed;
     opacity: 0.75;

@@ -18,6 +18,17 @@ export function useStock(filters: StockFilters) {
     });
 }
 
+/** Items matching a search, for picking what to sell. Nothing is fetched until something is typed. */
+export function useStockSearch(q: string) {
+    const filters = { page: 1, q, lowOnly: false };
+    return useQuery({
+        queryKey: inventoryKeys.stock(filters),
+        queryFn: ({ signal }) => listStock(filters, signal),
+        enabled: q.length > 0,
+        placeholderData: keepPreviousData,
+    });
+}
+
 export function useMovements(variantId: string) {
     return useQuery({
         queryKey: inventoryKeys.movements(variantId),

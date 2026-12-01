@@ -10,14 +10,14 @@ const RENAMED: Partial<Record<string, string>> = {
     costPriceKobo: "costPrice",
 };
 
-/** "priceKobo" → "price"; anything inside a list ("options.0.name", "tags.2") → the list. */
+/** "priceKobo" becomes "price"; anything inside a list ("options.0.name", "tags.2") becomes the list. */
 function fieldName([first = "", ...rest]: string[]): string {
     return rest.length > 0 ? first : (RENAMED[first] ?? first);
 }
 
 /**
- * API paths → form fields. A new product's variants keep their index:
- * "variants.2.priceKobo" → "variants.2.price". List-level problems (duplicate
+ * API paths to form fields. A new product's variants keep their index:
+ * "variants.2.priceKobo" becomes "variants.2.price". List-level problems (duplicate
  * variants, the default) belong to the options that made the list.
  */
 function formField(apiPath: string): string {

@@ -124,9 +124,9 @@ function toKobo(value: string, ctx: z.RefinementCtx): number {
     return kobo;
 }
 
-/** Naira as typed → kobo. */
+/** Naira as typed, converted to kobo. */
 const nairaField = z.string().trim().min(1, "Price is required.").transform(toKobo);
-/** Same, but blank → null. */
+/** Same, but blank becomes null. */
 const optionalNairaField = z
     .string()
     .trim()

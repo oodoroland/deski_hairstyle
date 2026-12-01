@@ -1,4 +1,12 @@
-const DATE_TIME = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" });
+/** 12-hour clock everywhere: "1 Dec 2026, 4:02 pm". */
+const DATE_TIME = new Intl.DateTimeFormat("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+});
 
 /** "27 Nov 2026, 3:05 pm" in the viewer's time zone. */
 export function formatDateTime(iso: string): string {

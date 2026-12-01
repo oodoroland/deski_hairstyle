@@ -11,6 +11,7 @@ export const variantSelect = {
     compareAtPriceKobo: true,
     costPriceKobo: true,
     onHand: true,
+    reserved: true,
     isDefault: true,
     isActive: true,
 } satisfies Prisma.ProductVariantSelect;
@@ -39,6 +40,7 @@ type VariantRow = {
     compareAtPriceKobo: number | null;
     costPriceKobo: number | null;
     onHand: number;
+    reserved: number;
     isDefault: boolean;
     isActive: boolean;
 };

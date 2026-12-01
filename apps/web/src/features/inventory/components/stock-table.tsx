@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Search } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { TextField } from "@/components/ui/text-field";
+import { SearchField } from "@/components/ui/search-field";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-error";
 import type { StockFilters } from "../inventory-api";
@@ -14,6 +13,8 @@ import { StockRow } from "./stock-row";
 import table from "@/components/ui/table.module.css";
 import styles from "./inventory.module.css";
 
+const SEARCH_DELAY_MS = 300;
+
 export function StockTable() {
     const [filters, setFilters] = useState<StockFilters>({ page: 1, q: "", lowOnly: false });
     const [search, setSearch] = useState("");
@@ -21,28 +22,32 @@ export function StockTable() {
     const data = stock.data;
     const refreshing = stock.isPlaceholderData;
 
-    function handleSearch(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        setFilters((current) => ({ ...current, page: 1, q: search.trim() }));
-    }
+    // Applied as you type, after a short pause, like the products search.
+    useEffect(() => {
+        const query = search.trim();
+        const timer = setTimeout(
+            () =>
+                setFilters((current) =>
+                    current.q === query ? current : { ...current, page: 1, q: query },
+                ),
+            SEARCH_DELAY_MS,
+        );
+        return () => clearTimeout(timer);
+    }, [search]);
 
     const pageCount = data !== undefined ? Math.max(1, Math.ceil(data.total / data.limit)) : 1;
 
     return (
         <div className={styles.stack}>
             <div className={styles.toolbar}>
-                <form className={styles.search} onSubmit={handleSearch} role="search">
-                    <TextField
+                <div className={styles.search} role="search">
+                    <SearchField
                         label="Search products or SKU"
-                        icon={Search}
                         value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        maxLength={120}
+                        onChange={setSearch}
+                        placeholder="Search products or SKU (e.g. lace front, BS-0042)"
                     />
-                    <Button type="submit" variant="secondary">
-                        Search
-                    </Button>
-                </form>
+                </div>
                 <Checkbox
                     label={
                         data !== undefined

@@ -7,7 +7,11 @@ import { formatDateTime } from "@/lib/format-date";
 import { useMovements } from "../inventory-queries";
 import styles from "./inventory.module.css";
 
-const REASON_LABELS: Record<string, string> = { RESTOCK: "Restock", ADJUSTMENT: "Adjustment" };
+const REASON_LABELS: Record<string, string> = {
+    RESTOCK: "Restock",
+    ADJUSTMENT: "Adjustment",
+    SALE: "Sale",
+};
 
 /** Latest 50 stock changes for one variant, newest first. */
 export function MovementHistory({ variantId }: { variantId: string }) {
@@ -42,7 +46,7 @@ export function MovementHistory({ variantId }: { variantId: string }) {
                                 <span className={styles.muted}> · {movement.note}</span>
                             )}
                         </span>
-                        <span className={styles.muted}>→ {movement.onHandAfter} on hand</span>
+                        <span className={styles.muted}>{movement.onHandAfter} on hand after</span>
                         <time className={styles.muted} dateTime={movement.createdAt}>
                             {formatDateTime(movement.createdAt)}
                         </time>

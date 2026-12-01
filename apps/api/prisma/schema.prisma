@@ -110,6 +110,9 @@ model ProductVariant {
   costPriceKobo      Int?
   /// Physical units in the shop. Changed only through inventory-service (one movement per change).
   onHand             Int      @default(0)
+  /// Units held by pending orders (ADR-018). Available to sell = onHand - reserved.
+  /// Changed only by order-service, in the same transaction as the order.
+  reserved           Int      @default(0)
   isDefault          Boolean  @default(false)
   isActive           Boolean  @default(true)
   createdAt          DateTime @default(now())
@@ -118,7 +121,9 @@ model ProductVariant {
   productId String  @db.Uuid
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  movements InventoryMovement[]
+  movements  InventoryMovement[]
+  /// Restrict: a variant that was ordered can never be deleted (deactivate it instead).
+  orderItems OrderItem[]
 
   @@unique([productId, optionsKey])
   @@index([productId])
@@ -127,6 +132,8 @@ model ProductVariant {
 enum InventoryReason {
   RESTOCK
   ADJUSTMENT
+  /// An order completed: the held units left the shop.
+  SALE
 }
 
 /// Append-only stock history: one row per change to ProductVariant.onHand.
@@ -141,8 +148,111 @@ model InventoryMovement {
   createdAt   DateTime        @default(now())
 
   variantId String         @db.Uuid
-  /// Cascade: deleting a product (allowed only before it has orders, Phase 3) removes its history.
+  /// Cascade: deleting a product (allowed only before it has orders) removes its history.
   variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
 
+  /// Set for SALE movements: the order that took the stock.
+  orderId String? @db.Uuid
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
   @@index([variantId, createdAt])
+  @@index([orderId])
+}
+
+/// Someone who ordered. Found by phone when an order is recorded; name and email follow the latest order.
+model Customer {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  /// E.164, e.g. +2348031234567. One customer per phone number.
+  phone     String   @unique
+  email     String?
+  /// Latest delivery address, offered again on their next order. "" until they have one.
+  address   String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([name])
+}
+
+/// How the customer gets the items. Only DELIVERY has an address and a delivery fee.
+enum DeliveryMethod {
+  PICKUP
+  DELIVERY
+}
+
+enum OrderSource {
+  WHATSAPP
+  INSTAGRAM
+  TIKTOK
+  PHONE
+  WALK_IN
+  OTHER
+}
+
+/// PENDING holds stock; COMPLETED took it off the shelf; CANCELLED released it. No other moves.
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+/// DB-only constraints (see migrations): money never negative, discount within subtotal,
+/// total = subtotal - discount + delivery fee, completedAt/cancelledAt match the status,
+/// address and fee only for delivery.
+model Order {
+  id     String      @id @default(uuid()) @db.Uuid
+  /// Readable, e.g. DH-0042, from "Order_number_seq". Never reused.
+  number String      @unique
+  source OrderSource
+  status OrderStatus @default(PENDING)
+
+  /// Copied from the customer when the order is placed, so later edits never change it.
+  customerName  String
+  customerPhone String
+  customerEmail String?
+
+  deliveryMethod  DeliveryMethod @default(PICKUP)
+  deliveryAddress String         @default("")
+
+  subtotalKobo    Int
+  discountKobo    Int    @default(0)
+  deliveryFeeKobo Int    @default(0)
+  totalKobo       Int
+  note            String @default("")
+
+  completedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  customerId String   @db.Uuid
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  items     OrderItem[]
+  movements InventoryMovement[]
+
+  @@index([createdAt, id])
+  @@index([status, createdAt])
+  @@index([customerId, createdAt])
+}
+
+/// One line of an order. Name, label, SKU and price are copied at order time.
+model OrderItem {
+  id            String @id @default(uuid()) @db.Uuid
+  productName   String
+  variantLabel  String
+  sku           String
+  unitPriceKobo Int
+  quantity      Int
+
+  orderId String @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  variantId String         @db.Uuid
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, variantId])
+  @@index([variantId])
 }

@@ -16,7 +16,7 @@ const DEFAULTS: ProductFilters = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** URL → filters. Anything unknown or malformed falls back to the default, never errors. */
+/** URL to filters. Anything unknown or malformed falls back to the default, never errors. */
 export function filtersFromParams(params: URLSearchParams): ProductFilters {
     const page = Number(params.get("page"));
     const status = params.get("status") ?? "";
@@ -35,7 +35,7 @@ export function filtersFromParams(params: URLSearchParams): ProductFilters {
     };
 }
 
-/** Filters → URL, leaving out defaults so links stay short. */
+/** Filters to URL, leaving out defaults so links stay short. */
 export function paramsFromFilters(filters: ProductFilters): URLSearchParams {
     const params = new URLSearchParams();
     if (filters.page !== DEFAULTS.page) params.set("page", String(filters.page));

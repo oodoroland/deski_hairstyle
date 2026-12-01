@@ -29,6 +29,9 @@ export function StockRow({ item }: { item: StockItem }) {
                 <td className={`${styles.muted} ${styles.skuCell}`}>{item.sku}</td>
                 <td>
                     <span className={styles.count}>{item.onHand}</span>
+                    {item.reserved > 0 && (
+                        <span className={styles.heldNote}>{item.reserved} held for orders</span>
+                    )}
                     {item.isLow && <span className={styles.lowBadge}>Low</span>}
                     {!item.isActive && <span className={styles.inactiveBadge}>Inactive</span>}
                 </td>

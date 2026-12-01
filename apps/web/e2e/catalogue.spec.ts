@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { openStep, signIn } from "./owner";
 
 /**
- * Phase 1 owner journey: category → product with a default variant → second
- * variant → switch default → list shows the price range.
+ * Phase 1 owner journey: a category, a product with a default variant, a second
+ * variant, switching the default, then the list showing the price range.
  * Names carry a run id because the end-to-end database is not reset between runs.
  */
 test("owner builds a product with two lengths", async ({ page }) => {

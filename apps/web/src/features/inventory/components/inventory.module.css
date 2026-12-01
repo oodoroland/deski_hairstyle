@@ -7,21 +7,14 @@
 .toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
 }
 
 .search {
-    display: flex;
     flex: 1 1 320px;
-    align-items: flex-end;
-    gap: 8px;
     max-width: 520px;
-}
-
-.search > :first-child {
-    flex: 1;
 }
 
 .link {
@@ -43,6 +36,12 @@
 .count {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+}
+
+.heldNote {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
 }
 
 .lowBadge,

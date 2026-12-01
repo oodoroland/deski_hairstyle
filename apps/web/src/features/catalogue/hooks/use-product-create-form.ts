@@ -23,7 +23,7 @@ type Options = {
     onInvalid?: (errors: FormErrors) => void;
 };
 
-/** With one variant its errors belong on the Details fields: "variants.0.price" → "price". */
+/** With one variant its errors belong on the Details fields: "variants.0.price" becomes "price". */
 function singleVariantErrors(errors: FormErrors): FormErrors {
     return Object.fromEntries(
         Object.entries(errors).map(([key, message]) => [

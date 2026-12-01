@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { X } from "lucide-react";
 import styles from "./tag-input.module.css";
 
 type TagInputProps = {

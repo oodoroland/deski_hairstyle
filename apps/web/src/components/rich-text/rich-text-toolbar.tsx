@@ -73,6 +73,9 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
         <button
             type="button"
             className={styles.toolButton}
+            // A mouse press must not take focus from the editor: Tiptap hands it back
+            // only on the next frame, and anything typed in between is lost.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={onClick}
             aria-label={label}
             aria-pressed={pressed}

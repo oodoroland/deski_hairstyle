@@ -5,7 +5,7 @@ const FALLBACK_PREFIX = "DH";
 const MAX_ATTEMPTS = 5;
 
 /**
- * "Deep-Wave Lace Front Wig" → "DWL". Letters only, first letter of each word,
+ * "Deep-Wave Lace Front Wig" becomes "DWL". Letters only, first letter of each word,
  * at most three. Mirrors the backfill in the sku_and_compare_at_price migration.
  */
 export function skuPrefix(productName: string): string {

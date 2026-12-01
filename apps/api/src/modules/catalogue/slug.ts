@@ -1,7 +1,7 @@
 import { errors } from "../../lib/errors.js";
 
 /**
- * URL slug derived from a name: "Bone Straight 16\"" → "bone-straight-16".
+ * URL slug derived from a name: "Bone Straight 16\"" becomes "bone-straight-16".
  * Slugs are unique, which makes names unique per table (case and punctuation
  * insensitive). Throws a field error when nothing usable remains.
  */
