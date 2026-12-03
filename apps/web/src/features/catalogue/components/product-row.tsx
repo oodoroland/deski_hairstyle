@@ -28,9 +28,14 @@ export function ProductRow({ product, onDelete, isDeleting }: ProductRowProps) {
         <tr>
             <td>
                 <div className={styles.productCell}>
-                    {/* Product images arrive in Phase 6. */}
                     <span className={styles.thumb} aria-hidden>
-                        <ImageIcon size={22} strokeWidth={1.5} />
+                        {product.coverThumbUrl ? (
+                            // Cloudinary thumbnail, already sized.
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={product.coverThumbUrl} alt="" loading="lazy" />
+                        ) : (
+                            <ImageIcon size={22} strokeWidth={1.5} />
+                        )}
                     </span>
                     <div className={styles.productText}>
                         <span className={styles.nameRow}>

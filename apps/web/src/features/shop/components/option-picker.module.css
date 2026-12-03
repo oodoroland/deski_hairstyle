@@ -1,0 +1,65 @@
+/* One row of chips per option. */
+.option {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.optionLegend {
+    display: flex;
+    gap: 8px;
+    padding: 0;
+    margin-bottom: 10px;
+    color: var(--shop-muted);
+    font-size: 0.875rem;
+}
+
+.optionValue {
+    color: var(--shop-text);
+    font-weight: 600;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 56px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        border-color var(--transition-fast),
+        background var(--transition-fast);
+}
+
+.chip:hover {
+    border-color: var(--shop-text);
+}
+
+.chip:has(input:checked) {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.chip:has(input:focus-visible) {
+    outline: 2px solid var(--shop-accent);
+    outline-offset: 2px;
+}
+
+.chip[data-sold-out] {
+    color: var(--shop-muted);
+    text-decoration: line-through;
+}

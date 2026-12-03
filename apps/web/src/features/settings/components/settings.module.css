@@ -1,0 +1,427 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 960px;
+}
+
+/* clip, not hidden: hidden would stop the save bar from sticking. */
+.card {
+    overflow: clip;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface-tinted), var(--color-surface));
+}
+
+.cardHeader > svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--color-primary);
+}
+
+.cardTitle {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.cardBody {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+}
+
+/* Sticks to the bottom of the screen while there is something to save. */
+.cardFooter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin: 4px -18px -18px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--color-border);
+}
+
+.cardFooter[data-dirty] {
+    position: sticky;
+    bottom: calc(-1 * var(--main-padding-block, 0px));
+    z-index: 2;
+    background: var(--color-warning-soft);
+}
+
+.footerActions {
+    display: flex;
+    gap: 10px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+/* Logo */
+.logoField {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.logoBox {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    /* A checkerboard, so a transparent logo's edges are visible. */
+    background: repeating-conic-gradient(
+            var(--color-surface-tinted) 0 25%,
+            var(--color-surface) 0 50%
+        )
+        0 0 / 16px 16px;
+    color: var(--color-primary);
+    font-family: var(--font-display, serif);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.logoBox img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.logoText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.logoActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.error {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}
+
+/* Previews */
+.preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-tinted);
+}
+
+.previewLabel {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.trustStrip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trustTile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.trustTile > svg {
+    flex-shrink: 0;
+}
+
+.trustTile > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--color-text);
+    font-size: 0.875rem;
+    overflow-wrap: break-word;
+}
+
+.trustTile strong {
+    font-size: 0.9375rem;
+}
+
+/* Trust strip items */
+.trustItem {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.trustItem[data-off] {
+    background: var(--color-surface-tinted);
+}
+
+.trustLegend {
+    padding: 0 6px;
+    font-weight: 700;
+}
+
+.iconPicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.iconOption {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.iconOption:hover {
+    border-color: var(--color-border-strong);
+}
+
+.iconOption:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.iconOption:has(input:focus-visible),
+.positionOption:has(input:focus-visible) {
+    box-shadow: var(--focus-ring);
+}
+
+/* Watermark */
+.watermarkLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    align-items: start;
+    gap: 20px;
+}
+
+.watermarkControls {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.plainFieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.plainFieldset:disabled,
+.range:has(input:disabled) {
+    opacity: 0.5;
+}
+
+/* Laid out where each position is: corners and the centre. */
+.positionGrid {
+    display: grid;
+    grid-template-areas:
+        "tl . tr"
+        ". c ."
+        "bl . br";
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 360px;
+}
+
+.positionOption {
+    padding: 8px 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+}
+
+.positionOption[data-position="TOP_LEFT"] {
+    grid-area: tl;
+}
+
+.positionOption[data-position="TOP_RIGHT"] {
+    grid-area: tr;
+}
+
+.positionOption[data-position="CENTER"] {
+    grid-area: c;
+}
+
+.positionOption[data-position="BOTTOM_LEFT"] {
+    grid-area: bl;
+}
+
+.positionOption[data-position="BOTTOM_RIGHT"] {
+    grid-area: br;
+}
+
+.positionOption:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.range {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rangeTop {
+    display: flex;
+    justify-content: space-between;
+}
+
+.rangeValue {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.range input {
+    width: 100%;
+    accent-color: var(--color-primary);
+}
+
+/* A stand-in product photo: portrait, like the storefront. */
+.samplePhoto {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-md);
+    background:
+        radial-gradient(ellipse 45% 55% at 50% 38%, #6b3b2a 0 60%, transparent 61%),
+        radial-gradient(ellipse 60% 70% at 50% 75%, #2a1612 0 60%, transparent 61%),
+        linear-gradient(160deg, #c99a7a, #7a4a35);
+}
+
+.mark img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mark:has(img) {
+    padding: 0;
+    background: none;
+}
+
+.mark {
+    position: absolute;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 0.35);
+    color: #fff;
+    font-family: var(--font-display, serif);
+    font-size: clamp(0.5rem, 2.4cqi, 1rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.mark[data-position="TOP_LEFT"] {
+    top: 4%;
+    left: 4%;
+}
+
+.mark[data-position="TOP_RIGHT"] {
+    top: 4%;
+    right: 4%;
+}
+
+.mark[data-position="CENTER"] {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.mark[data-position="BOTTOM_LEFT"] {
+    bottom: 4%;
+    left: 4%;
+}
+
+.mark[data-position="BOTTOM_RIGHT"] {
+    right: 4%;
+    bottom: 4%;
+}
+
+@media (max-width: 720px) {
+    .grid,
+    .watermarkLayout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footerActions {
+        width: 100%;
+    }
+
+    .footerActions > button {
+        flex: 1;
+    }
+
+    .samplePhoto {
+        width: min(100%, 240px);
+        margin-inline: auto;
+    }
+}

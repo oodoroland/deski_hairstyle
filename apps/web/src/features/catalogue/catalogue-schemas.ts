@@ -96,6 +96,8 @@ export const productListResponseSchema = z.object({
             variantCount: z.number(),
             onHand: z.number(),
             stockStatus: z.enum(STOCK_STATUSES),
+            /** The cover's small thumbnail; null without media (or while uploads are off). */
+            coverThumbUrl: z.string().nullable(),
         }),
     ),
     page: z.number(),

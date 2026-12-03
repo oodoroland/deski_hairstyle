@@ -65,5 +65,8 @@ export function parseErrorBody(body: unknown): ParsedError | null {
 
 /** A message safe to show the user for any thrown value. */
 export function errorMessage(error: unknown): string {
-    return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
+    if (error instanceof ApiError) return error.message;
+    // Upload refusals (lib/cloudinary-upload.ts) are written for the owner too.
+    if (error instanceof Error && error.name === "UploadError") return error.message;
+    return "Something went wrong. Please try again.";
 }

@@ -1,0 +1,114 @@
+import request from "supertest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createApp } from "../../app.js";
+import { signedInOwner, type OwnerClient } from "../../test/helpers.js";
+import { placeOrder } from "../../test/order-fixtures.js";
+import { createCategory, createStyle, setStock } from "./storefront-fixtures.js";
+
+vi.mock("../../lib/cloudinary-admin.js", () => ({
+    getResource: vi.fn(),
+    destroyResource: vi.fn(),
+    destroyInBackground: vi.fn(),
+}));
+
+const app = createApp();
+let owner: OwnerClient;
+const visitor = (path: string) => request(app).get(path);
+const names = (res: request.Response) =>
+    (res.body.styles as { name: string }[]).map((style) => style.name);
+
+beforeEach(async () => {
+    owner = await signedInOwner(app);
+});
+
+/** Sells `quantity` pieces of a style's first version in a completed order. */
+async function sell(style: { variants: { id: string }[] }, quantity: number) {
+    const variantId = style.variants[0]!.id;
+    await setStock(variantId, quantity);
+    const order = await placeOrder(owner, [{ variantId, quantity }]).expect(201);
+    await owner.post(`/admin/orders/${order.body.order.id}/complete`).expect(200);
+}
+
+describe("showroom list", () => {
+    it("lists visible styles newest first, those with media ahead, as cards only", async () => {
+        await createStyle(owner, { name: "Older Wave" });
+        await createStyle(owner, { name: "Newer Bob", media: ["VIDEO", "IMAGE"] });
+        await createStyle(owner, { name: "No Media", media: [] });
+        await createStyle(owner, { name: "Draft Style", status: "DRAFT" });
+
+        const res = await visitor("/public/styles").expect(200);
+        expect(names(res)).toEqual(["Newer Bob", "Older Wave", "No Media"]);
+        expect(Object.keys(res.body.styles[0]).sort()).toEqual([
+            "hasVideo",
+            "imageUrl",
+            "inStock",
+            "name",
+            "price",
+            "slug",
+        ]);
+        expect(res.body.styles.map((s: { hasVideo: boolean }) => s.hasVideo)).toEqual([
+            true,
+            false,
+            false,
+        ]);
+        expect(res.body.styles[2].imageUrl).toBeNull();
+        expect(res.headers["cache-control"]).toBe("public, max-age=60, stale-while-revalidate=300");
+    });
+
+    it("filters by category, and the shop lists only categories with styles", async () => {
+        const bobs = await createCategory(owner, "Bob");
+        const empty = await createCategory(owner, "Empty");
+        await createStyle(owner, { name: "Short Bob", categoryId: bobs });
+        await createStyle(owner, { name: "Wave" });
+        await createStyle(owner, { name: "Hidden", categoryId: empty, status: "DRAFT" });
+
+        expect(names(await visitor("/public/styles?category=bob").expect(200))).toEqual([
+            "Short Bob",
+        ]);
+        const { shop } = (await visitor("/public/shop").expect(200)).body;
+        expect(shop.categories).toEqual([{ name: "Bob", slug: "bob" }]);
+        expect(shop.styleCount).toBe(2);
+    });
+
+    it("keeps styles with a version on sale under 100k", async () => {
+        await createStyle(owner, { name: "Budget", prices: [12_000_000, 9_000_000] });
+        await createStyle(owner, { name: "Premium", prices: [15_000_000] });
+        expect(names(await visitor("/public/styles?collection=under-100k").expect(200))).toEqual([
+            "Budget",
+        ]);
+    });
+
+    it("keeps styles ready to ship: more on hand than promised to open orders", async () => {
+        const stocked = await createStyle(owner, { name: "Stocked" });
+        await createStyle(owner, { name: "Empty" });
+        const promised = await createStyle(owner, { name: "Promised" });
+        await setStock(stocked.variants[0]!.id, 2);
+        await setStock(promised.variants[0]!.id, 1);
+        await placeOrder(owner, [{ variantId: promised.variants[0]!.id, quantity: 1 }]).expect(201);
+        expect(names(await visitor("/public/styles?collection=in-stock").expect(200))).toEqual([
+            "Stocked",
+        ]);
+    });
+
+    it("ranks best sellers by pieces sold in completed orders", async () => {
+        const few = await createStyle(owner, { name: "Few" });
+        const many = await createStyle(owner, { name: "Many" });
+        await createStyle(owner, { name: "None" });
+        await sell(few, 1);
+        await sell(many, 3);
+        const pending = await createStyle(owner, { name: "Pending Only" });
+        await setStock(pending.variants[0]!.id, 5);
+        await placeOrder(owner, [{ variantId: pending.variants[0]!.id, quantity: 5 }]).expect(201);
+
+        expect(names(await visitor("/public/styles?collection=best-sellers").expect(200))).toEqual([
+            "Many",
+            "Few",
+        ]);
+    });
+
+    it("rejects unknown or combined filters", async () => {
+        await visitor("/public/styles?collection=cheap").expect(400);
+        await visitor("/public/styles?category=Not%20A%20Slug").expect(400);
+        await visitor("/public/styles?collection=new-arrivals&category=bob").expect(400);
+    });
+});

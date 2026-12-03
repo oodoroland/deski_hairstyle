@@ -1,3 +1,4 @@
+import { destroyInBackground } from "../../lib/cloudinary-admin.js";
 import { errors } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import {
@@ -131,6 +132,10 @@ export async function listTags(): Promise<string[]> {
 /** Variants go with it. From Phase 3, products with orders are protected by foreign keys. */
 /** Only before anything was ordered: orders keep pointing at their variants. */
 export async function deleteProduct(id: string) {
+    const media = await prisma.productMedia.findMany({
+        where: { productId: id },
+        select: { kind: true, publicId: true },
+    });
     await prisma.product.delete({ where: { id } }).catch((error: unknown) => {
         if (isForeignKeyViolation(error)) {
             throw errors.conflict(
@@ -139,4 +144,11 @@ export async function deleteProduct(id: string) {
         }
         return productWriteError(error);
     });
+    // Rows went with the product (cascade); the files are removed too, best effort.
+    destroyInBackground(
+        media.map((item) => ({
+            resourceType: item.kind === "VIDEO" ? "video" : "image",
+            publicId: item.publicId,
+        })),
+    );
 }

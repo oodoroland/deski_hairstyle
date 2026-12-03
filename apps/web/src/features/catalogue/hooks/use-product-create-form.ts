@@ -3,6 +3,9 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useCreateProduct } from "../catalogue-queries";
+import { attachPendingMedia } from "../media/attach-pending-media";
+import type { PendingMedia } from "../media/pending-media-picker";
+import { useToast } from "@/components/ui/toast";
 import type { VariantFormValues } from "../catalogue-schemas";
 import { EMPTY_VARIANT } from "../components/variant-fields";
 import { toPublishFields, type PublishChoice } from "../components/publish-card";
@@ -54,6 +57,8 @@ export function useProductCreateForm({ onInvalid }: Options = {}) {
     const [removed, setRemoved] = useState<string[]>([]);
     const [defaultKey, setDefaultKey] = useState<string | null>(null);
     const [publish, setPublish] = useState<PublishChoice>({ mode: "now", scheduledFor: "" });
+    const [media, setMedia] = useState<PendingMedia[]>([]);
+    const toast = useToast();
     const { errors, setErrors, clear } = useFieldErrors<FormErrors>();
     // Stays true after success until navigation, so the button cannot be pressed twice.
     const [isSaving, setIsSaving] = useState(false);
@@ -134,6 +139,13 @@ export function useProductCreateForm({ onInvalid }: Options = {}) {
                     defaultIndex,
                 },
             ]);
+            const notAdded = await attachPendingMedia(product.id, media);
+            if (notAdded > 0) {
+                toast.error(
+                    `${notAdded} of the photos and videos could not be added`,
+                    "Add them again on the Media step.",
+                );
+            }
             router.push(`/dashboard/products/${product.id}`);
         } catch (caught) {
             const failed = apiErrors(caught);
@@ -154,11 +166,15 @@ export function useProductCreateForm({ onInvalid }: Options = {}) {
             features.length ||
             tags.length ||
             drafts.length ||
+            media.length ||
             Object.entries(variant).some(([key, value]) => key !== "options" && value),
         );
 
     return {
         isDirty,
+        /** Uploaded already; attached once the product is created. */
+        media,
+        setMedia,
         fields: {
             name,
             categoryId,

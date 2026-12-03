@@ -20,7 +20,7 @@ test("owner builds a product with two lengths", async ({ page }) => {
         page.getByRole("list", { name: "Categories" }).getByText(categoryName, { exact: true }),
     ).toBeVisible();
 
-    await page.getByRole("link", { name: "Products" }).click();
+    await page.getByRole("link", { name: "Products", exact: true }).click();
     await page.getByRole("link", { name: "Add Product" }).click();
     await page.getByLabel("Product name").fill(productName);
     await page.getByLabel("Category").selectOption({ label: categoryName });

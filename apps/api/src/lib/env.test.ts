@@ -19,6 +19,36 @@ describe("parseEnv", () => {
         });
     });
 
+    it("accepts several web origins, each exact", () => {
+        const env = parseEnv({
+            ...valid,
+            WEB_ORIGIN: "http://localhost:3000, https://shop.ngrok-free.dev",
+        });
+        expect(env.WEB_ORIGIN).toEqual(["http://localhost:3000", "https://shop.ngrok-free.dev"]);
+        expect(() =>
+            parseEnv({ ...valid, WEB_ORIGIN: "http://localhost:3000,https://x.dev/path" }),
+        ).toThrow(/WEB_ORIGIN/);
+    });
+
+    it("requires https for PUBLIC_API_URL", () => {
+        expect(parseEnv({ ...valid, PUBLIC_API_URL: "https://api.deski.ng/" }).PUBLIC_API_URL).toBe(
+            "https://api.deski.ng",
+        );
+        expect(() => parseEnv({ ...valid, PUBLIC_API_URL: "http://api.deski.ng" })).toThrow(
+            /PUBLIC_API_URL/,
+        );
+    });
+
+    it("treats empty Cloudinary keys as not set", () => {
+        const env = parseEnv({
+            ...valid,
+            CLOUDINARY_CLOUD_NAME: "",
+            CLOUDINARY_API_KEY: "",
+            CLOUDINARY_API_SECRET: "",
+        });
+        expect(env.CLOUDINARY_CLOUD_NAME).toBeUndefined();
+    });
+
     it("defaults COOKIE_SECURE to true in production", () => {
         const env = parseEnv({ ...valid, NODE_ENV: "production", WEB_ORIGIN: "https://deski.ng" });
         expect(env.COOKIE_SECURE).toBe(true);
@@ -38,6 +68,11 @@ describe("parseEnv", () => {
             "WEB_ORIGIN",
         ],
         ["out-of-range PORT", { ...valid, PORT: "70000" }, "PORT"],
+        [
+            "only some Cloudinary keys",
+            { ...valid, CLOUDINARY_CLOUD_NAME: "deski", CLOUDINARY_API_KEY: "" },
+            "CLOUDINARY_CLOUD_NAME",
+        ],
         ["non-boolean COOKIE_SECURE", { ...valid, COOKIE_SECURE: "yes" }, "COOKIE_SECURE"],
         [
             "insecure cookies in production",

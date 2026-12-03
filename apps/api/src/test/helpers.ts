@@ -62,6 +62,7 @@ export async function signedInOwner(app: Express) {
         get: (path: string) => withAuth(request(app).get(path)),
         post: (path: string, body?: object) => withAuth(request(app).post(path)).send(body),
         patch: (path: string, body?: object) => withAuth(request(app).patch(path)).send(body),
+        put: (path: string, body?: object) => withAuth(request(app).put(path)).send(body),
         delete: (path: string) => withAuth(request(app).delete(path)),
     };
 }

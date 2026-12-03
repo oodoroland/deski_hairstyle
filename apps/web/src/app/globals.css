@@ -30,6 +30,18 @@
     --focus-ring: 0 0 0 2px rgb(208 16 90 / 0.25);
 
     --transition-fast: 150ms ease;
+
+    /* The public shop: a dark showroom, so photos and videos carry the colour. */
+    --shop-bg: #140a10;
+    --shop-surface: #1e1018;
+    --shop-raised: #2a1822;
+    --shop-line: rgb(255 255 255 / 0.1);
+    --shop-line-strong: rgb(255 255 255 / 0.24);
+    --shop-text: #fbf5f8;
+    --shop-muted: rgb(251 245 248 / 0.68);
+    --shop-accent: #ff6aa2;
+    --shop-scrim: rgb(10 4 8 / 0.55);
+    --shop-success: #4ade80;
 }
 
 *,

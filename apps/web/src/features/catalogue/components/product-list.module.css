@@ -32,6 +32,12 @@
     min-width: 200px;
 }
 
+.thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .thumb {
     display: grid;
     place-items: center;
@@ -41,6 +47,7 @@
     border-radius: var(--radius-sm);
     background: var(--color-surface-tinted);
     color: var(--color-text-subtle);
+    overflow: hidden;
 }
 
 .productText {

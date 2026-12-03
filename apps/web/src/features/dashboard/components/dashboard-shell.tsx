@@ -10,6 +10,7 @@ import {
     LogOut,
     Package,
     Scissors,
+    Settings,
     ShoppingBag,
     Users,
 } from "lucide-react";
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
     { href: "/dashboard/stock", label: "Stock", icon: Boxes, exact: false },
     { href: "/dashboard/categories", label: "Categories", icon: FolderTree, exact: false },
     { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
+    { href: "/dashboard/settings", label: "Settings", icon: Settings, exact: false },
 ] as const;
 
 type DashboardShellProps = {

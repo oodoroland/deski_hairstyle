@@ -1,0 +1,7 @@
+.shell {
+    position: relative;
+    min-height: 100svh;
+    background: var(--shop-bg);
+    color: var(--shop-text);
+    color-scheme: dark;
+}

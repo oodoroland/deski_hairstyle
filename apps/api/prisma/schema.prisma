@@ -7,6 +7,8 @@ datasource db {
   provider = "postgresql"
 }
 
+/// The one shop, and its settings (edited on the dashboard Settings page).
+/// DB-only constraints (see migrations): WhatsApp number E.164, watermark size and opacity in range.
 model Store {
   id        String   @id @default(uuid()) @db.Uuid
   name      String
@@ -14,7 +16,39 @@ model Store {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  /// Business details, shown on the storefront and in share captions.
+  tagline         String  @default("")
+  /// E.164, e.g. +2348031234567. Customers' "Chat on WhatsApp" goes here.
+  whatsappPhone   String?
+  contactPhone    String  @default("")
+  contactEmail    String  @default("")
+  address         String  @default("")
+  instagramHandle String  @default("")
+  tiktokHandle    String  @default("")
+  /// The public shop address used in share links, e.g. https://deskihair.com.
+  storefrontUrl   String  @default("")
+  /// Cloudinary public id of the logo; null until one is uploaded.
+  logoPublicId    String?
+
+  /// Storefront trust strip: [{ icon, title, text, enabled }], exactly three, in order.
+  trustItems Json @default("[]")
+
+  /// Added to photos and videos when they are served, so changes apply at once.
+  watermarkEnabled  Boolean           @default(true)
+  watermarkPosition WatermarkPosition @default(BOTTOM_RIGHT)
+  /// Logo width as a percentage of the media width.
+  watermarkSize     Int               @default(18)
+  watermarkOpacity  Int               @default(60)
+
   users User[]
+}
+
+enum WatermarkPosition {
+  TOP_LEFT
+  TOP_RIGHT
+  BOTTOM_LEFT
+  BOTTOM_RIGHT
+  CENTER
 }
 
 model User {
@@ -85,6 +119,7 @@ model Product {
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   variants ProductVariant[]
+  media    ProductMedia[]
 
   @@index([categoryId])
   @@index([createdAt, id])
@@ -303,4 +338,42 @@ model Payment {
 
   @@index([orderId, createdAt])
   @@index([status, createdAt])
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+/// READY: can be shown. PROCESSING: a video Cloudinary is still converting.
+enum MediaStatus {
+  PROCESSING
+  READY
+}
+
+/// A photo or video of a product, stored on Cloudinary as an authenticated
+/// asset (ADR-023): only signed, watermarked URLs can fetch it.
+/// DB-only constraints (see migration): position 0 to 4 (at most five per product),
+/// unique per product and checked at commit (so reordering can swap), video length
+/// up to 60 s, label up to 40 characters.
+model ProductMedia {
+  id          String      @id @default(uuid()) @db.Uuid
+  kind        MediaKind
+  status      MediaStatus
+  /// Cloudinary public id, e.g. deski/products/abc123.
+  publicId    String      @unique
+  /// Display order; the cover is the first video, else the first photo.
+  position    Int
+  /// For clips, e.g. "The Hairline". "" for none.
+  label       String      @default("")
+  width       Int
+  height      Int
+  bytes       Int
+  durationSec Float?
+  createdAt   DateTime    @default(now())
+
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, position])
 }

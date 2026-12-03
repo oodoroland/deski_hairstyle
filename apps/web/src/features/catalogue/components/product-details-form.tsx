@@ -18,6 +18,8 @@ import { EDIT_STEPS, type EditStepId } from "../product-form-steps";
 import { CategorySelect } from "./category-select";
 import { preventEnterSubmit } from "./product-create-form";
 import { MediaStep } from "./product-create-steps";
+import { useProductMedia } from "../media/media-queries";
+import { ProductMediaEditor } from "../media/product-media-editor";
 import { ProductFormLayout } from "./product-form-layout";
 import { PublishCard, publishChoiceFrom, toPublishFields } from "./publish-card";
 import { PublishChecklist, type ChecklistItem } from "./publish-checklist";
@@ -31,6 +33,7 @@ export function ProductDetailsForm({ product }: { product: Product }) {
     const router = useRouter();
     const updateProduct = useUpdateProduct();
     const { remove: removeProduct, isDeleting } = useProductDelete();
+    const productMedia = useProductMedia(product.id);
     const tagSuggestions = useProductTags().data?.items ?? [];
     const [step, setStep] = useStepParam(EDIT_STEPS);
     const [name, setName] = useState(product.name);
@@ -100,10 +103,11 @@ export function ProductDetailsForm({ product }: { product: Product }) {
     }
 
     const activeVariants = product.variants.filter((variant) => variant.isActive).length;
+    const mediaCount = productMedia.data?.media.length ?? 0;
     const checklist: ChecklistItem<EditStepId>[] = [
         { label: "Name", done: Boolean(name.trim()), required: true, step: "details" },
         { label: "Description", done: Boolean(description), required: false, step: "details" },
-        { label: "Images", done: false, required: false, step: "media" },
+        { label: "Photos or videos", done: mediaCount > 0, required: false, step: "media" },
         {
             label: `${activeVariants} active variant${activeVariants === 1 ? "" : "s"}`,
             done: activeVariants > 0,
@@ -174,7 +178,15 @@ export function ProductDetailsForm({ product }: { product: Product }) {
             onStepChange={setStep}
             steps={[
                 { id: "details", label: "Details", hasError: detailsHaveErrors, content: details },
-                { id: "media", label: "Media", content: <MediaStep /> },
+                {
+                    id: "media",
+                    label: "Media",
+                    content: (
+                        <MediaStep>
+                            <ProductMediaEditor productId={product.id} />
+                        </MediaStep>
+                    ),
+                },
                 { id: "variants", label: "Variants", content: <VariantList product={product} /> },
             ]}
             aside={

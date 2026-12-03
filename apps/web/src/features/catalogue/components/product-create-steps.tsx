@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { TextField } from "@/components/ui/text-field";
@@ -7,7 +8,6 @@ import { MAX_DESCRIPTION_TEXT, MAX_FEATURES, MAX_TAGS } from "../catalogue-schem
 import { useProductTags } from "../catalogue-queries";
 import type { useProductCreateForm } from "../hooks/use-product-create-form";
 import { CategorySelect } from "./category-select";
-import { MediaGallery } from "./media-gallery";
 import { NewVariantList } from "./new-variant-list";
 import { PriceFields } from "./price-fields";
 import { TagInput } from "./tag-input";
@@ -70,17 +70,12 @@ export function DetailsStep({ fields, set, errors }: StepProps) {
     );
 }
 
-/** Step 2: images. Preview only until uploads arrive (Phase 6). */
-export function MediaStep() {
+/** Step 2: photos and videos (the add and edit forms pass their own picker). */
+export function MediaStep({ children }: { children: ReactNode }) {
     return (
         <div className={styles.stepCard}>
-            <h2 className={styles.cardHeader}>Product Images</h2>
-            <div className={styles.cardBody}>
-                <p className={styles.fieldHint}>
-                    The first image is the cover; choose a thumbnail to make it the cover.
-                </p>
-                <MediaGallery />
-            </div>
+            <h2 className={styles.cardHeader}>Photos & Videos</h2>
+            <div className={styles.cardBody}>{children}</div>
         </div>
     );
 }

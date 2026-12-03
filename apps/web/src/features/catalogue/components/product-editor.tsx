@@ -1,13 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Share2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-error";
 import { useProduct } from "../catalogue-queries";
+import { ShareDialog } from "../media/share-dialog";
 import { ProductDetailsForm } from "./product-details-form";
 import styles from "./catalogue.module.css";
 
@@ -32,6 +34,7 @@ function EditorSkeleton() {
 
 export function ProductEditor({ productId }: { productId: string }) {
     const query = useProduct(productId);
+    const [isSharing, setIsSharing] = useState(false);
 
     const back = (
         <Link href="/dashboard/products" className={styles.link}>
@@ -68,8 +71,22 @@ export function ProductEditor({ productId }: { productId: string }) {
     return (
         <div className={styles.stack}>
             {back}
-            <PageHeader title={product.name} />
+            <PageHeader
+                title={product.name}
+                actions={
+                    <Button variant="secondary" icon={Share2} onClick={() => setIsSharing(true)}>
+                        Share
+                    </Button>
+                }
+            />
             <ProductDetailsForm key={product.id} product={product} />
+            {isSharing && (
+                <ShareDialog
+                    productId={product.id}
+                    productName={product.name}
+                    onClose={() => setIsSharing(false)}
+                />
+            )}
         </div>
     );
 }

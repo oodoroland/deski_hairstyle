@@ -1,6 +1,8 @@
 import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { LOW_STOCK_THRESHOLD } from "../inventory/inventory-schemas.js";
+import { thumbUrl } from "../media/media-renditions.js";
+import { coverId } from "../media/product-media-service.js";
 import type { ProductListQuery, ProductStockStatus } from "./catalogue-schemas.js";
 
 /**
@@ -62,6 +64,10 @@ const listSelect = {
     variants: {
         select: { sku: true, priceKobo: true, compareAtPriceKobo: true, isDefault: true },
     },
+    media: {
+        select: { id: true, kind: true, status: true, publicId: true },
+        orderBy: { position: "asc" },
+    },
 } satisfies Prisma.ProductSelect;
 
 /**
@@ -95,7 +101,8 @@ export async function listProducts(query: ProductListQuery) {
     const items = pageRows.flatMap(({ id, on_hand }) => {
         const product = byId.get(id);
         if (!product) return []; // deleted between the two queries
-        const { variants, ...rest } = product;
+        const { variants, media, ...rest } = product;
+        const cover = media.find((item) => item.id === coverId(media));
         const defaultVariant = variants.find((v) => v.isDefault) ?? null;
         return [
             {
@@ -106,6 +113,7 @@ export async function listProducts(query: ProductListQuery) {
                 variantCount: variants.length,
                 onHand: on_hand,
                 stockStatus: stockStatus(on_hand),
+                coverThumbUrl: cover ? thumbUrl(cover) : null,
             },
         ];
     });

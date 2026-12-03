@@ -1,0 +1,157 @@
+/* Phones: filter chips, then two cards across. */
+.page {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    color: var(--shop-text);
+}
+
+.side {
+    min-width: 0;
+}
+
+.results {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 16px 0;
+}
+
+.title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.count {
+    color: var(--shop-muted);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The photo box is the card's first child: the spinner sits over it. */
+.grid li {
+    position: relative;
+}
+
+.opening {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--shop-scrim) 55%, transparent);
+    color: var(--shop-text);
+}
+
+.opening svg {
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .opening svg {
+        animation: none;
+    }
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 32px 0;
+    color: var(--shop-muted);
+}
+
+.emptyLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 999px;
+    color: var(--shop-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (min-width: 768px) {
+    .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px 16px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .page {
+        padding: 16px 24px 40px;
+    }
+
+    .side :global(ul) {
+        padding-inline: 0;
+    }
+
+    .results {
+        padding: 8px 0 0;
+    }
+
+    .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Wide screens: filters in a column that stays in place, the grid beside it. */
+@media (min-width: 1200px) {
+    .page {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        align-items: start;
+        gap: 32px;
+    }
+
+    .side {
+        position: sticky;
+        top: 88px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        height: calc(100svh - 104px);
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    .results {
+        padding-top: 0;
+    }
+
+    .title {
+        font-size: 1.75rem;
+    }
+
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 28px 18px;
+    }
+}

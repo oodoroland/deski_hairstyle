@@ -17,6 +17,10 @@ export default defineConfig({
             TRUST_PROXY: "1",
             COOKIE_SECURE: "false",
             LOG_LEVEL: "silent",
+            // Fake: signing is local, so tests never reach Cloudinary.
+            CLOUDINARY_CLOUD_NAME: "deski-test",
+            CLOUDINARY_API_KEY: "123456789012345",
+            CLOUDINARY_API_SECRET: "test-only-not-a-real-secret",
         },
     },
 });

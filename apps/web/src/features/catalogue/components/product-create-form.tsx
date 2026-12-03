@@ -13,6 +13,7 @@ import {
     type CreateStepId,
 } from "../product-form-steps";
 import { DetailsStep, MediaStep, PricingStep } from "./product-create-steps";
+import { PendingMediaPicker } from "../media/pending-media-picker";
 import { VersionsStep } from "./versions-step";
 import { ProductFormLayout } from "./product-form-layout";
 import { ProductTipsCard } from "./product-side-cards";
@@ -77,7 +78,15 @@ export function ProductCreateForm() {
                         hasError: errorSteps.has("details"),
                         content: <DetailsStep {...stepProps} />,
                     },
-                    { id: "media", label: "Media", content: <MediaStep /> },
+                    {
+                        id: "media",
+                        label: "Media",
+                        content: (
+                            <MediaStep>
+                                <PendingMediaPicker value={form.media} onChange={form.setMedia} />
+                            </MediaStep>
+                        ),
+                    },
                     {
                         id: "versions",
                         label: "Versions",

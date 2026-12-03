@@ -1,0 +1,41 @@
+/* Side by side, each an icon beside a short line, so it takes one row. */
+.trust {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 12px 8px;
+    margin: 0;
+    padding: 14px 12px;
+    border: 1px solid var(--shop-line);
+    border-radius: 16px;
+    list-style: none;
+}
+
+.trust li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.trust svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--shop-accent);
+}
+
+.trust li > span {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.trust strong {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+}
+
+.trustText {
+    color: var(--shop-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}

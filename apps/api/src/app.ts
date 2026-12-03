@@ -9,6 +9,8 @@ import { requestLogger } from "./middleware/request-logger.js";
 import { verifyOrigin } from "./middleware/verify-origin.js";
 import { createAdminRouter } from "./modules/admin/admin-router.js";
 import { createAuthRouter } from "./modules/auth/auth-routes.js";
+import { createWebhookRouter } from "./modules/media/webhook-routes.js";
+import { createStorefrontRouter } from "./modules/storefront/storefront-routes.js";
 import { createHealthRouter, type DatabaseCheck } from "./modules/health/health-routes.js";
 
 type AppOptions = { checkDatabase?: DatabaseCheck };
@@ -28,7 +30,9 @@ export function createApp({ checkDatabase = defaultDatabaseCheck }: AppOptions =
     app.use(helmet());
     app.use("/health", createHealthRouter(checkDatabase));
 
-    // Future: mount /webhooks/* here, before the origin check and JSON parser.
+    // Webhooks come from servers, not browsers: before the origin check and JSON
+    // parser, each verifying its own signature over the raw body.
+    app.use("/webhooks", createWebhookRouter());
 
     app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
     app.use(verifyOrigin(env.WEB_ORIGIN));
@@ -37,6 +41,7 @@ export function createApp({ checkDatabase = defaultDatabaseCheck }: AppOptions =
 
     app.use("/auth", createAuthRouter());
     app.use("/admin", createAdminRouter());
+    app.use("/public", createStorefrontRouter());
 
     app.use(notFoundHandler);
     app.use(errorHandler);
