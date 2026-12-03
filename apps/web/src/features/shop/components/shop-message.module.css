@@ -1,0 +1,42 @@
+/* Full-page messages in the shop: not found, could not load. */
+.message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 100svh;
+    padding: 96px 24px;
+    color: var(--shop-text);
+    text-align: center;
+}
+
+.message svg {
+    color: var(--shop-accent);
+}
+
+.message h1 {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.message p {
+    max-width: 36ch;
+    color: var(--shop-muted);
+}
+
+.retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 0 20px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 999px;
+    background: none;
+    color: var(--shop-text);
+    font-weight: 600;
+    cursor: pointer;
+}

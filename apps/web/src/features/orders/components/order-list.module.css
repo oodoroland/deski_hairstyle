@@ -1,0 +1,131 @@
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Search, then the two filters; the same layout as the products toolbar. */
+.toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px 200px;
+    gap: 16px;
+}
+
+/* A customer's page: no search, just the filters. */
+.toolbarCompact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 200px));
+    gap: 12px;
+}
+
+@media (max-width: 860px) {
+    .toolbar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .toolbarCompact {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.link {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.strong {
+    font-weight: 600;
+}
+
+.amount {
+    margin-bottom: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.contactLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.contactLink:hover {
+    color: var(--color-primary);
+}
+
+/* Phones: each row becomes a card with the details stacked. */
+@media (max-width: 720px) {
+    .table thead {
+        display: none;
+    }
+
+    .table tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 12px;
+        padding: 12px 16px;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .table td {
+        padding: 0;
+        border: 0;
+    }
+}
+
+/* Same as the products page's "Add Product" link. */
+.newOrder {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.newOrder:hover {
+    background: var(--color-primary-hover);
+}
+
+.newOrder:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.sourceIcon {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}

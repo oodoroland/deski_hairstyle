@@ -1,0 +1,292 @@
+.card {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface-tinted), var(--color-surface));
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.tableWrap {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+/* Headings wrap rather than being cut off. */
+.table th {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    vertical-align: bottom;
+}
+
+.table th,
+.table td {
+    padding-inline: 12px;
+}
+
+.table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child {
+    padding-left: 18px;
+}
+
+.table th:last-child,
+.table td:last-child {
+    padding-right: 18px;
+    text-align: right;
+}
+
+/* Number columns are as wide as their content needs; the product takes the rest. */
+.colQty {
+    width: 64px;
+}
+
+.colPrice {
+    width: 128px;
+}
+
+.colTotal {
+    width: 136px;
+}
+
+.product {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.thumb {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-tinted);
+    color: var(--color-text-subtle);
+}
+
+.productText {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.link {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.sku {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+/* Variant values in a pink pill, separated by small dots drawn with CSS. */
+/* Wraps onto more lines when a variant has several options. */
+.variant {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    align-items: center;
+    gap: 0 6px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.variantValue + .variantValue::before {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: middle;
+    content: "";
+}
+
+.stockPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    font-size: 0.75rem;
+    border: 1px solid;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.stockPill[data-status="PENDING"],
+.stockPill[data-status="COMPLETED"] {
+    border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.stockPill[data-status="CANCELLED"] {
+    border-color: var(--color-border);
+    background: var(--color-surface-tinted);
+    color: var(--color-text-muted);
+}
+
+.lineTotal {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
+    align-items: start;
+    gap: 24px;
+    padding: 16px 18px 20px;
+}
+
+.held {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-warning-soft);
+    font-size: 0.875rem;
+}
+
+.heldIcon {
+    flex-shrink: 0;
+    color: var(--color-warning);
+}
+
+.heldTitle {
+    margin-bottom: 4px;
+    color: var(--color-warning);
+    font-weight: 700;
+}
+
+.totals {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+
+.totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.totals dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.discount {
+    color: var(--color-danger);
+}
+
+.total {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.total dd {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+/* Laptops and up keep the table. When the card is narrow (phones, small
+   tablets), each item becomes a card and the details show their own labels. */
+@container (max-width: 480px) {
+    .table {
+        table-layout: auto;
+    }
+
+    .table colgroup,
+    .table thead {
+        display: none;
+    }
+
+    .table tr {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px 16px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .table td {
+        padding: 0;
+        border: 0;
+    }
+
+    .table td,
+    .table td:first-child,
+    .table td:last-child {
+        padding: 0;
+        text-align: left;
+    }
+
+    .table td:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .table td[data-label]::before {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--color-text-muted);
+        font-size: 0.75rem;
+        content: attr(data-label);
+    }
+
+    .footer {
+        grid-template-columns: 1fr;
+    }
+}

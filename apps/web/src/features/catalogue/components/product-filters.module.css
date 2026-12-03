@@ -1,0 +1,15 @@
+.filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px 200px;
+    gap: 16px;
+}
+
+@media (max-width: 860px) {
+    .filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search {
+        grid-column: 1 / -1;
+    }
+}

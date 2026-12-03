@@ -1,0 +1,126 @@
+"use client";
+
+import { useEffect } from "react";
+import { Alert } from "@/components/ui/alert";
+import { SortHeader } from "@/components/ui/sort-header";
+import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
+import table from "@/components/ui/table.module.css";
+import { errorMessage } from "@/lib/api-error";
+import { SkeletonRows } from "@/components/ui/skeleton";
+import { PRODUCTS_PER_PAGE, type ProductFilters } from "../catalogue-api";
+import { useProductList, useProductSummary } from "../catalogue-queries";
+import { useProductDelete } from "../hooks/use-product-delete";
+import { useProductFilters } from "../hooks/use-product-filters";
+import { ProductFiltersBar } from "./product-filters";
+import { ProductRow } from "./product-row";
+import { ProductSummary } from "./product-summary";
+import styles from "./product-list.module.css";
+
+type SortKey = ProductFilters["sort"];
+
+export function ProductList() {
+    const { filters, setFilters } = useProductFilters();
+    const list = useProductList(filters);
+    const summary = useProductSummary();
+    const { remove, deletingId } = useProductDelete();
+
+    const sortHeader = (key: SortKey, label: string) => (
+        <SortHeader
+            sortKey={key}
+            label={label}
+            current={filters}
+            onSort={(sort, dir) => setFilters({ sort, dir })}
+            firstDir={key === "name" ? "asc" : "desc"}
+        />
+    );
+
+    const data = list.data;
+    const total = data?.total ?? 0;
+    const pageCount = Math.max(1, Math.ceil(total / PRODUCTS_PER_PAGE));
+    const first = (filters.page - 1) * PRODUCTS_PER_PAGE + 1;
+    const filtered = Boolean(filters.q || filters.categoryId || filters.status);
+    // Previous rows stay visible (dimmed) while new filters or pages load.
+    const refreshing = list.isPlaceholderData;
+    const pastLastPage = !refreshing && data !== undefined && data.items.length === 0 && total > 0;
+
+    // e.g. the last product on the last page was deleted: step back to a page that exists.
+    useEffect(() => {
+        if (pastLastPage) setFilters({ page: pageCount });
+    }, [pastLastPage, pageCount, setFilters]);
+
+    return (
+        <div className={styles.stack}>
+            <ProductSummary summary={summary.data} />
+            <ProductFiltersBar filters={filters} onChange={setFilters} />
+
+            {list.isError ? (
+                <Alert
+                    action={
+                        <Button variant="secondary" onClick={() => list.refetch()}>
+                            Retry
+                        </Button>
+                    }
+                >
+                    {errorMessage(list.error)}
+                </Alert>
+            ) : (
+                <div className={table.wrap}>
+                    <table
+                        className={`${table.table} ${styles.table} ${refreshing ? table.refreshing : ""}`}
+                        aria-busy={list.isPending || refreshing}
+                    >
+                        <thead>
+                            <tr>
+                                {sortHeader("name", "Product")}
+                                <th scope="col">Category</th>
+                                <th scope="col">Price</th>
+                                <th scope="col">Stock</th>
+                                <th scope="col">Status</th>
+                                {sortHeader("updated", "Updated")}
+                                <th scope="col" className={styles.actionsHeader}>
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {data === undefined ? (
+                                <SkeletonRows columns={7} label="Loading products" rowHeight={77} />
+                            ) : data.items.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7} className={table.empty}>
+                                        {filtered
+                                            ? "No products match these filters."
+                                            : "No products yet. Add your first product to get started."}
+                                    </td>
+                                </tr>
+                            ) : (
+                                data.items.map((product) => (
+                                    <ProductRow
+                                        key={product.id}
+                                        product={product}
+                                        onDelete={remove}
+                                        isDeleting={deletingId === product.id}
+                                    />
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {data !== undefined && total > 0 && (
+                <div className={styles.footer}>
+                    <p className={styles.meta}>
+                        Showing {first}–{first + data.items.length - 1} of {total} products
+                    </p>
+                    <Pagination
+                        page={filters.page}
+                        pageCount={pageCount}
+                        onChange={(page) => setFilters({ page })}
+                    />
+                </div>
+            )}
+        </div>
+    );
+}

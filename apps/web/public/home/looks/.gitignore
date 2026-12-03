@@ -1,0 +1,4 @@
+# Preview pictures downloaded for local testing: not ours to publish.
+# Delete this file once the real tile pictures are in this folder.
+*
+!.gitignore

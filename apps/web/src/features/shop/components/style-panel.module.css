@@ -1,0 +1,226 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 16px 8px;
+    color: var(--shop-text);
+}
+
+.eyebrow {
+    color: var(--shop-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.name {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.eyebrow + .name {
+    margin-top: -8px;
+}
+
+.price {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: -6px;
+}
+
+.was {
+    color: var(--shop-muted);
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.unavailable {
+    color: var(--shop-muted);
+}
+
+.stock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--shop-muted);
+    font-size: 0.875rem;
+}
+
+.stock::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--shop-muted);
+    content: "";
+}
+
+.stock[data-in-stock]::before {
+    background: var(--shop-success);
+}
+
+/* Buying: a bar on the bottom edge of phones, in the panel on wide screens. */
+.actions {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--shop-line);
+    background: color-mix(in srgb, var(--shop-bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+}
+
+.actions:has(> button:only-of-type) {
+    grid-template-columns: auto 1fr;
+}
+
+.barPrice .price {
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+}
+
+.barPrice .was {
+    font-size: 0.75rem;
+}
+
+.primary,
+.secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.primary {
+    border: 1px solid var(--shop-primary);
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
+}
+
+.primary:hover:not(:disabled) {
+    background: var(--shop-primary-hover);
+}
+
+.primary:disabled {
+    border-color: var(--shop-line);
+    background: var(--shop-raised);
+    color: var(--shop-muted);
+    cursor: not-allowed;
+}
+
+.secondary {
+    border: 1px solid var(--shop-line-strong);
+    background: transparent;
+    color: var(--shop-text);
+}
+
+.secondary:hover {
+    border-color: var(--shop-text);
+}
+
+.notice {
+    min-height: 0;
+    margin-top: -8px;
+    color: var(--shop-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.notice:empty {
+    display: none;
+}
+
+/* WhatsApp help */
+.help {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--shop-line);
+    border-radius: 16px;
+    background: var(--shop-surface);
+    color: var(--shop-text);
+    text-decoration: none;
+}
+
+.help:hover {
+    border-color: var(--shop-line-strong);
+}
+
+.help > span {
+    display: flex;
+    flex-direction: column;
+}
+
+.helpText {
+    color: var(--shop-muted);
+    font-size: 0.875rem;
+}
+
+@media (min-width: 1024px) {
+    .panel {
+        padding: 0;
+    }
+
+    .actions {
+        position: static;
+        grid-template-columns: 1fr 1fr;
+        padding: 0;
+        border: 0;
+        background: none;
+        backdrop-filter: none;
+    }
+
+    .actions:has(> button:only-of-type) {
+        grid-template-columns: 1fr;
+    }
+
+    .barPrice {
+        display: none;
+    }
+}
+
+/* While a style's details load */
+.skeleton {
+    display: grid;
+    gap: 12px;
+}
+
+.skeleton > span {
+    height: 44px;
+    border-radius: 999px;
+    background: var(--shop-surface);
+}
+
+.skeleton > span:first-child {
+    width: 70%;
+}
+
+.loadError {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    color: var(--shop-muted);
+}

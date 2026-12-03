@@ -1,0 +1,174 @@
+/* Phones: the photo, cropped to the model on its right, fading into the cream
+   behind the text below it. */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--shop-bg);
+}
+
+.media {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    mask-image: linear-gradient(180deg, #000 72%, transparent);
+}
+
+.image {
+    object-fit: cover;
+    object-position: 100% 25%;
+}
+
+.text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 560px;
+    padding: 24px 16px 32px;
+}
+
+.eyebrow {
+    color: var(--shop-primary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.title {
+    margin-top: -4px;
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 10vw, 3.75rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.05;
+    color: var(--shop-primary);
+}
+
+/* Two lines, as in the design: "Find a Look" / "You'll Love". */
+.title span {
+    display: block;
+}
+
+.lead {
+    max-width: 42ch;
+    font-size: 1.0625rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.primary,
+.secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid var(--shop-primary);
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.primary {
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
+}
+
+.primary:hover {
+    border-color: var(--shop-primary-hover);
+    background: var(--shop-primary-hover);
+}
+
+.secondary {
+    background: transparent;
+    color: var(--shop-primary);
+}
+
+.secondary:hover {
+    background: color-mix(in srgb, var(--shop-primary) 8%, transparent);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+    outline: 2px solid var(--shop-accent);
+    outline-offset: 2px;
+}
+
+/* Small phones: both buttons still fit on one row. */
+@media (max-width: 399px) {
+    .primary,
+    .secondary {
+        flex: 1;
+        padding: 0 14px;
+    }
+}
+
+/* Three reasons to trust the shop, icon beside the text. */
+.points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin: 8px 0 0;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    list-style: none;
+}
+
+.points li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.points svg {
+    flex-shrink: 0;
+    color: var(--shop-primary);
+}
+
+/* Tablets: still stacked, the whole photo at its own width. */
+@media (min-width: 600px) {
+    .media {
+        aspect-ratio: 16 / 9;
+    }
+
+    .text {
+        padding: 16px 24px 40px;
+    }
+}
+
+/* Wide screens: text on cream to the left; the photo fills the right and its
+   left edge fades smoothly into the cream. */
+@media (min-width: 1024px) {
+    .hero {
+        display: flex;
+        align-items: center;
+        min-height: clamp(420px, 60svh, 620px);
+    }
+
+    .media {
+        position: absolute;
+        inset: 0 0 0 34%;
+        aspect-ratio: auto;
+        mask-image: linear-gradient(90deg, transparent, #000 38%);
+    }
+
+    .text {
+        max-width: min(560px, 50%);
+        padding: 64px 24px;
+    }
+
+    .title {
+        font-size: clamp(3.5rem, 5.4vw, 4.75rem);
+    }
+}

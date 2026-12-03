@@ -1,0 +1,156 @@
+.shared {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.sharedTag {
+    display: inline-flex;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-tinted);
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.sharedName {
+    color: var(--color-text-muted);
+    font-weight: 400;
+}
+
+.list {
+    container-type: inline-size;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+/* Variant · price · stock · status · edit: the heading and every row share these columns. */
+.columns,
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px 70px 100px 84px;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+}
+
+.columns {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-tinted);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.row + .row {
+    border-top: 1px solid var(--color-border);
+}
+
+.row[data-inactive] .name,
+.row[data-inactive] .price,
+.row[data-inactive] .stock {
+    opacity: 0.55;
+}
+
+.name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.label {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.sku {
+    color: var(--color-text-subtle);
+    font-size: 0.8125rem;
+}
+
+.price,
+.stock {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.oldPrice {
+    display: block;
+    color: var(--color-text-subtle);
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+/* Shown only on narrow screens, where the column headings are hidden. */
+.cellLabel {
+    display: none;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.badgeDefault,
+.badgeMuted {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badgeDefault {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.badgeMuted {
+    background: var(--color-surface-tinted);
+    color: var(--color-text-subtle);
+}
+
+/* Phones: name and Edit on top; price, stock and status underneath, labelled. */
+@container (max-width: 520px) {
+    .columns {
+        display: none;
+    }
+
+    .row {
+        grid-template-areas:
+            "name name edit"
+            "price stock status";
+        grid-template-columns: 1fr 1fr auto;
+        row-gap: 10px;
+    }
+
+    .name {
+        grid-area: name;
+    }
+
+    .price {
+        grid-area: price;
+    }
+
+    .stock {
+        grid-area: stock;
+    }
+
+    .status {
+        grid-area: status;
+        justify-self: end;
+    }
+
+    .edit {
+        grid-area: edit;
+    }
+
+    .cellLabel {
+        display: block;
+    }
+}

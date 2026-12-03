@@ -1,0 +1,151 @@
+.choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.question {
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+/* The whole card is the click target; the radio stays visible for clarity. */
+.choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast);
+}
+
+.choice:hover {
+    border-color: var(--color-border-strong);
+}
+
+.choice:has(.choiceInput:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
+.choice:has(.choiceInput:focus-visible) {
+    box-shadow: var(--focus-ring);
+}
+
+.choiceInput {
+    margin-top: 3px;
+    accent-color: var(--color-primary);
+}
+
+.choiceIcon {
+    flex-shrink: 0;
+    color: var(--color-primary);
+}
+
+.choiceTitle {
+    display: block;
+    font-weight: 600;
+}
+
+.choiceText {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.builder {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.option {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-tinted);
+}
+
+/* align-items: end keeps the bin level with the input, not the label. */
+.optionHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.removeOption {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.removeOption:hover {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+
+.addRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.addButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-primary);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.addButton:hover:not(:disabled) {
+    border-color: var(--color-primary);
+}
+
+.addButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.removeOption:focus-visible,
+.addButton:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.error {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}
+
+.summary {
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-tinted);
+    font-size: 0.9375rem;
+}

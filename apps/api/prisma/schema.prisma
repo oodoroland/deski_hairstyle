@@ -7,41 +7,382 @@ datasource db {
   provider = "postgresql"
 }
 
+/// The one shop, and its settings (edited on the dashboard Settings page).
+/// DB-only constraints (see migrations): WhatsApp number E.164, watermark size and opacity in range.
 model Store {
-    id     String    @id @default(uuid()) @db.Uuid
-    name   String
-    singleton Boolean @unique @default(true)
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  singleton Boolean  @unique @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    users User[]
+  /// Business details, shown on the storefront and in share captions.
+  tagline         String  @default("")
+  /// E.164, e.g. +2348031234567. Customers' "Chat on WhatsApp" goes here.
+  whatsappPhone   String?
+  contactPhone    String  @default("")
+  contactEmail    String  @default("")
+  address         String  @default("")
+  instagramHandle String  @default("")
+  tiktokHandle    String  @default("")
+  /// The public shop address used in share links, e.g. https://deskihair.com.
+  storefrontUrl   String  @default("")
+  /// Cloudinary public id of the logo; null until one is uploaded.
+  logoPublicId    String?
+
+  /// Storefront trust strip: [{ icon, title, text, enabled }], exactly three, in order.
+  trustItems Json @default("[]")
+
+  /// Added to photos and videos when they are served, so changes apply at once.
+  watermarkEnabled  Boolean           @default(true)
+  watermarkPosition WatermarkPosition @default(BOTTOM_RIGHT)
+  /// Logo width as a percentage of the media width.
+  watermarkSize     Int               @default(18)
+  watermarkOpacity  Int               @default(60)
+
+  users User[]
+}
+
+enum WatermarkPosition {
+  TOP_LEFT
+  TOP_RIGHT
+  BOTTOM_LEFT
+  BOTTOM_RIGHT
+  CENTER
 }
 
 model User {
-    id    String @id @default(uuid()) @db.Uuid
-    email String @unique
-    passwordHash String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-    storeId String @db.Uuid
-    store  Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  storeId String @db.Uuid
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Restrict)
 
-    sessions Session[]
+  sessions Session[]
 
-    @@index([storeId])
+  @@index([storeId])
 }
 
-
 model Session {
-    id String @id @default(uuid()) @db.Uuid
-    tokenHash String @unique
-    userId String @db.Uuid
-    expiresAt DateTime
-    createdAt DateTime @default(now())
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 
-    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-    @@index([userId])
-    @@index([expiresAt])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Category {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+}
+
+/// Where a style is shown in the shop (home tiles, grid filters). A style can have several.
+enum ProductLook {
+  EVERYDAY
+  OCCASION
+  GLUELESS
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Description is sanitised HTML (allowlist in lib/sanitize-html.ts), never raw input.
+/// DB-only constraints (see migrations): at most 10 features and 20 tags; publishAt only when PUBLISHED.
+model Product {
+  id          String        @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String        @unique
+  description String        @default("")
+  /// Short selling points, e.g. "100% human hair". Ordered, at most 10.
+  features    String[]      @default([])
+  /// Search and grouping labels, e.g. "lace front". At most 20.
+  tags        String[]      @default([])
+  /// Shop sections the owner put the style under ("Show this wig under"). Each at most once.
+  looks       ProductLook[] @default([])
+  /// PUBLISHED with a future publishAt = scheduled; visible from publishAt (no job needed).
+  status      ProductStatus @default(PUBLISHED)
+  publishAt   DateTime?
+  /// The choices this product comes in, in display order (ADR-021), e.g.
+  /// [{ "name": "Length", "values": ["16\"", "20\""] }]. Derived from the variants on every
+  /// variant write: only values some variant uses. [] = a single version.
+  options     Json          @default("[]")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  categoryId String?   @db.Uuid
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  variants ProductVariant[]
+  media    ProductMedia[]
+
+  @@index([categoryId])
+  @@index([createdAt, id])
+}
+
+/// A purchasable item. Never deleted (orders will reference it); deactivated instead.
+/// DB-only constraints (see migrations): priceKobo > 0, compareAtPriceKobo > priceKobo, costPriceKobo > 0,
+/// onHand >= 0, one default variant per product. Generated SKUs number from "ProductVariant_sku_seq".
+model ProductVariant {
+  id                 String   @id @default(uuid()) @db.Uuid
+  /// Generated as <initials>-<number> (e.g. BS-0042) unless the owner sets one. Never changes on rename.
+  sku                String   @unique
+  /// Ordered [{ name, value }] pairs, e.g. [{ "name": "Length", "value": "16 inch" }],
+  /// in the product's option order.
+  options            Json     @default("[]")
+  /// Case- and order-insensitive identity of options ("length=16 inch|texture=straight");
+  /// unique per product, so two variants can never be the same version.
+  optionsKey         String   @default("")
+  priceKobo          Int
+  /// "Old price" shown crossed out on the storefront. Must be higher than priceKobo.
+  compareAtPriceKobo Int?
+  /// What the shop paid per unit. Admin only: never in public responses.
+  costPriceKobo      Int?
+  /// Physical units in the shop. Changed only through inventory-service (one movement per change).
+  onHand             Int      @default(0)
+  /// Units held by pending orders (ADR-018). Available to sell = onHand - reserved.
+  /// Changed only by order-service, in the same transaction as the order.
+  reserved           Int      @default(0)
+  isDefault          Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  movements  InventoryMovement[]
+  /// Restrict: a variant that was ordered can never be deleted (deactivate it instead).
+  orderItems OrderItem[]
+
+  @@unique([productId, optionsKey])
+  @@index([productId])
+}
+
+enum InventoryReason {
+  RESTOCK
+  ADJUSTMENT
+  /// An order completed: the held units left the shop.
+  SALE
+}
+
+/// Append-only stock history: one row per change to ProductVariant.onHand.
+/// DB-only constraints (see migration): delta <> 0, onHandAfter >= 0.
+model InventoryMovement {
+  id          String          @id @default(uuid()) @db.Uuid
+  delta       Int
+  reason      InventoryReason
+  note        String          @default("")
+  /// Balance right after this change, so history reads without recomputing.
+  onHandAfter Int
+  createdAt   DateTime        @default(now())
+
+  variantId String         @db.Uuid
+  /// Cascade: deleting a product (allowed only before it has orders) removes its history.
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  /// Set for SALE movements: the order that took the stock.
+  orderId String? @db.Uuid
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([variantId, createdAt])
+  @@index([orderId])
+}
+
+/// Someone who ordered. Found by phone when an order is recorded; name and email follow the latest order.
+model Customer {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  /// E.164, e.g. +2348031234567. One customer per phone number.
+  phone     String   @unique
+  email     String?
+  /// Latest delivery address, offered again on their next order. "" until they have one.
+  address   String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([name])
+}
+
+/// How the customer gets the items. Only DELIVERY has an address and a delivery fee.
+enum DeliveryMethod {
+  PICKUP
+  DELIVERY
+}
+
+enum OrderSource {
+  WHATSAPP
+  INSTAGRAM
+  TIKTOK
+  PHONE
+  WALK_IN
+  OTHER
+}
+
+/// PENDING holds stock; COMPLETED took it off the shelf; CANCELLED released it. No other moves.
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+/// DB-only constraints (see migrations): money never negative, discount within subtotal,
+/// total = subtotal - discount + delivery fee, completedAt/cancelledAt match the status,
+/// address and fee only for delivery, paidKobo within total and matching paymentStatus.
+model Order {
+  id     String      @id @default(uuid()) @db.Uuid
+  /// Readable, e.g. DH-0042, from "Order_number_seq". Never reused.
+  number String      @unique
+  source OrderSource
+  status OrderStatus @default(PENDING)
+
+  /// Copied from the customer when the order is placed, so later edits never change it.
+  customerName  String
+  customerPhone String
+  customerEmail String?
+
+  deliveryMethod  DeliveryMethod @default(PICKUP)
+  deliveryAddress String         @default("")
+
+  subtotalKobo    Int
+  discountKobo    Int    @default(0)
+  deliveryFeeKobo Int    @default(0)
+  totalKobo       Int
+  note            String @default("")
+
+  /// Sum of this order's CONFIRMED payments. Changed only by payment-service,
+  /// in the same transaction as the payment, together with paymentStatus.
+  paidKobo      Int                @default(0)
+  paymentStatus OrderPaymentStatus @default(UNPAID)
+
+  completedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  customerId String   @db.Uuid
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  items     OrderItem[]
+  movements InventoryMovement[]
+  payments  Payment[]
+
+  @@index([createdAt, id])
+  @@index([paymentStatus, createdAt])
+  @@index([status, createdAt])
+  @@index([customerId, createdAt])
+}
+
+/// One line of an order. Name, label, SKU and price are copied at order time.
+model OrderItem {
+  id            String @id @default(uuid()) @db.Uuid
+  productName   String
+  variantLabel  String
+  sku           String
+  unitPriceKobo Int
+  quantity      Int
+
+  orderId String @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  variantId String         @db.Uuid
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, variantId])
+  @@index([variantId])
+}
+
+/// UNPAID: nothing confirmed yet. PARTIALLY_PAID: some. PAID: confirmed payments equal the total.
+enum OrderPaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+/// Cash and POS are paid the moment they are recorded; a transfer waits until the owner sees it.
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  POS
+}
+
+/// PENDING: a transfer not yet seen in the account. VOIDED: recorded by mistake, kept for history.
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  VOIDED
+}
+
+/// Money received (or expected) for an order. Never deleted: a mistake is voided.
+/// DB-only constraints (see migration): amount > 0, confirmedAt/voidedAt match the status.
+model Payment {
+  id          String        @id @default(uuid()) @db.Uuid
+  method      PaymentMethod
+  status      PaymentStatus
+  amountKobo  Int
+  /// e.g. "GTBank, ref 0042".
+  note        String        @default("")
+  confirmedAt DateTime?
+  voidedAt    DateTime?
+  createdAt   DateTime      @default(now())
+
+  orderId String @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+/// READY: can be shown. PROCESSING: a video Cloudinary is still converting.
+enum MediaStatus {
+  PROCESSING
+  READY
+}
+
+/// A photo or video of a product, stored on Cloudinary as an authenticated
+/// asset (ADR-023): only signed, watermarked URLs can fetch it.
+/// DB-only constraints (see migration): position 0 to 4 (at most five per product),
+/// unique per product and checked at commit (so reordering can swap), video length
+/// up to 60 s, label up to 40 characters.
+model ProductMedia {
+  id          String      @id @default(uuid()) @db.Uuid
+  kind        MediaKind
+  status      MediaStatus
+  /// Cloudinary public id, e.g. deski/products/abc123.
+  publicId    String      @unique
+  /// Display order; the cover is the first video, else the first photo.
+  position    Int
+  /// For clips, e.g. "The Hairline". "" for none.
+  label       String      @default("")
+  width       Int
+  height      Int
+  bytes       Int
+  durationSec Float?
+  createdAt   DateTime    @default(now())
+
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, position])
 }

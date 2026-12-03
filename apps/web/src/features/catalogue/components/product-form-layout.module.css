@@ -1,0 +1,78 @@
+/* Step content on the left; the publish panel stays in view on the right. */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+    gap: 24px;
+}
+
+.main {
+    min-width: 0;
+    scroll-margin-top: 16px;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* display: flex above would otherwise override the hidden attribute. */
+.panel[hidden] {
+    display: none;
+}
+
+.stepNav {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.next {
+    margin-left: auto;
+}
+
+.aside {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.mobileBar {
+    display: none;
+}
+
+/* Narrow screens: one column; the main action sits in a bar at the bottom. */
+@media (max-width: 1024px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aside {
+        position: static;
+    }
+
+    /*
+     * Sticky inside the scrolling content area, which has padding: a sticky
+     * element stops at the padding's inner edge, so bottom: 0 would float the
+     * bar above the screen edge with content showing beneath it. Offsetting by
+     * the padding (and a matching negative margin, for when the page is
+     * scrolled to the end) puts it flush on the bottom edge, full width.
+     */
+    .mobileBar {
+        position: sticky;
+        bottom: calc(-1 * var(--main-padding-block, 0px));
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 calc(-1 * var(--main-padding-inline, 16px))
+            calc(-1 * var(--main-padding-block, 0px));
+        padding: 12px var(--main-padding-inline, 16px) calc(12px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: 0 -6px 16px rgb(0 0 0 / 0.06);
+    }
+}

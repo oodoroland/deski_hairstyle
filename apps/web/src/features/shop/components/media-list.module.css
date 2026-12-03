@@ -1,0 +1,124 @@
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* A sideways row of tiles; on wide screens they wrap, four across. */
+.list {
+    display: grid;
+    grid-auto-columns: 96px;
+    grid-auto-flow: column;
+    gap: 10px;
+    margin: 0 -16px;
+    padding: 2px 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    list-style: none;
+}
+
+.list::-webkit-scrollbar {
+    display: none;
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--shop-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: var(--shop-raised);
+    transition: border-color var(--transition-fast);
+}
+
+.item:hover .thumb {
+    border-color: var(--shop-line-strong);
+}
+
+.item:focus-visible {
+    outline: none;
+}
+
+.item:focus-visible .thumb {
+    outline: 2px solid var(--shop-accent);
+    outline-offset: 2px;
+}
+
+.item[aria-current] .thumb {
+    border-color: var(--shop-primary);
+}
+
+.thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--shop-scrim);
+    backdrop-filter: blur(4px);
+    transform: translate(-50%, -50%);
+    color: var(--shop-on-media);
+}
+
+.duration {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--shop-scrim);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--shop-on-media);
+}
+
+.name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+@media (min-width: 1024px) {
+    .list {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+    }
+}

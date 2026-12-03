@@ -1,0 +1,112 @@
+.card {
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.sectionTitle {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 500;
+}
+
+.muted {
+    color: var(--color-text-muted);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.link {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badgeMuted {
+    background: var(--color-surface-tinted);
+    color: var(--color-text-subtle);
+}
+
+.pushRight {
+    margin-left: auto;
+}
+
+.oldPrice {
+    margin-left: 8px;
+    color: var(--color-text-subtle);
+    font-size: 0.875rem;
+}
+
+/* align-items: end keeps the inputs level when a label wraps on narrow columns. */
+.priceGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    align-items: end;
+    gap: 14px;
+}
+
+.fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.legend {
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+@media (max-width: 560px) {
+    .priceGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.fieldError {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}

@@ -1,44 +1,55 @@
-import express from "express"
+import { createApp } from "./app.js";
+import { env } from "./lib/env.js";
+import { logger } from "./lib/logger.js";
 import { prisma } from "./lib/prisma.js";
+import { startSessionCleanup } from "./modules/auth/session-cleanup-job.js";
 
-const app = express()
-const PORT = Number(process.env.PORT) || 4000;
+const SHUTDOWN_TIMEOUT_MS = 10_000;
 
-app.use(express.json())
+async function start() {
+    await prisma.$connect();
 
-app.get("/health", (_req, res) => {
-    res.status(200).json({ status: "ok", service: "deski-api" })
-})
+    const server = createApp().listen(env.PORT, () => {
+        logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, "API listening");
+    });
+    const stopSessionCleanup = startSessionCleanup();
 
-async function startServer() {
-    try {
-        await prisma.$connect();
-        console.log("Database connected successfully");
+    let shuttingDown = false;
+    const shutdown = (signal: string) => {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        logger.info({ signal }, "shutting down");
 
-        const server = app.listen(PORT, () => {
-            console.log(`API running on port ${PORT}`)
-        })
+        // Keep-alive sockets can hold server.close() open forever (ADR-010).
+        setTimeout(() => {
+            logger.error("shutdown timed out, forcing exit");
+            process.exit(1);
+        }, SHUTDOWN_TIMEOUT_MS).unref();
 
-        const shutdown = async (signal: string) => {
-            console.log(`${signal} received. Shutting down...`);
+        stopSessionCleanup();
+        server.close(async () => {
+            await prisma.$disconnect();
+            logger.info("shutdown complete");
+            process.exit(0);
+        });
+        server.closeIdleConnections();
+    };
 
-            server.close(async () => {
-                await prisma.$disconnect();
-                console.log("Database disconnected successfully");
-                process.exit(0);
-            })
-        } 
-
-        process.on("SIGINT", () => shutdown("SIGINT"));
-        process.on("SIGTERM", () => shutdown("SIGTERM"));
-
-
-
-    } catch (error) {
-        console.error("Failed to start API:", error);
-        await prisma.$disconnect();
-        process.exit(1);
-    }
+    process.on("SIGINT", () => shutdown("SIGINT"));
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
 }
 
-startServer()
+process.on("unhandledRejection", (reason) => {
+    logger.fatal({ err: reason }, "unhandled promise rejection");
+    process.exit(1);
+});
+process.on("uncaughtException", (error) => {
+    logger.fatal({ err: error }, "uncaught exception");
+    process.exit(1);
+});
+
+start().catch(async (error: unknown) => {
+    logger.fatal({ err: error }, "failed to start API");
+    await prisma.$disconnect().catch(() => {});
+    process.exit(1);
+});

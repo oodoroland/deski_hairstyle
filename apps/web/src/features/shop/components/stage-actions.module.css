@@ -1,0 +1,62 @@
+/* Save and Share: a column on the right, low on the photo. */
+.actions {
+    position: absolute;
+    right: 8px;
+    bottom: 12px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 56px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--shop-on-media);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+    cursor: pointer;
+}
+
+.actionIcon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--shop-scrim);
+    backdrop-filter: blur(6px);
+    transition: transform var(--transition-fast);
+}
+
+.action:hover .actionIcon {
+    transform: scale(1.06);
+}
+
+.action:focus-visible {
+    outline: none;
+}
+
+.action:focus-visible .actionIcon {
+    outline: 2px solid var(--shop-on-media);
+    outline-offset: 2px;
+}
+
+.action[aria-pressed="true"] .actionIcon {
+    color: var(--shop-accent-on-media);
+}
+
+@media (min-width: 1024px) {
+    .actions {
+        right: 20px;
+        bottom: 16px;
+        gap: 12px;
+    }
+}

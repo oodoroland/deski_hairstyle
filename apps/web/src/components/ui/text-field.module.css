@@ -1,0 +1,118 @@
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.control {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input {
+    width: 100%;
+    height: clamp(44px, 5.2vh, 52px);
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-size: 1rem;
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.input::placeholder {
+    color: var(--color-text-subtle);
+}
+
+.input:hover {
+    border-color: var(--color-border-strong);
+}
+
+.input:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-ring);
+}
+
+.input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+.withIcon {
+    padding-left: 48px;
+}
+
+textarea.input {
+    height: auto;
+    min-height: 120px;
+    padding: 12px 16px;
+    resize: vertical;
+}
+
+.withTrailing {
+    padding-right: 52px;
+}
+
+.icon {
+    position: absolute;
+    left: 16px;
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.trailing {
+    position: absolute;
+    right: 6px;
+    display: flex;
+}
+
+.error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: var(--color-danger);
+}
+
+.hint {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.select {
+    padding-right: 44px;
+    appearance: none;
+    cursor: pointer;
+}
+
+.selectIcon {
+    position: absolute;
+    right: 14px;
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.labelRow {
+    display: flex;
+    gap: 4px;
+}
+
+.required {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+.counter {
+    margin-top: -4px;
+    color: var(--color-text-subtle);
+    font-size: 0.8125rem;
+    text-align: right;
+}

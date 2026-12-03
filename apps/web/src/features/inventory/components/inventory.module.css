@@ -1,0 +1,167 @@
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.search {
+    flex: 1 1 320px;
+    max-width: 520px;
+}
+
+.link {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.count {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.heldNote {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.lowBadge,
+.inactiveBadge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.lowBadge {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.inactiveBadge {
+    background: var(--color-surface-tinted);
+    color: var(--color-text-subtle);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.panelRow td {
+    background: var(--color-surface-tinted);
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 8px 0;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.historyItem {
+    display: grid;
+    grid-template-columns: 56px 1fr auto auto;
+    align-items: baseline;
+    gap: 16px;
+}
+
+.increase,
+.decrease {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.increase {
+    color: var(--color-success);
+}
+
+.decrease {
+    color: var(--color-danger);
+}
+
+@media (max-width: 640px) {
+    .historyItem {
+        grid-template-columns: 56px 1fr;
+    }
+
+    /* Icon-only actions on phones; buttons keep their aria-label. */
+    .actionLabel {
+        display: none;
+    }
+
+    /* Each row becomes a card: product and count, then actions. SKU stays searchable. */
+    .stockTable thead,
+    .skuCell {
+        display: none;
+    }
+
+    .stockTable tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .stockTable tbody tr:first-child {
+        border-top: 0;
+    }
+
+    .stockTable td {
+        border-top: 0;
+    }
+
+    .actionsCell,
+    .panelRow td {
+        grid-column: 1 / -1;
+    }
+
+    .actionsCell {
+        padding-top: 0;
+    }
+
+    .actions {
+        justify-content: flex-start;
+    }
+}

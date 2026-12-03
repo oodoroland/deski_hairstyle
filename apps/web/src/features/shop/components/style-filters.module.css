@@ -1,0 +1,205 @@
+/* Phones and tablets: a sideways row of chips. */
+.filters {
+    min-width: 0;
+    color: var(--shop-text);
+}
+
+.intro {
+    display: none;
+}
+
+.list {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 4px 16px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    list-style: none;
+}
+
+.list::-webkit-scrollbar {
+    display: none;
+}
+
+.choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 999px;
+    color: var(--shop-text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        border-color var(--transition-fast),
+        background var(--transition-fast);
+}
+
+.choice svg {
+    flex-shrink: 0;
+    color: var(--shop-muted);
+}
+
+.choice:hover {
+    border-color: var(--shop-text);
+}
+
+.choice:focus-visible {
+    outline: 2px solid var(--shop-accent);
+    outline-offset: 2px;
+}
+
+.choice[aria-current] {
+    border-color: var(--shop-primary);
+    background: color-mix(in srgb, var(--shop-primary) 22%, transparent);
+}
+
+.choice[aria-current] svg {
+    color: var(--shop-accent);
+}
+
+.spin {
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Phones show the chips only; the heading is for screen readers. */
+@media (max-width: 1199px) {
+    .intro {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        display: block;
+    }
+
+    .text {
+        display: none;
+    }
+}
+
+/* Wide screens: a list down the side of the stage. */
+@media (min-width: 1200px) {
+    .intro {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .title {
+        font-family: var(--font-serif);
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.1;
+    }
+
+    .text {
+        color: var(--shop-muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .list {
+        flex-direction: column;
+        gap: 2px;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .choice {
+        display: flex;
+        min-height: 44px;
+        padding: 0 12px;
+        border-color: transparent;
+        border-radius: 12px;
+        font-weight: 500;
+    }
+
+    .choice:hover {
+        border-color: transparent;
+        background: var(--shop-surface);
+    }
+
+    .choice[aria-current] {
+        border-color: transparent;
+        font-weight: 600;
+    }
+}
+
+/* Help choosing: wide screens only, at the foot of the filters. */
+.advice {
+    display: none;
+}
+
+@media (min-width: 1200px) {
+    .advice {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: auto;
+        padding: 16px;
+        border: 1px solid var(--shop-line);
+        border-radius: 16px;
+        background: linear-gradient(
+            160deg,
+            color-mix(in srgb, var(--shop-primary) 22%, var(--shop-surface)),
+            var(--shop-surface)
+        );
+        color: var(--shop-text);
+        text-decoration: none;
+        transition: border-color var(--transition-fast);
+    }
+
+    .advice:hover {
+        border-color: var(--shop-line-strong);
+    }
+
+    .advice:focus-visible {
+        outline: 2px solid var(--shop-accent);
+        outline-offset: 2px;
+    }
+
+    .adviceTitle {
+        font-family: var(--font-serif);
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .adviceText {
+        color: var(--shop-muted);
+        font-size: 0.8125rem;
+        line-height: 1.45;
+    }
+
+    .adviceButton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        margin-top: 6px;
+        border-radius: 999px;
+        background: var(--shop-primary);
+        color: var(--shop-on-primary);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+}
+
+.count {
+    color: var(--shop-muted);
+    font-weight: 500;
+}

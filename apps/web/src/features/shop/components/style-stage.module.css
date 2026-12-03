@@ -1,0 +1,189 @@
+/* Phones: edge to edge, tall enough to see the hair, short enough that the
+   price shows below it on the first screen. Swipe for the next style. */
+.stage {
+    position: relative;
+    height: min(60svh, 120vw);
+    overflow: hidden;
+    background: var(--shop-surface);
+    /* Sideways swipes are ours (next style); the page still scrolls up and down. */
+    touch-action: pan-y;
+    user-select: none;
+}
+
+.media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--shop-surface);
+    animation: appear 240ms ease-out;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .media {
+        animation: none;
+    }
+}
+
+.backdrop {
+    display: none;
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+    color: var(--shop-muted);
+}
+
+.play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 50%;
+    background: var(--shop-scrim);
+    backdrop-filter: blur(6px);
+    color: var(--shop-on-media);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+
+.position {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 999px;
+    background: var(--shop-scrim);
+    backdrop-filter: blur(6px);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--shop-on-media);
+}
+
+.arrow {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 50%;
+    background: var(--shop-scrim);
+    backdrop-filter: blur(6px);
+    color: var(--shop-on-media);
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.arrow:hover:not(:disabled) {
+    border-color: var(--shop-on-media);
+}
+
+.arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.prev {
+    left: 10px;
+}
+
+.next {
+    right: 10px;
+}
+
+/* Over a soft shade so it reads on any photo. */
+.caption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    /* Clear of Save and Share on the right. */
+    padding: 56px 76px 16px 16px;
+    background: linear-gradient(0deg, var(--shop-scrim), transparent);
+    pointer-events: none;
+    color: var(--shop-on-media);
+}
+
+.caption:not(:has(> *)) {
+    display: none;
+}
+
+.label {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.duration {
+    color: var(--shop-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1024px) {
+    .stage {
+        height: 100%;
+        border-radius: 20px;
+    }
+
+    .stage > .media {
+        position: relative;
+        object-fit: contain;
+        background: transparent;
+    }
+
+    /* Only shown here, so phones never download it. */
+    .backdrop {
+        position: absolute;
+        inset: -40px;
+        display: block;
+        background-position: center;
+        background-size: cover;
+        filter: blur(32px) brightness(0.55);
+        animation: appear 240ms ease-out;
+    }
+
+    .position {
+        top: 16px;
+        left: 16px;
+    }
+
+    .arrow {
+        width: 52px;
+        height: 52px;
+        border-color: color-mix(in srgb, var(--shop-on-media) 70%, transparent);
+    }
+
+    .caption {
+        align-items: center;
+        padding: 40px 96px 16px;
+    }
+
+    .prev {
+        left: 16px;
+    }
+
+    .next {
+        right: 16px;
+    }
+}

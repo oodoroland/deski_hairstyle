@@ -1,0 +1,119 @@
+/* Burgundy band at the foot of every shop page. */
+.footer {
+    margin-top: 48px;
+    padding: 40px 16px calc(24px + env(safe-area-inset-bottom));
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
+}
+
+.inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    grid-column: 1 / -1;
+}
+
+.name {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.tagline {
+    max-width: 36ch;
+    color: color-mix(in srgb, var(--shop-on-primary) 80%, transparent);
+}
+
+.socials {
+    display: flex;
+    gap: 10px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Brand marks keep their colours on a light disc. */
+.social {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--shop-raised);
+    transition: transform var(--transition-fast);
+}
+
+.social:hover {
+    transform: scale(1.06);
+}
+
+.heading {
+    margin-bottom: 12px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: color-mix(in srgb, var(--shop-on-primary) 82%, transparent);
+    font-size: 0.9375rem;
+    text-decoration: none;
+}
+
+.links a:hover {
+    color: var(--shop-on-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.contact {
+    gap: 10px;
+}
+
+.footer a:focus-visible {
+    outline: 2px solid var(--shop-on-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.legal {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid color-mix(in srgb, var(--shop-on-primary) 20%, transparent);
+    color: color-mix(in srgb, var(--shop-on-primary) 72%, transparent);
+    font-size: 0.875rem;
+}
+
+@media (min-width: 768px) {
+    .inner {
+        /* Brand wider; the link columns share what is left, however many there are. */
+        grid-template-columns: minmax(0, 1.4fr) repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .brand {
+        grid-column: auto;
+    }
+}
+
+@media (min-width: 1024px) {
+    .footer {
+        padding: 56px 24px 28px;
+    }
+}

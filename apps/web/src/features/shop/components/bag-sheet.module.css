@@ -1,0 +1,171 @@
+/* Phones: a sheet from the bottom edge. Wide screens: a panel on the right. */
+.sheet {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--shop-text);
+}
+
+.sheet::backdrop {
+    background: rgb(0 0 0 / 0.6);
+}
+
+.panel {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    max-height: 88svh;
+    border-radius: 24px 24px 0 0;
+    background: var(--shop-bg);
+    box-shadow: 0 -12px 40px rgb(36 22 28 / 0.18);
+}
+
+.sheet[open] .panel {
+    animation: rise 220ms ease-out;
+}
+
+@keyframes rise {
+    from {
+        transform: translateY(24px);
+        opacity: 0;
+    }
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--shop-line);
+}
+
+.header h2 {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--shop-surface);
+    color: var(--shop-text);
+    cursor: pointer;
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 16px calc(48px + env(safe-area-inset-bottom));
+    color: var(--shop-muted);
+}
+
+.list {
+    flex: 1;
+    margin: 0;
+    padding: 4px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+}
+
+.footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--shop-line);
+}
+
+.total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 1.125rem;
+}
+
+.total strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.primary,
+.secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.primary {
+    border: 1px solid var(--shop-primary);
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
+}
+
+.primary:hover {
+    background: var(--shop-primary-hover);
+}
+
+.primary[aria-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* The WhatsApp mark keeps its own green; white reads better on the pink button. */
+.primary svg path {
+    fill: currentColor;
+}
+
+.secondary {
+    border: 1px solid var(--shop-line-strong);
+    background: none;
+    color: var(--shop-text);
+}
+
+.note,
+.problem {
+    color: var(--shop-muted);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.problem {
+    margin: 12px 16px 0;
+    color: var(--shop-accent);
+}
+
+@media (min-width: 768px) {
+    .panel {
+        inset: 0 0 0 auto;
+        width: 420px;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: -12px 0 40px rgb(36 22 28 / 0.18);
+    }
+
+    @keyframes rise {
+        from {
+            transform: translateX(24px);
+            opacity: 0;
+        }
+    }
+}

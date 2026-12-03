@@ -1,0 +1,114 @@
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+/* Chips wrap like words; the box fills the rest of the last row, or takes a
+   full row of its own once less than 200px is left. */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.box {
+    position: relative;
+    display: flex;
+    flex: 1 1 200px;
+    align-items: center;
+    min-width: 0;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+/* Room for the chevron when the box offers suggestions. */
+.box:has(.chevron) {
+    padding-right: 40px;
+}
+
+.box:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-ring);
+}
+
+.box[data-invalid] {
+    border-color: var(--color-danger);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 32px;
+    padding: 0 4px 0 10px;
+    border: 1px solid var(--color-primary-soft);
+    border-radius: 6px;
+    background: var(--color-surface-tinted);
+    color: var(--color-primary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.remove {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.remove:hover {
+    background: var(--color-primary-soft);
+}
+
+.remove:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: none;
+    font-size: 0.9375rem;
+}
+
+.input:focus {
+    outline: none;
+}
+
+.chevron {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.hint {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.error {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}
