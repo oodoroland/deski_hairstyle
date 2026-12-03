@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Alert } from "@/components/ui/alert";
 import { SortHeader } from "@/components/ui/sort-header";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,8 @@ import table from "@/components/ui/table.module.css";
 import { errorMessage } from "@/lib/api-error";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { PRODUCTS_PER_PAGE, type ProductFilters } from "../catalogue-api";
-import { useDeleteProduct, useProductList, useProductSummary } from "../catalogue-queries";
-import type { ProductListItem } from "../catalogue-schemas";
+import { useProductList, useProductSummary } from "../catalogue-queries";
+import { useProductDelete } from "../hooks/use-product-delete";
 import { useProductFilters } from "../hooks/use-product-filters";
 import { ProductFiltersBar } from "./product-filters";
 import { ProductRow } from "./product-row";
@@ -23,19 +23,7 @@ export function ProductList() {
     const { filters, setFilters } = useProductFilters();
     const list = useProductList(filters);
     const summary = useProductSummary();
-    const deleteProduct = useDeleteProduct();
-    const [error, setError] = useState("");
-    const deletingId = deleteProduct.isPending ? (deleteProduct.variables?.[0] ?? null) : null;
-
-    async function handleDelete(product: ProductListItem) {
-        if (!window.confirm(`Delete "${product.name}" and all its variants?`)) return;
-        setError("");
-        try {
-            await deleteProduct.mutateAsync([product.id]);
-        } catch (caught) {
-            setError(errorMessage(caught));
-        }
-    }
+    const { remove, deletingId } = useProductDelete();
 
     const sortHeader = (key: SortKey, label: string) => (
         <SortHeader
@@ -65,7 +53,6 @@ export function ProductList() {
         <div className={styles.stack}>
             <ProductSummary summary={summary.data} />
             <ProductFiltersBar filters={filters} onChange={setFilters} />
-            {error && <Alert>{error}</Alert>}
 
             {list.isError ? (
                 <Alert
@@ -112,7 +99,7 @@ export function ProductList() {
                                     <ProductRow
                                         key={product.id}
                                         product={product}
-                                        onDelete={handleDelete}
+                                        onDelete={remove}
                                         isDeleting={deletingId === product.id}
                                     />
                                 ))

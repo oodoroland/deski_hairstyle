@@ -10,12 +10,18 @@ type ChoiceChipsProps<T extends string> = {
     labels: Record<T, string>;
     value: T;
     onChange: (value: T) => void;
+    /** Layout override, e.g. equal columns in a narrow card. */
+    className?: string;
 };
 
 /** One choice as a row of chips, one tap each (a native radio group underneath). */
 export function ChoiceChips<T extends string>(props: ChoiceChipsProps<T>) {
     return (
-        <div role="radiogroup" aria-label={props.label} className={styles.sources}>
+        <div
+            role="radiogroup"
+            aria-label={props.label}
+            className={`${styles.sources} ${props.className ?? ""}`}
+        >
             {props.options.map((option) => (
                 <label key={option} className={styles.source}>
                     <input

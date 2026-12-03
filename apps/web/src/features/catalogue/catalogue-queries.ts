@@ -10,6 +10,7 @@ import {
     createProduct,
     deleteCategory,
     deleteProduct,
+    hideProduct,
     getProduct,
     getProductSummary,
     listCategories,
@@ -26,6 +27,7 @@ import {
     categoryRenamed,
     productCreated,
     productDeleted,
+    productHidden,
     productUpdated,
     optionAdded,
     variantAdded,
@@ -112,6 +114,8 @@ export const useCreateProduct = () =>
 export const useUpdateProduct = () =>
     useCatalogueMutation(updateProduct, (_args, { product }) => productUpdated(product.name));
 export const useDeleteProduct = () => useCatalogueMutation(deleteProduct, productDeleted);
+export const useHideProduct = () =>
+    useCatalogueMutation(hideProduct, (_args, { product }) => productHidden(product.name));
 export const useAddVariant = () =>
     useCatalogueMutation(addVariant, (_args, { variant }) => variantAdded(variant.options));
 export const useAddOption = () =>

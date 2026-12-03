@@ -39,6 +39,11 @@ export const productUpdated = (name: string): ToastMessage => ({
 
 export const productDeleted = (): ToastMessage => ({ title: "Product deleted" });
 
+export const productHidden = (name: string): ToastMessage => ({
+    title: "Saved as draft",
+    description: `"${name}" is hidden from the shop. Its orders are unchanged.`,
+});
+
 export const variantAdded = (options: VariantOption[]): ToastMessage => ({
     title: "Variant added",
     description: variantLabel(options),

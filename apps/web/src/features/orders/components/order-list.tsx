@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
+import { FilterSelect, type FilterOption } from "@/components/ui/filter-select";
 import { SearchField } from "@/components/ui/search-field";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-error";
@@ -20,12 +21,27 @@ import {
     type OrderStatus,
 } from "../order-schemas";
 import { SOURCE_ICONS } from "../order-display";
-import { StatusBadge } from "./status-badge";
+import {
+    ORDER_PAYMENT_STATUSES,
+    PAYMENT_STATUS_LABELS,
+    type OrderPaymentStatus,
+} from "../payment-schemas";
+import { PaymentBadge, StatusBadge, showsPaymentBadge } from "./status-badge";
 import { useDebouncedSearch } from "./use-debounced-search";
 import table from "@/components/ui/table.module.css";
 import styles from "./order-list.module.css";
 
 const COLUMNS = 6;
+
+const STATUS_OPTIONS: FilterOption<OrderStatus | "">[] = [
+    { value: "", label: "All statuses" },
+    ...ORDER_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
+];
+
+const PAYMENT_OPTIONS: FilterOption<OrderPaymentStatus | "">[] = [
+    { value: "", label: "All payments" },
+    ...ORDER_PAYMENT_STATUSES.map((value) => ({ value, label: PAYMENT_STATUS_LABELS[value] })),
+];
 
 type OrderListProps = {
     /** One customer's orders, on their page: no search, no customer column. */
@@ -36,8 +52,15 @@ type OrderListProps = {
 export function OrderList({ customerId }: OrderListProps = {}) {
     const { search, setSearch, query } = useDebouncedSearch();
     const [status, setStatus] = useState<OrderStatus | "">("");
+    const [paymentStatus, setPaymentStatus] = useState<OrderPaymentStatus | "">("");
     const [page, setPage] = useState(1);
-    const filters = { page, q: query, status, ...(customerId ? { customerId } : {}) };
+    const filters = {
+        page,
+        q: query,
+        status,
+        paymentStatus,
+        ...(customerId ? { customerId } : {}),
+    };
     const columns = customerId ? COLUMNS - 1 : COLUMNS;
     const orders = useOrders(filters);
     const data = orders.data;
@@ -46,7 +69,7 @@ export function OrderList({ customerId }: OrderListProps = {}) {
 
     return (
         <div className={styles.stack}>
-            <div className={styles.toolbar}>
+            <div className={customerId ? styles.toolbarCompact : styles.toolbar}>
                 {!customerId && (
                     <SearchField
                         label="Search orders"
@@ -59,23 +82,24 @@ export function OrderList({ customerId }: OrderListProps = {}) {
                         className={styles.search}
                     />
                 )}
-                <div role="radiogroup" aria-label="Show orders" className={styles.tabs}>
-                    {(["", ...ORDER_STATUSES] as const).map((value) => (
-                        <label key={value || "all"} className={styles.tab}>
-                            <input
-                                type="radio"
-                                name="order-status"
-                                checked={status === value}
-                                onChange={() => {
-                                    setStatus(value);
-                                    setPage(1);
-                                }}
-                                className="visually-hidden"
-                            />
-                            {value ? STATUS_LABELS[value] : "All"}
-                        </label>
-                    ))}
-                </div>
+                <FilterSelect
+                    label="Order status"
+                    value={status}
+                    options={STATUS_OPTIONS}
+                    onChange={(value) => {
+                        setStatus(value);
+                        setPage(1);
+                    }}
+                />
+                <FilterSelect
+                    label="Payment"
+                    value={paymentStatus}
+                    options={PAYMENT_OPTIONS}
+                    onChange={(value) => {
+                        setPaymentStatus(value);
+                        setPage(1);
+                    }}
+                />
             </div>
 
             {orders.isError ? (
@@ -114,7 +138,7 @@ export function OrderList({ customerId }: OrderListProps = {}) {
                             ) : data.items.length === 0 ? (
                                 <tr>
                                     <td colSpan={columns} className={table.empty}>
-                                        {query || status
+                                        {query || status || paymentStatus
                                             ? "No orders match."
                                             : "No orders yet. Record the first one with New order."}
                                     </td>
@@ -145,8 +169,13 @@ export function OrderList({ customerId }: OrderListProps = {}) {
                                         <td>
                                             <SourceLabel source={order.source} />
                                         </td>
-                                        <td className={styles.amount}>
-                                            {formatNaira(order.totalKobo)}
+                                        <td>
+                                            <div className={styles.amount}>
+                                                {formatNaira(order.totalKobo)}
+                                            </div>
+                                            {showsPaymentBadge(order) && (
+                                                <PaymentBadge status={order.paymentStatus} />
+                                            )}
                                         </td>
                                         <td>
                                             <StatusBadge status={order.status} />

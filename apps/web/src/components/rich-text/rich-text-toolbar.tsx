@@ -2,6 +2,7 @@
 
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
+import { useState } from "react";
 import {
     Bold,
     ChevronDown,
@@ -14,6 +15,7 @@ import {
     Undo2,
     type LucideIcon,
 } from "lucide-react";
+import { LinkDialog } from "./link-dialog";
 import styles from "./rich-text.module.css";
 
 type BlockType = "paragraph" | "h2" | "h3";
@@ -28,6 +30,7 @@ export function normalizeLink(input: string): string | null {
 }
 
 export function RichTextToolbar({ editor }: { editor: Editor }) {
+    const [editingLink, setEditingLink] = useState<{ current: string | undefined } | null>(null);
     const state = useEditorState({
         editor,
         selector: ({ editor: e }) => ({
@@ -54,10 +57,11 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
     }
 
     function editLink() {
-        const current = editor.getAttributes("link").href as string | undefined;
-        const input = window.prompt("Link address (leave empty to remove)", current ?? "https://");
-        if (input === null) return;
-        const href = normalizeLink(input);
+        setEditingLink({ current: editor.getAttributes("link").href as string | undefined });
+    }
+
+    function applyLink(href: string | null) {
+        setEditingLink(null);
         const chain = editor.chain().focus().extendMarkRange("link");
         if (href) chain.setLink({ href }).run();
         else chain.unsetLink().run();
@@ -129,6 +133,15 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
             )}
             <span className={styles.divider} aria-hidden />
             {button("Link", Link, editLink, state.link)}
+            {editingLink && (
+                <LinkDialog
+                    current={editingLink.current}
+                    normalize={normalizeLink}
+                    onSave={applyLink}
+                    onRemove={() => applyLink(null)}
+                    onClose={() => setEditingLink(null)}
+                />
+            )}
             <span className={styles.divider} aria-hidden />
             {button(
                 "Undo",

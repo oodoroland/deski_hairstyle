@@ -9,6 +9,7 @@ import {
     type OrderSource,
     type OrderStatus,
 } from "./order-schemas";
+import type { NewPayment, OrderPaymentStatus } from "./payment-schemas";
 
 const optionalSignal = (signal?: AbortSignal) => (signal ? { signal } : {});
 
@@ -16,6 +17,7 @@ export type OrderFilters = {
     page: number;
     q: string;
     status: OrderStatus | "";
+    paymentStatus?: OrderPaymentStatus | "";
     /** One customer's orders, for their page. */
     customerId?: string;
 };
@@ -46,10 +48,14 @@ export type NewOrder = {
     note: string;
 };
 
-export function listOrders({ page, q, status, customerId }: OrderFilters, signal?: AbortSignal) {
+export function listOrders(
+    { page, q, status, paymentStatus, customerId }: OrderFilters,
+    signal?: AbortSignal,
+) {
     const params = new URLSearchParams({ page: String(page), limit: "20" });
     if (q) params.set("q", q);
     if (status) params.set("status", status);
+    if (paymentStatus) params.set("paymentStatus", paymentStatus);
     if (customerId) params.set("customerId", customerId);
     return apiRequest(`/admin/orders?${params}`, {
         schema: orderListResponseSchema,
@@ -81,6 +87,32 @@ export function completeOrder(id: string) {
 
 export function cancelOrder(id: string) {
     return apiRequest(`/admin/orders/${id}/cancel`, {
+        method: "POST",
+        schema: orderResponseSchema,
+    });
+}
+
+export function recordPayment({ orderId, payment }: { orderId: string; payment: NewPayment }) {
+    return apiRequest(`/admin/orders/${orderId}/payments`, {
+        method: "POST",
+        json: payment,
+        schema: orderResponseSchema,
+    });
+}
+
+type PaymentRef = { orderId: string; paymentId: string };
+
+/** The transfer is in the account. */
+export function confirmPayment({ orderId, paymentId }: PaymentRef) {
+    return apiRequest(`/admin/orders/${orderId}/payments/${paymentId}/confirm`, {
+        method: "POST",
+        schema: orderResponseSchema,
+    });
+}
+
+/** Recorded by mistake: kept in the history, no longer counted. */
+export function voidPayment({ orderId, paymentId }: PaymentRef) {
+    return apiRequest(`/admin/orders/${orderId}/payments/${paymentId}/void`, {
         method: "POST",
         schema: orderResponseSchema,
     });

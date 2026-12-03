@@ -200,7 +200,7 @@ enum OrderStatus {
 
 /// DB-only constraints (see migrations): money never negative, discount within subtotal,
 /// total = subtotal - discount + delivery fee, completedAt/cancelledAt match the status,
-/// address and fee only for delivery.
+/// address and fee only for delivery, paidKobo within total and matching paymentStatus.
 model Order {
   id     String      @id @default(uuid()) @db.Uuid
   /// Readable, e.g. DH-0042, from "Order_number_seq". Never reused.
@@ -222,6 +222,11 @@ model Order {
   totalKobo       Int
   note            String @default("")
 
+  /// Sum of this order's CONFIRMED payments. Changed only by payment-service,
+  /// in the same transaction as the payment, together with paymentStatus.
+  paidKobo      Int                @default(0)
+  paymentStatus OrderPaymentStatus @default(UNPAID)
+
   completedAt DateTime?
   cancelledAt DateTime?
   createdAt   DateTime  @default(now())
@@ -232,8 +237,10 @@ model Order {
 
   items     OrderItem[]
   movements InventoryMovement[]
+  payments  Payment[]
 
   @@index([createdAt, id])
+  @@index([paymentStatus, createdAt])
   @@index([status, createdAt])
   @@index([customerId, createdAt])
 }
@@ -255,4 +262,45 @@ model OrderItem {
 
   @@unique([orderId, variantId])
   @@index([variantId])
+}
+
+/// UNPAID: nothing confirmed yet. PARTIALLY_PAID: some. PAID: confirmed payments equal the total.
+enum OrderPaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+/// Cash and POS are paid the moment they are recorded; a transfer waits until the owner sees it.
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  POS
+}
+
+/// PENDING: a transfer not yet seen in the account. VOIDED: recorded by mistake, kept for history.
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  VOIDED
+}
+
+/// Money received (or expected) for an order. Never deleted: a mistake is voided.
+/// DB-only constraints (see migration): amount > 0, confirmedAt/voidedAt match the status.
+model Payment {
+  id          String        @id @default(uuid()) @db.Uuid
+  method      PaymentMethod
+  status      PaymentStatus
+  amountKobo  Int
+  /// e.g. "GTBank, ref 0042".
+  note        String        @default("")
+  confirmedAt DateTime?
+  voidedAt    DateTime?
+  createdAt   DateTime      @default(now())
+
+  orderId String @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
 }

@@ -123,6 +123,15 @@ export function updateProduct(id: string, fields: ProductFields) {
     });
 }
 
+/** Hides a product from the shop without touching anything else. */
+export function hideProduct(id: string) {
+    return apiRequest(`/admin/products/${id}`, {
+        method: "PATCH",
+        json: { status: "DRAFT" },
+        schema: productResponseSchema,
+    });
+}
+
 export function deleteProduct(id: string) {
     return apiRequest(`/admin/products/${id}`, { method: "DELETE" });
 }

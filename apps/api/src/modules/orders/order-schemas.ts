@@ -78,6 +78,7 @@ export const orderListQuerySchema = z.object({
     q: z.string().trim().max(120).default(""),
     status: z.enum(ORDER_STATUSES).optional(),
     source: z.enum(ORDER_SOURCES).optional(),
+    paymentStatus: z.enum(["UNPAID", "PARTIALLY_PAID", "PAID"]).optional(),
     /** One customer's orders, for their page. */
     customerId: z.uuid().optional(),
 });

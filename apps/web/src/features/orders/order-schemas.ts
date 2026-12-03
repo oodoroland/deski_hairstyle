@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ORDER_PAYMENT_STATUSES, paymentSchema } from "./payment-schemas";
 
 /**
  * Web-side order shapes. The API owns the rules (apps/api order-schemas.ts).
@@ -70,6 +71,13 @@ export const orderSchema = z.object({
     discountKobo: z.number(),
     deliveryFeeKobo: z.number(),
     totalKobo: z.number(),
+    /** Confirmed payments only. */
+    paidKobo: z.number(),
+    /** Total minus paid. Transfers waiting to be confirmed are in pendingKobo. */
+    balanceKobo: z.number(),
+    pendingKobo: z.number(),
+    paymentStatus: z.enum(ORDER_PAYMENT_STATUSES),
+    payments: z.array(paymentSchema),
     note: z.string(),
     createdAt: z.string(),
     completedAt: z.string().nullable(),
@@ -80,20 +88,24 @@ export type Order = z.infer<typeof orderSchema>;
 
 export const orderResponseSchema = z.object({ order: orderSchema });
 
+/** One line in an order list (Orders page, a customer's page, the overview). */
+export const orderRowSchema = z.object({
+    id: z.string(),
+    number: z.string(),
+    source: z.enum(ORDER_SOURCES),
+    status: z.enum(ORDER_STATUSES),
+    paymentStatus: z.enum(ORDER_PAYMENT_STATUSES),
+    customerName: z.string(),
+    customerPhone: z.string(),
+    totalKobo: z.number(),
+    paidKobo: z.number(),
+    itemCount: z.number(),
+    createdAt: z.string(),
+});
+export type OrderRow = z.infer<typeof orderRowSchema>;
+
 export const orderListResponseSchema = z.object({
-    items: z.array(
-        z.object({
-            id: z.string(),
-            number: z.string(),
-            source: z.enum(ORDER_SOURCES),
-            status: z.enum(ORDER_STATUSES),
-            customerName: z.string(),
-            customerPhone: z.string(),
-            totalKobo: z.number(),
-            itemCount: z.number(),
-            createdAt: z.string(),
-        }),
-    ),
+    items: z.array(orderRowSchema),
     page: z.number(),
     limit: z.number(),
     total: z.number(),

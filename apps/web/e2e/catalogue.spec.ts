@@ -16,7 +16,9 @@ test("owner builds a product with two lengths", async ({ page }) => {
 
     await page.getByLabel("New category").fill(categoryName);
     await page.getByRole("button", { name: "Add category" }).click();
-    await expect(page.getByRole("cell", { name: categoryName, exact: true })).toBeVisible();
+    await expect(
+        page.getByRole("list", { name: "Categories" }).getByText(categoryName, { exact: true }),
+    ).toBeVisible();
 
     await page.getByRole("link", { name: "Products" }).click();
     await page.getByRole("link", { name: "Add Product" }).click();

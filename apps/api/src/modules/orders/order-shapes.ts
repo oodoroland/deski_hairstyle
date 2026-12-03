@@ -16,6 +16,8 @@ export const orderDetailSelect = {
     discountKobo: true,
     deliveryFeeKobo: true,
     totalKobo: true,
+    paidKobo: true,
+    paymentStatus: true,
     note: true,
     createdAt: true,
     completedAt: true,
@@ -33,19 +35,59 @@ export const orderDetailSelect = {
         },
         orderBy: [{ productName: "asc" }, { variantLabel: "asc" }],
     },
+    payments: {
+        select: {
+            id: true,
+            method: true,
+            status: true,
+            amountKobo: true,
+            note: true,
+            confirmedAt: true,
+            voidedAt: true,
+            createdAt: true,
+        },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    },
 } satisfies Prisma.OrderSelect;
 
 type OrderRow = Prisma.OrderGetPayload<{ select: typeof orderDetailSelect }>;
 
+/** Adds what the order page needs: line totals, money still owed, transfers waiting. */
 export function toOrderDetail({ items, ...order }: OrderRow) {
+    const pendingKobo = order.payments
+        .filter((payment) => payment.status === "PENDING")
+        .reduce((sum, payment) => sum + payment.amountKobo, 0);
     return {
         ...order,
+        balanceKobo: order.totalKobo - order.paidKobo,
+        pendingKobo,
         items: items.map(({ variant, ...item }) => ({
             ...item,
             productId: variant.productId,
             lineTotalKobo: item.unitPriceKobo * item.quantity,
         })),
     };
+}
+
+/** One line in an order list (Orders page, a customer's page, the overview). */
+export const orderRowSelect = {
+    id: true,
+    number: true,
+    source: true,
+    status: true,
+    paymentStatus: true,
+    customerName: true,
+    customerPhone: true,
+    totalKobo: true,
+    paidKobo: true,
+    createdAt: true,
+    _count: { select: { items: true } },
+} satisfies Prisma.OrderSelect;
+
+type OrderListRow = Prisma.OrderGetPayload<{ select: typeof orderRowSelect }>;
+
+export function toOrderRow({ _count, ...order }: OrderListRow) {
+    return { ...order, itemCount: _count.items };
 }
 
 /** "Length: 16\" · Texture: Straight", or "Standard" for a single-version product. */

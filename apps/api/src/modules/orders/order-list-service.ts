@@ -1,13 +1,23 @@
 import type { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import type { OrderListQuery } from "./order-schemas.js";
+import { orderRowSelect, toOrderRow } from "./order-shapes.js";
 
 /** Newest first; search matches the order number, customer name or phone. */
-export async function listOrders({ page, limit, q, status, source, customerId }: OrderListQuery) {
+export async function listOrders({
+    page,
+    limit,
+    q,
+    status,
+    source,
+    paymentStatus,
+    customerId,
+}: OrderListQuery) {
     const digits = q.replace(/\D/g, "");
     const where: Prisma.OrderWhereInput = {
         ...(status ? { status } : {}),
         ...(source ? { source } : {}),
+        ...(paymentStatus ? { paymentStatus } : {}),
         ...(customerId ? { customerId } : {}),
         ...(q
             ? {
@@ -26,22 +36,11 @@ export async function listOrders({ page, limit, q, status, source, customerId }:
         prisma.order.count({ where }),
         prisma.order.findMany({
             where,
-            select: {
-                id: true,
-                number: true,
-                source: true,
-                status: true,
-                customerName: true,
-                customerPhone: true,
-                totalKobo: true,
-                createdAt: true,
-                _count: { select: { items: true } },
-            },
+            select: orderRowSelect,
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
             skip: (page - 1) * limit,
             take: limit,
         }),
     ]);
-    const items = rows.map(({ _count, ...order }) => ({ ...order, itemCount: _count.items }));
-    return { items, page, limit, total };
+    return { items: rows.map(toOrderRow), page, limit, total };
 }

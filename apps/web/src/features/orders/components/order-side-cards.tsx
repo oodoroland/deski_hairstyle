@@ -1,7 +1,9 @@
 import { CircleCheck, CircleDot, CircleX, History, Layers, Lock } from "lucide-react";
 import { formatDateTime } from "@/lib/format-date";
+import { formatNaira } from "@/lib/money";
 import { itemCount } from "../order-display";
 import { SOURCE_LABELS, type Order } from "../order-schemas";
+import { PAYMENT_METHOD_LABELS } from "../payment-schemas";
 import styles from "./order-view.module.css";
 
 const STATUS_TEXT = {
@@ -86,26 +88,55 @@ export function OrderActivityCard({ order }: { order: Order }) {
             tone: "done",
         },
     ];
-    if (order.status === "PENDING") {
-        events.push({
-            title: "Awaiting action",
-            at: null,
-            text: "Complete the order to deduct stock or cancel to release the hold.",
-            tone: "waiting",
-        });
-    } else if (order.status === "COMPLETED") {
+    // Payments and the order's own events, oldest first; "Awaiting action" stays last.
+    for (const payment of order.payments) {
+        const what = `${formatNaira(payment.amountKobo)} by ${PAYMENT_METHOD_LABELS[payment.method].toLowerCase()}`;
+        events.push(
+            payment.status === "PENDING"
+                ? {
+                      title: "Transfer recorded",
+                      at: payment.createdAt,
+                      text: `${what}, waiting to be confirmed.`,
+                      tone: "waiting",
+                  }
+                : {
+                      title: "Payment received",
+                      at: payment.confirmedAt,
+                      text: `${what}.`,
+                      tone: "done",
+                  },
+        );
+        if (payment.voidedAt) {
+            events.push({
+                title: "Payment removed",
+                at: payment.voidedAt,
+                text: `${what} no longer counts.`,
+                tone: "done",
+            });
+        }
+    }
+    if (order.status === "COMPLETED") {
         events.push({
             title: "Order completed",
             at: order.completedAt,
             text: `${itemCount(units)} taken off the shelf.`,
             tone: "done",
         });
-    } else {
+    } else if (order.status === "CANCELLED") {
         events.push({
             title: "Order cancelled",
             at: order.cancelledAt,
             text: `${itemCount(units)} released back to stock.`,
             tone: "done",
+        });
+    }
+    events.sort((a, b) => (a.at ?? "").localeCompare(b.at ?? ""));
+    if (order.status === "PENDING") {
+        events.push({
+            title: "Awaiting action",
+            at: null,
+            text: "Complete the order to deduct stock or cancel to release the hold.",
+            tone: "waiting",
         });
     }
 
@@ -115,8 +146,8 @@ export function OrderActivityCard({ order }: { order: Order }) {
                 <History size={20} aria-hidden /> Activity & Stock History
             </h2>
             <ol className={styles.timeline}>
-                {events.map((event) => (
-                    <li key={event.title} className={styles.event} data-tone={event.tone}>
+                {events.map((event, index) => (
+                    <li key={index} className={styles.event} data-tone={event.tone}>
                         <p className={styles.strong}>{event.title}</p>
                         {event.at && <p className={styles.muted}>{formatDateTime(event.at)}</p>}
                         <p className={styles.eventText}>{event.text}</p>

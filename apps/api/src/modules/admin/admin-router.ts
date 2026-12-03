@@ -5,6 +5,7 @@ import { createProductRouter } from "../catalogue/product-routes.js";
 import { createCustomerRouter } from "../customers/customer-routes.js";
 import { createInventoryRouter } from "../inventory/inventory-routes.js";
 import { createOrderRouter } from "../orders/order-routes.js";
+import { createOverviewRouter } from "../overview/overview-routes.js";
 
 /** Owner dashboard API. Authentication is applied once, here (docs/plan.md). */
 export function createAdminRouter(): Router {
@@ -15,5 +16,6 @@ export function createAdminRouter(): Router {
     router.use("/inventory", createInventoryRouter());
     router.use("/orders", createOrderRouter());
     router.use("/customers", createCustomerRouter());
+    router.use("/overview", createOverviewRouter());
     return router;
 }

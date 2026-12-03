@@ -33,3 +33,18 @@
     background: currentColor;
     content: "";
 }
+
+.badge[data-payment="PAID"] {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.badge[data-payment="PARTIALLY_PAID"] {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.badge[data-payment="UNPAID"] {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}

@@ -1,34 +1,50 @@
+/* A size container, so the figure scales with the card's own width. */
 .card {
+    container-type: inline-size;
     display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--tone-surface);
+}
+
+.top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .icon {
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     background: var(--tone-soft);
     color: var(--tone-strong);
 }
 
 .label {
+    min-width: 0;
+    padding-top: 6px;
     color: var(--color-text-muted);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
 }
 
+/* One line always. A bold digit is about 0.62em wide, so the largest size at
+   which --chars characters fit the card's inner width (100cqi less 32px padding). */
 .value {
-    font-size: 1.75rem;
+    font-size: clamp(0.8125rem, calc((100cqi - 32px) / (0.62 * var(--chars))), 1.5rem);
     font-weight: 700;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* Pinned to the bottom, so figures line up across a row even when a label wraps. */
+    margin-top: auto;
 }
 
 .primary {

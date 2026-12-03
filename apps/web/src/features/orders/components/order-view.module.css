@@ -27,7 +27,7 @@
 
 .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     align-items: start;
     gap: 16px;
 }
@@ -417,16 +417,20 @@
         order: 2;
     }
 
-    .slotCustomer {
+    .slotPayments {
         order: 3;
     }
 
-    .slotItems {
+    .slotCustomer {
         order: 4;
     }
 
-    .slotActivity {
+    .slotItems {
         order: 5;
+    }
+
+    .slotActivity {
+        order: 6;
     }
 
     .actions {

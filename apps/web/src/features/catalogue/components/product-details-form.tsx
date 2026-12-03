@@ -9,7 +9,8 @@ import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { TextField } from "@/components/ui/text-field";
 import { useStepParam } from "@/lib/use-step-param";
 import { useUnsavedChangesWarning } from "@/lib/use-unsaved-changes-warning";
-import { useDeleteProduct, useProductTags, useUpdateProduct } from "../catalogue-queries";
+import { useProductTags, useUpdateProduct } from "../catalogue-queries";
+import { useProductDelete } from "../hooks/use-product-delete";
 import { MAX_DESCRIPTION_TEXT, MAX_FEATURES, MAX_TAGS, type Product } from "../catalogue-schemas";
 import { useFieldErrors } from "@/lib/use-field-errors";
 import { apiErrors, type FormErrors } from "../form-errors";
@@ -29,7 +30,7 @@ export function ProductDetailsForm({ product }: { product: Product }) {
     const formId = useId();
     const router = useRouter();
     const updateProduct = useUpdateProduct();
-    const deleteProduct = useDeleteProduct();
+    const { remove: removeProduct, isDeleting } = useProductDelete();
     const tagSuggestions = useProductTags().data?.items ?? [];
     const [step, setStep] = useStepParam(EDIT_STEPS);
     const [name, setName] = useState(product.name);
@@ -46,7 +47,7 @@ export function ProductDetailsForm({ product }: { product: Product }) {
             setter(value);
             clear(field);
         };
-    const [status, setStatus] = useState<"idle" | "saving" | "saved" | "deleting">("idle");
+    const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
 
     const saved = publishChoiceFrom(product);
     const isDirty =
@@ -95,15 +96,7 @@ export function ProductDetailsForm({ product }: { product: Product }) {
     }
 
     async function handleDelete() {
-        if (!window.confirm(`Delete "${product.name}" and all its variants?`)) return;
-        setStatus("deleting");
-        try {
-            await deleteProduct.mutateAsync([product.id]);
-            router.push("/dashboard/products");
-        } catch (caught) {
-            setErrors(apiErrors(caught));
-            setStatus("idle");
-        }
+        if (await removeProduct(product)) router.push("/dashboard/products");
     }
 
     const activeVariants = product.variants.filter((variant) => variant.isActive).length;
@@ -201,7 +194,7 @@ export function ProductDetailsForm({ product }: { product: Product }) {
                         variant="danger"
                         icon={Trash2}
                         onClick={handleDelete}
-                        isLoading={status === "deleting"}
+                        isLoading={isDeleting}
                     >
                         Delete product
                     </Button>

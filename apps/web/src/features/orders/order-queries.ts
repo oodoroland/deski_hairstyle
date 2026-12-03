@@ -7,6 +7,9 @@ import { inventoryKeys } from "@/features/inventory/inventory-keys";
 import {
     cancelOrder,
     completeOrder,
+    confirmPayment,
+    recordPayment,
+    voidPayment,
     createOrder,
     getCustomer,
     getOrder,
@@ -17,7 +20,14 @@ import {
     type CustomerFilters,
     type OrderFilters,
 } from "./orders-api";
-import { orderCancelled, orderCompleted, orderCreated } from "./order-messages";
+import {
+    orderCancelled,
+    orderCompleted,
+    orderCreated,
+    paymentConfirmed,
+    paymentRecorded,
+    paymentVoided,
+} from "./order-messages";
 import type { Order } from "./order-schemas";
 
 export const orderKeys = {
@@ -113,3 +123,6 @@ function useOrderMutation<TArg>(
 export const useCreateOrder = () => useOrderMutation(createOrder, orderCreated);
 export const useCompleteOrder = () => useOrderMutation(completeOrder, orderCompleted);
 export const useCancelOrder = () => useOrderMutation(cancelOrder, orderCancelled);
+export const useRecordPayment = () => useOrderMutation(recordPayment, paymentRecorded);
+export const useConfirmPayment = () => useOrderMutation(confirmPayment, paymentConfirmed);
+export const useVoidPayment = () => useOrderMutation(voidPayment, paymentVoided);

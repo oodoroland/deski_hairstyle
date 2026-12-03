@@ -16,3 +16,28 @@ export const orderCancelled = (order: Order) => ({
     title: `Order ${order.number} cancelled`,
     description: "The held items are back on sale.",
 });
+
+const balanceText = (order: Order) =>
+    order.balanceKobo === 0
+        ? "The order is fully paid."
+        : `${formatNaira(order.balanceKobo)} still to pay.`;
+
+export const paymentRecorded = (order: Order) => {
+    const latest = order.payments.at(-1);
+    return latest?.status === "PENDING"
+        ? {
+              title: "Transfer recorded",
+              description: "Confirm it once the money shows in the account.",
+          }
+        : { title: "Payment recorded", description: balanceText(order) };
+};
+
+export const paymentConfirmed = (order: Order) => ({
+    title: "Transfer confirmed",
+    description: balanceText(order),
+});
+
+export const paymentVoided = (order: Order) => ({
+    title: "Payment removed",
+    description: balanceText(order),
+});

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import styles from "./stat-card.module.css";
 
@@ -7,17 +7,28 @@ type StatCardProps = {
     value: ReactNode;
     icon: LucideIcon;
     tone?: "primary" | "success" | "warning" | "danger";
+    /** Characters in the main figure, when `value` is not plain text; sizes it to fit. */
+    fitChars?: number;
 };
 
-export function StatCard({ label, value, icon: Icon, tone = "primary" }: StatCardProps) {
+/**
+ * Label and icon on top, the figure below at the card's full width. The figure
+ * is sized by its own length, so short amounts stay large and long ones still fit.
+ */
+export function StatCard({ label, value, icon: Icon, tone = "primary", fitChars }: StatCardProps) {
+    const chars =
+        fitChars ??
+        (typeof value === "string" || typeof value === "number" ? String(value).length : 8);
     return (
         <div className={`${styles.card} ${styles[tone]}`}>
-            <span className={styles.icon} aria-hidden>
-                <Icon size={24} strokeWidth={1.75} />
-            </span>
-            <div>
+            <div className={styles.top}>
                 <p className={styles.label}>{label}</p>
-                <div className={styles.value}>{value}</div>
+                <span className={styles.icon} aria-hidden>
+                    <Icon size={17} strokeWidth={1.75} />
+                </span>
+            </div>
+            <div className={styles.value} style={{ "--chars": chars } as CSSProperties}>
+                {value}
             </div>
         </div>
     );

@@ -1,0 +1,240 @@
+.card {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface-tinted), var(--color-surface));
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.headerBadge {
+    margin-left: auto;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 18px;
+}
+
+.sums {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.sums > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.sums dt {
+    color: var(--color-text-muted);
+}
+
+.sums dd {
+    margin: 0;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.paid {
+    color: var(--color-success);
+}
+
+.pending {
+    color: var(--color-warning);
+}
+
+.progress {
+    overflow: hidden;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-surface-tinted);
+}
+
+.progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-success);
+}
+
+.balance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-weight: 600;
+}
+
+.balance strong {
+    color: var(--color-primary);
+    font-size: 1.375rem;
+}
+
+.balance[data-paid] {
+    color: var(--color-success);
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.methodIcon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.row[data-status="PENDING"] .methodIcon {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.row[data-status="VOIDED"] {
+    opacity: 0.6;
+}
+
+.row[data-status="VOIDED"] .methodIcon {
+    background: var(--color-surface-tinted);
+    color: var(--color-text-subtle);
+}
+
+.row[data-status="VOIDED"] .amount {
+    text-decoration: line-through;
+}
+
+.rowText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.rowTop {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 600;
+}
+
+.amount {
+    white-space: nowrap;
+}
+
+.rowActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.remove {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.remove:hover:not(:disabled) {
+    color: var(--color-danger);
+}
+
+.remove:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+/* Record payment form */
+/* Three equal chips in one row, whatever the card's width. */
+.methods {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.methods > label {
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 0.875rem;
+}
+
+.form {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-tinted);
+}
+
+.formTitle {
+    font-weight: 700;
+}
+
+.label {
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Save on top, full width, in a narrow card; side by side when there is room. */
+.formActions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+}
+
+@container (min-width: 300px) {
+    .formActions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+}

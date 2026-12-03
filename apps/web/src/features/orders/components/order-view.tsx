@@ -4,13 +4,16 @@ import Link from "next/link";
 import { ArrowLeft, Check, X } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-error";
+import { formatNaira } from "@/lib/money";
 import { useCancelOrder, useCompleteOrder, useOrder } from "../order-queries";
 import type { Order } from "../order-schemas";
 import { OrderCustomerCard } from "./order-customer-card";
 import { OrderItemsCard } from "./order-items-card";
+import { OrderPaymentsCard } from "./order-payments-card";
 import { OrderActivityCard, OrderStatusCard } from "./order-side-cards";
 import { OrderSummaryStrip } from "./order-summary-strip";
 import styles from "./order-view.module.css";
@@ -63,12 +66,44 @@ export function OrderView({ orderId }: { orderId: string }) {
     return <OrderDetails order={query.data.order} />;
 }
 
+/** Completing an unpaid order is allowed (pay on delivery, credit), but never by accident. */
+function unpaidWarning(order: Order): string {
+    const waiting = order.pendingKobo
+        ? ` ${formatNaira(order.pendingKobo)} of it is a transfer waiting to be confirmed.`
+        : "";
+    return `It still has ${formatNaira(order.balanceKobo)} to pay.${waiting} You can record the payment after completing.`;
+}
+
 function OrderDetails({ order }: { order: Order }) {
     const complete = useCompleteOrder();
     const cancel = useCancelOrder();
     const failed = complete.error ?? cancel.error;
     const isPending = order.status === "PENDING";
     const isBusy = complete.isPending || cancel.isPending;
+    const confirm = useConfirm();
+
+    async function handleCancel() {
+        const confirmed = await confirm({
+            title: `Cancel order ${order.number}?`,
+            message: "Its items go back on sale. A cancelled order cannot be reopened.",
+            confirmLabel: "Cancel order",
+            cancelLabel: "Keep order",
+            tone: "danger",
+        });
+        if (confirmed) cancel.mutate(order.id);
+    }
+
+    async function handleComplete() {
+        const confirmed =
+            order.balanceKobo === 0 ||
+            (await confirm({
+                title: `Complete order ${order.number}?`,
+                message: unpaidWarning(order),
+                confirmLabel: "Complete anyway",
+                tone: "warning",
+            }));
+        if (confirmed) complete.mutate(order.id);
+    }
 
     const actions = isPending && (
         <>
@@ -78,10 +113,7 @@ function OrderDetails({ order }: { order: Order }) {
                 isLoading={cancel.isPending}
                 disabled={isBusy}
                 className={styles.cancelButton}
-                onClick={() => {
-                    const message = `Cancel order ${order.number}? Its items go back on sale.`;
-                    if (window.confirm(message)) cancel.mutate(order.id);
-                }}
+                onClick={handleCancel}
             >
                 Cancel Order
             </Button>
@@ -90,7 +122,7 @@ function OrderDetails({ order }: { order: Order }) {
                 isLoading={complete.isPending}
                 disabled={isBusy}
                 className={styles.completeButton}
-                onClick={() => complete.mutate(order.id)}
+                onClick={handleComplete}
             >
                 Complete Order
             </Button>
@@ -118,6 +150,9 @@ function OrderDetails({ order }: { order: Order }) {
                 <aside className={styles.aside}>
                     <div className={styles.slotStatus}>
                         <OrderStatusCard order={order} />
+                    </div>
+                    <div className={styles.slotPayments}>
+                        <OrderPaymentsCard order={order} />
                     </div>
                     <div className={styles.slotActivity}>
                         <OrderActivityCard order={order} />

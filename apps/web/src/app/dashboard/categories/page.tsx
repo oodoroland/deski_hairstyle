@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Categories" };
 export default function CategoriesPage() {
     return (
         <section>
-            <PageHeader title="Categories" description="Group products for browsing." />
+            <PageHeader
+                title="Categories"
+                description="Group your products so they are easy to find, here and on the website."
+            />
             <CategoryManager />
         </section>
     );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { FilterSelect, type FilterOption } from "@/components/ui/filter-select";
 import { SearchField } from "@/components/ui/search-field";
 import type { ProductFilters } from "../catalogue-api";
 import { useCategories } from "../catalogue-queries";
@@ -9,6 +9,13 @@ import type { StockStatus } from "../catalogue-schemas";
 import styles from "./product-filters.module.css";
 
 const SEARCH_DELAY_MS = 300;
+
+const STOCK_OPTIONS: FilterOption<StockStatus | "">[] = [
+    { value: "", label: "All Status" },
+    { value: "in", label: "In Stock" },
+    { value: "low", label: "Low Stock" },
+    { value: "out", label: "Out of Stock" },
+];
 
 type ProductFiltersBarProps = {
     filters: ProductFilters;
@@ -44,38 +51,24 @@ export function ProductFiltersBar({ filters, onChange }: ProductFiltersBarProps)
                 placeholder="Search products or SKU (e.g. lace front, curly, BS-0042)"
                 className={styles.search}
             />
-            <label className={styles.selectBox}>
-                <span className="visually-hidden">Category</span>
-                <select
-                    value={filters.categoryId}
-                    onChange={(event) => onChange({ categoryId: event.target.value })}
-                    className={styles.select}
-                >
-                    <option value="">All Categories</option>
-                    {categories.data?.items.map((category) => (
-                        <option key={category.id} value={category.id}>
-                            {category.name}
-                        </option>
-                    ))}
-                </select>
-                <ChevronDown size={20} aria-hidden className={styles.selectIcon} />
-            </label>
-            <label className={styles.selectBox}>
-                <span className="visually-hidden">Stock status</span>
-                <select
-                    value={filters.status}
-                    onChange={(event) =>
-                        onChange({ status: event.target.value as StockStatus | "" })
-                    }
-                    className={styles.select}
-                >
-                    <option value="">All Status</option>
-                    <option value="in">In Stock</option>
-                    <option value="low">Low Stock</option>
-                    <option value="out">Out of Stock</option>
-                </select>
-                <ChevronDown size={20} aria-hidden className={styles.selectIcon} />
-            </label>
+            <FilterSelect
+                label="Category"
+                value={filters.categoryId}
+                options={[
+                    { value: "", label: "All Categories" },
+                    ...(categories.data?.items ?? []).map((category) => ({
+                        value: category.id,
+                        label: category.name,
+                    })),
+                ]}
+                onChange={(categoryId) => onChange({ categoryId })}
+            />
+            <FilterSelect
+                label="Stock status"
+                value={filters.status}
+                options={STOCK_OPTIONS}
+                onChange={(status) => onChange({ status })}
+            />
         </div>
     );
 }

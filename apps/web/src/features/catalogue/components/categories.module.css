@@ -1,0 +1,220 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 880px;
+}
+
+.card {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-surface-tinted), var(--color-surface));
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.count {
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 0.8125rem;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+}
+
+/* Input and button on one line; the button lines up with the input, not its label. */
+.addRow {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.addInput {
+    flex: 1;
+    min-width: 0;
+}
+
+.addButton {
+    flex-shrink: 0;
+    /* Same height as the input beside it. */
+    height: clamp(44px, 5.2vh, 52px);
+}
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.chip:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.searchRow {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+}
+
+.row + .row {
+    border-top: 1px solid var(--color-border);
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.rowText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.name {
+    font-weight: 600;
+}
+
+.link {
+    align-self: flex-start;
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.link:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.rowActions {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.delete:hover:not(:disabled) {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+
+.renameForm {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+/* Save and Cancel line up with the input, below its label. */
+.renameForm .rowActions {
+    padding-top: 26px;
+}
+
+.muted {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.error {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}
+
+.footnote {
+    padding: 12px 18px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-subtle);
+    font-size: 0.8125rem;
+}
+
+.empty {
+    padding: 28px 18px;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+/* Phones: the add button goes under the input; Rename stays beside the name. */
+@media (max-width: 600px) {
+    .addRow,
+    .renameForm {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .renameForm .rowActions {
+        justify-content: flex-start;
+        padding-top: 0;
+    }
+
+    .row {
+        gap: 12px;
+        padding-inline: 16px;
+    }
+}
