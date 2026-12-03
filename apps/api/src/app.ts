@@ -36,12 +36,17 @@ export function createApp({ checkDatabase = defaultDatabaseCheck }: AppOptions =
 
     app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
     app.use(verifyOrigin(env.WEB_ORIGIN));
+
+    // The public shop's answers are cached and shared by every visitor, so they
+    // must never depend on who asks: mounted before the cookie parser, its routes
+    // cannot read a session (requireOwner there would always answer 401).
+    app.use("/public", createStorefrontRouter());
+
     app.use(cookieParser());
     app.use(express.json({ limit: "100kb" }));
 
     app.use("/auth", createAuthRouter());
     app.use("/admin", createAdminRouter());
-    app.use("/public", createStorefrontRouter());
 
     app.use(notFoundHandler);
     app.use(errorHandler);

@@ -37,18 +37,23 @@
     color: var(--shop-accent);
 }
 
-.playBadge {
+/* "Watch video": the style page opens on its video. */
+.videoBadge {
     position: absolute;
-    right: 8px;
     bottom: 8px;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
+    left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px 4px 8px;
+    border-radius: 999px;
     background: var(--shop-scrim);
     backdrop-filter: blur(4px);
     color: var(--shop-on-media);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .imageBox img {
@@ -91,7 +96,26 @@
     text-overflow: ellipsis;
 }
 
+.saleBadge {
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
+}
+
 .price {
-    color: var(--shop-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
+}
+
+.salePrice {
+    color: var(--shop-primary);
+    font-weight: 700;
+}
+
+.was {
+    color: var(--shop-muted);
+    font-size: 0.8125rem;
 }

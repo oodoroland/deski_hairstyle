@@ -93,6 +93,18 @@ export function priceRange(variants: VariantRow[]) {
     return { minKobo: Math.min(...prices), maxKobo: Math.max(...prices) };
 }
 
+/**
+ * The crossed-out old price on a card: the cheapest version's, when the owner
+ * set one. It sits beside the card's price, which is that same version's.
+ */
+function compareAtPrice(variants: VariantRow[]): number | null {
+    const [first, ...rest] = variants;
+    if (!first) return null;
+    const cheapest = rest.reduce((low, v) => (v.priceKobo < low.priceKobo ? v : low), first);
+    const was = cheapest.compareAtPriceKobo;
+    return was !== null && was > cheapest.priceKobo ? was : null;
+}
+
 export function toPublicVariant(variant: VariantRow) {
     return {
         id: variant.id,
@@ -164,6 +176,7 @@ export function toStyleCard(row: CardRow, ctx: MediaContext) {
         slug: row.slug,
         name: row.name,
         price: priceRange(row.variants),
+        compareAtKobo: compareAtPrice(row.variants),
         inStock: row.variants.some(inStock),
         hasVideo: row.media.some((media) => media.kind === "VIDEO"),
         imageUrl: cover && ctx.config ? cardUrl(cover, ctx.watermark, ctx.config) : null,

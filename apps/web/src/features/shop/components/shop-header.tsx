@@ -10,7 +10,8 @@ import { ShopNav } from "./shop-nav";
 import styles from "./shop-header.module.css";
 
 /**
- * A bar that stays at the top: the menu (phones), the shop's name (home),
+ * A bar that stays at the top: the menu (phones), the shop's logo, or its
+ * name when it has none (home),
  * its links (wide screens), saved styles and the bag.
  */
 export function ShopHeader() {
@@ -32,9 +33,15 @@ export function ShopHeader() {
                 <Link href="/" className={styles.brand}>
                     {shop.logoUrl ? (
                         // oxlint-disable-next-line nextjs/no-img-element -- Cloudinary already sizes and compresses it
-                        <img src={shop.logoUrl} alt="" className={styles.logo} />
-                    ) : null}
-                    <span className={styles.name}>{shop.name}</span>
+                        <img
+                            src={shop.logoUrl}
+                            alt={shop.name}
+                            className={styles.logo}
+                            fetchPriority="high"
+                        />
+                    ) : (
+                        <span className={styles.name}>{shop.name}</span>
+                    )}
                 </Link>
             </div>
             <ShopNav links={headerLinks(shop)} />

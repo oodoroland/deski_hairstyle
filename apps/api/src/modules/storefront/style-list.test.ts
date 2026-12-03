@@ -39,6 +39,7 @@ describe("showroom list", () => {
         const res = await visitor("/public/styles").expect(200);
         expect(names(res)).toEqual(["Newer Bob", "Older Wave", "No Media"]);
         expect(Object.keys(res.body.styles[0]).sort()).toEqual([
+            "compareAtKobo",
             "hasVideo",
             "imageUrl",
             "inStock",
@@ -53,6 +54,28 @@ describe("showroom list", () => {
         ]);
         expect(res.body.styles[2].imageUrl).toBeNull();
         expect(res.headers["cache-control"]).toBe("public, max-age=60, stale-while-revalidate=300");
+    });
+
+    it("gives a card the old price of its cheapest version, when it has one", async () => {
+        await createStyle(owner, {
+            name: "Sale Bob",
+            prices: [9_000_000, 7_000_000],
+            compareAt: [null, 8_500_000],
+        });
+        await createStyle(owner, {
+            name: "Pricier Sale",
+            prices: [6_000_000, 9_000_000],
+            compareAt: [null, 12_000_000],
+        });
+
+        const res = await visitor("/public/styles").expect(200);
+        const was = Object.fromEntries(
+            (res.body.styles as { name: string; compareAtKobo: number | null }[]).map((s) => [
+                s.name,
+                s.compareAtKobo,
+            ]),
+        );
+        expect(was).toEqual({ "Pricier Sale": null, "Sale Bob": 8_500_000 });
     });
 
     it("filters by category, and the shop lists only categories with styles", async () => {

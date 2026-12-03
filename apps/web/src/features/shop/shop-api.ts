@@ -6,10 +6,12 @@ import { shopSchema, styleResponseSchema, stylesResponseSchema } from "./shop-sc
 import { filterQuery, type StyleFilter } from "./style-filter";
 
 /**
- * Shop pages are rendered on the server. The API marks these answers
- * cacheable for a minute, and Next keeps them as long: a change the owner
- * makes shows within a minute, and a shared link going viral costs the API
- * one request a minute. `cache` lets the page and its metadata share a fetch.
+ * Shop pages are rendered on the server. Next keeps each API answer a minute
+ * for every visitor (`revalidate`), on top of the API's own cache headers
+ * (storefront-routes.ts): an owner's change usually shows within two or three
+ * minutes, and a shared link going viral costs the API about one request a
+ * minute. `cache` is separate: within one request, the page and its metadata
+ * share a single fetch.
  */
 const REVALIDATE_SECONDS = 60;
 

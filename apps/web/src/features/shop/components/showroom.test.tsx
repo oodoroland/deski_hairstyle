@@ -51,6 +51,7 @@ const card = (slug: string, name: string): StyleCard => ({
     slug,
     name,
     price: { minKobo: 8_500_000, maxKobo: 8_500_000 },
+    compareAtKobo: null,
     inStock: true,
     hasVideo: false,
     imageUrl: `https://res.cloudinary.com/demo/${slug}.jpg`,

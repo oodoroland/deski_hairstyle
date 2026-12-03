@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HomeHero } from "@/features/home/components/home-hero";
+import { PopularStyles, PopularStylesPlaceholder } from "@/features/home/components/popular-styles";
 import { ShopByLook, ShopByLookPlaceholder } from "@/features/home/components/shop-by-look";
 import { getShop } from "@/features/shop/shop-api";
 import { homeMetadata } from "@/features/shop/style-metadata";
@@ -19,6 +20,9 @@ export default function HomePage() {
             <HomeHero />
             <Suspense fallback={<ShopByLookPlaceholder />}>
                 <ShopByLook />
+            </Suspense>
+            <Suspense fallback={<PopularStylesPlaceholder />}>
+                <PopularStyles />
             </Suspense>
         </main>
     );

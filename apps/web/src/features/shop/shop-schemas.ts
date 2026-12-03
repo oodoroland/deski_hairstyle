@@ -68,6 +68,8 @@ const styleCardSchema = z.object({
     slug: z.string(),
     name: z.string(),
     price: priceRange,
+    /** The cheapest version's old price, shown crossed out; null when not on sale. */
+    compareAtKobo: z.number().nullable().default(null),
     inStock: z.boolean(),
     hasVideo: z.boolean(),
     imageUrl: z.string().nullable(),

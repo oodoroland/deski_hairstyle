@@ -33,16 +33,20 @@ const listQuerySchema = z
     );
 
 /**
- * Shop pages read the same answers for every visitor: shared caches (the web
- * server, a CDN) may keep them a minute, and serve a stale copy while fetching
- * a new one. A product unpublished by the owner is gone within that minute.
+ * Every visitor gets the same answers, so shared caches (a CDN) and browsers
+ * may keep them a minute, then serve the old copy once more while fetching a
+ * new one. The web server keeps its own copy a minute on top (shop-api.ts).
+ * So an owner's change usually shows within two or three minutes; a cache
+ * nobody asked for a while can hand out one older copy, up to about six minutes
+ * old. A browser keeps its copy until it expires: purging a CDN cannot reach it.
+ * Only for routes that answer the same to everyone: never anything personal.
  */
 const publicCache: RequestHandler = (_req, res, next) => {
     res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     next();
 };
 
-/** The public shop API: read-only, no session. Mounted at /public. */
+/** The public shop API: read-only, no session (app.ts mounts it before the cookie parser). */
 export function createStorefrontRouter(): Router {
     const router = Router();
     router.use(publicCache);

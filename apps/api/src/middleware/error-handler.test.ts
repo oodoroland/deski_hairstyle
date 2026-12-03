@@ -37,6 +37,25 @@ describe("error handler", () => {
         });
     });
 
+    it("makes every error answer uncacheable, even after a route marked it public", async () => {
+        const app = express();
+        app.use(requestLogger);
+        app.get("/boom", (_req, res) => {
+            res.set("Cache-Control", "public, max-age=60");
+            throw new Error("database down");
+        });
+        app.get("/gone", (_req, res) => {
+            res.set("Cache-Control", "public, max-age=60");
+            throw new AppError(404, "NOT_FOUND", "Not found.");
+        });
+        app.use(errorHandler);
+
+        const failed = await request(app).get("/boom").expect(500);
+        expect(failed.headers["cache-control"]).toBe("no-store");
+        const missing = await request(app).get("/gone").expect(404);
+        expect(missing.headers["cache-control"]).toBe("no-store");
+    });
+
     it("returns 404 JSON for unknown routes", async () => {
         const res = await request(createApp()).get("/nope").expect(404);
         expect(res.body.error.code).toBe("NOT_FOUND");

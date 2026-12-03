@@ -22,6 +22,7 @@ const card = (slug: string, name: string, extra: Partial<StyleCard> = {}): Style
     slug,
     name,
     price: { minKobo: 8_500_000, maxKobo: 8_500_000 },
+    compareAtKobo: null,
     inStock: true,
     hasVideo: false,
     imageUrl: `https://res.cloudinary.com/demo/${slug}.jpg`,
@@ -78,6 +79,23 @@ describe("StyleGrid", () => {
         expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
             "Easy to Wear (Glueless)",
         );
+    });
+
+    it("marks a style on sale with its old price, and one with a video", () => {
+        renderGrid({
+            filter: { kind: "all" },
+            styles: [
+                card("sale-bob", "Sale Bob", {
+                    price: { minKobo: 6_800_000, maxKobo: 9_000_000 },
+                    compareAtKobo: 8_500_000,
+                    hasVideo: true,
+                }),
+            ],
+        });
+        const link = screen.getByRole("link", { name: /Sale Bob/ });
+        expect(link).toHaveTextContent("20% off");
+        expect(link).toHaveTextContent("From ₦68,000Was ₦85,000");
+        expect(link).toHaveTextContent("Watch video");
     });
 
     it("offers every style when a list is empty", () => {
