@@ -15,7 +15,7 @@ import {
     visibleProduct,
     type MediaContext,
 } from "./storefront-shapes.js";
-import type { VariantOption } from "../catalogue/catalogue-schemas.js";
+import { PRODUCT_LOOKS, type VariantOption } from "../catalogue/catalogue-schemas.js";
 
 export async function mediaContext(): Promise<MediaContext> {
     return {
@@ -26,10 +26,12 @@ export async function mediaContext(): Promise<MediaContext> {
 
 /**
  * Name, logo, contacts, the trust strip, the categories that have styles in
- * the showroom and how many styles it has: everything the shop's pages show about it.
+ * the showroom and the looks that have styles (each with a cover photo: its
+ * newest style with finished media) and how many styles it has: everything
+ * the shop's pages show about it.
  */
 export async function getShopInfo(now = new Date()) {
-    const [shop, categories, styleCount] = await Promise.all([
+    const [shop, categories, looks, styleCount, ctx] = await Promise.all([
         prisma.store.findUnique({
             where: { singleton: true },
             select: {
@@ -47,10 +49,21 @@ export async function getShopInfo(now = new Date()) {
         }),
         prisma.category.findMany({
             where: { products: { some: showroomProduct(now) } },
-            select: { name: true, slug: true },
+            select: {
+                name: true,
+                slug: true,
+                products: {
+                    where: { ...showroomProduct(now), media: { some: { status: "READY" } } },
+                    select: cardSelect,
+                    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                    take: 1,
+                },
+            },
             orderBy: { name: "asc" },
         }),
+        lookCovers(now),
         prisma.product.count({ where: showroomProduct(now) }),
+        mediaContext(),
     ]);
     if (!shop) throw errors.notFound();
     const { logoPublicId, trustItems, ...rest } = shop;
@@ -61,9 +74,35 @@ export async function getShopInfo(now = new Date()) {
         trustItems: (saved.length ? saved : DEFAULT_TRUST_ITEMS)
             .filter((item) => item.enabled)
             .map(({ icon, title, text }) => ({ icon, title, text })),
-        categories,
+        categories: categories.map(({ products, ...category }) => ({
+            ...category,
+            imageUrl: products[0] ? toStyleCard(products[0], ctx).imageUrl : null,
+        })),
+        looks: looks.map(({ look, cover }) => ({
+            slug: look.toLowerCase(),
+            imageUrl: cover ? toStyleCard(cover, ctx).imageUrl : null,
+        })),
         styleCount,
     };
+}
+
+/** The looks with at least one style in the showroom, in their fixed order, each with its newest photo. */
+async function lookCovers(now: Date) {
+    const found = await Promise.all(
+        PRODUCT_LOOKS.map(async (look) => {
+            const where = { ...showroomProduct(now), looks: { has: look } };
+            const [any, cover] = await Promise.all([
+                prisma.product.findFirst({ where, select: { id: true } }),
+                prisma.product.findFirst({
+                    where: { ...where, media: { some: { status: "READY" } } },
+                    select: cardSelect,
+                    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                }),
+            ]);
+            return any ? { look, cover } : null;
+        }),
+    );
+    return found.filter((entry) => entry !== null);
 }
 
 /** One style with everything its showroom view needs. Drafts and scheduled products are a 404. */

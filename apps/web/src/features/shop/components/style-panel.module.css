@@ -113,13 +113,13 @@
 }
 
 .primary {
-    border: 1px solid var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-text-inverse);
+    border: 1px solid var(--shop-primary);
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
 }
 
 .primary:hover:not(:disabled) {
-    background: var(--color-primary-hover);
+    background: var(--shop-primary-hover);
 }
 
 .primary:disabled {

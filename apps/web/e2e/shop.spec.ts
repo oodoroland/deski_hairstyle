@@ -3,7 +3,7 @@ import { productWithStock } from "./order-helpers";
 import { openStep, signIn } from "./owner";
 
 /**
- * Phase 6d shopper journey: a shared style's back link opens the grid;
+ * Phase 6 shopper journey: the home page leads into the grid; a shared style's back link opens the grid;
  * a shared style opens with its price, goes into the bag, and the bag sends
  * the order to the shop on WhatsApp. The shopper has no session: shop pages are public. Swapping
  * styles in place is covered by showroom.test.tsx (it needs styles with media).
@@ -22,10 +22,16 @@ test("a shopper opens a style, adds it to the bag and sends the order", async ({
     await productWithStock(page, name, "3");
 
     const shopper = await browser.newPage();
+    // The home page leads into the grid.
+    await shopper.goto("/");
+    await expect(shopper.getByRole("heading", { level: 1 })).toBeVisible();
+    await shopper.getByRole("main").getByRole("link", { name: "Explore styles" }).click();
+    await expect(shopper).toHaveURL(/\/styles$/);
+
     // A shared link opens the style; its back link opens the grid (the grid's
     // list is cached for a minute, so a style made seconds ago may not be on it yet).
     await shopper.goto(`/styles/shop-wave-${run}`);
-    await shopper.getByRole("link", { name: "All styles", exact: true }).click();
+    await shopper.getByRole("main").getByRole("link", { name: "All styles", exact: true }).click();
     await expect(shopper).toHaveURL(/\/styles$/);
     await expect(shopper.getByRole("heading", { level: 2, name: /All styles/ })).toBeVisible();
 

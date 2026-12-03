@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRODUCT_LOOKS } from "./product-looks";
 import { parseQuantity } from "@/features/inventory/inventory-schemas";
 import { parseNairaToKobo } from "@/lib/money";
 
@@ -66,6 +67,7 @@ export const productSchema = z.object({
     description: z.string(),
     features: z.array(z.string()),
     tags: z.array(z.string()),
+    looks: z.array(z.enum(PRODUCT_LOOKS)).default([]),
     status: z.enum(PRODUCT_STATUSES),
     publishAt: z.string().nullable(),
     /** [] = a single version. */

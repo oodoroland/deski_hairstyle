@@ -56,6 +56,21 @@ describe("publishing", () => {
     });
 });
 
+describe("looks", () => {
+    it("stores the shop sections a style is shown under, each once", async () => {
+        const created = await create({ looks: ["GLUELESS", "EVERYDAY"] }).expect(201);
+        expect(created.body.product.looks).toEqual(["GLUELESS", "EVERYDAY"]);
+        expect((await create({ name: "Plain" }).expect(201)).body.product.looks).toEqual([]);
+
+        const id = created.body.product.id;
+        const updated = await owner.patch(`/admin/products/${id}`, { looks: [] }).expect(200);
+        expect(updated.body.product.looks).toEqual([]);
+
+        await create({ name: "Twice", looks: ["EVERYDAY", "EVERYDAY"] }).expect(400);
+        await create({ name: "Unknown", looks: ["BRIDAL"] }).expect(400);
+    });
+});
+
 describe("tags and description", () => {
     it("stores tags and suggests them by use, one spelling per tag", async () => {
         await create({ name: "A", tags: ["Lace Front", "HD Lace"] }).expect(201);

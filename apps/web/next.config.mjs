@@ -12,6 +12,9 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // e2e runs build into their own folder (playwright.config.ts), so they never
+    // overwrite the .next a running `next dev` uses.
+    distDir: process.env.NEXT_DIST_DIR || ".next",
     poweredByHeader: false,
     experimental: {
         useTypeScriptCli: true,

@@ -42,7 +42,8 @@ const shop: Shop = {
     tiktokHandle: "",
     logoUrl: null,
     trustItems: [],
-    categories: [{ name: "Bob", slug: "bob" }],
+    categories: [{ name: "Bob", slug: "bob", imageUrl: null }],
+    looks: [],
     styleCount: 4,
 };
 

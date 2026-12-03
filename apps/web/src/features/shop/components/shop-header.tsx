@@ -1,26 +1,43 @@
 "use client";
 
-import { Heart, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import { Heart, Menu, ShoppingBag } from "lucide-react";
 import { useBag } from "../bag/bag-store";
 import { useSaved } from "../saved-store";
 import { useShop } from "../shop-context";
+import { headerLinks } from "../shop-links";
+import { ShopNav } from "./shop-nav";
 import styles from "./shop-header.module.css";
 
-/** Logo, saved styles and the bag, in a bar that stays at the top. */
+/**
+ * A bar that stays at the top: the menu (phones), the shop's name (home),
+ * its links (wide screens), saved styles and the bag.
+ */
 export function ShopHeader() {
-    const { shop, openBag, openSaved } = useShop();
+    const { shop, openBag, openSaved, openMenu } = useShop();
     const count = useBag().reduce((sum, line) => sum + line.quantity, 0);
     const savedCount = useSaved().length;
 
     return (
         <header className={styles.header}>
-            <div className={styles.brand}>
-                {shop.logoUrl ? (
-                    // oxlint-disable-next-line nextjs/no-img-element -- Cloudinary already sizes and compresses it
-                    <img src={shop.logoUrl} alt="" className={styles.logo} />
-                ) : null}
-                <span className={styles.name}>{shop.name}</span>
+            <div className={styles.start}>
+                <button
+                    type="button"
+                    className={styles.menu}
+                    onClick={openMenu}
+                    aria-label="Open menu"
+                >
+                    <Menu size={22} aria-hidden />
+                </button>
+                <Link href="/" className={styles.brand}>
+                    {shop.logoUrl ? (
+                        // oxlint-disable-next-line nextjs/no-img-element -- Cloudinary already sizes and compresses it
+                        <img src={shop.logoUrl} alt="" className={styles.logo} />
+                    ) : null}
+                    <span className={styles.name}>{shop.name}</span>
+                </Link>
             </div>
+            <ShopNav links={headerLinks(shop)} />
             <div className={styles.actions}>
                 <button
                     type="button"

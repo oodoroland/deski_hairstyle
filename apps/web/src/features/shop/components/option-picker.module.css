@@ -50,8 +50,8 @@
 }
 
 .chip:has(input:checked) {
-    border-color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+    border-color: var(--shop-primary);
+    background: color-mix(in srgb, var(--shop-primary) 22%, transparent);
 }
 
 .chip:has(input:focus-visible) {

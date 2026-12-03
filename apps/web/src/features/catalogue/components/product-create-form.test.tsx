@@ -78,6 +78,8 @@ describe("ProductCreateForm", () => {
         await user.selectOptions(await screen.findByLabelText("Category"), "Wigs");
         await user.type(screen.getByLabelText("Key Features"), "100% Human Hair{Enter}HD Lace,");
         await user.type(screen.getByLabelText("Tags"), "Lace Front{Enter}");
+        await user.click(screen.getByRole("checkbox", { name: "Glueless (easy to wear)" }));
+        await user.click(screen.getByRole("checkbox", { name: "Everyday wear" }));
         await user.click(screen.getByRole("button", { name: "Next: Media" }));
         await user.click(screen.getByRole("button", { name: "Next: Versions" }));
         // One version is the starting answer: no options to fill in.
@@ -95,6 +97,7 @@ describe("ProductCreateForm", () => {
             description: "",
             features: ["100% Human Hair", "HD Lace"],
             tags: ["Lace Front"],
+            looks: ["EVERYDAY", "GLUELESS"],
             categoryId: "c1",
             status: "PUBLISHED",
             publishAt: null,

@@ -1,3 +1,4 @@
+import type { ProductLook } from "./product-looks";
 import { apiRequest } from "@/lib/api-client";
 import {
     categoriesResponseSchema,
@@ -25,6 +26,7 @@ type ProductFields = {
     description: string;
     features: string[];
     tags: string[];
+    looks: ProductLook[];
     categoryId: string | null;
     status: ProductStatus;
     /** ISO date-time for a scheduled product, else null. */

@@ -1,0 +1,10 @@
+/* The frame every home page section shares: same edges as the header. */
+.section {
+    padding: 36px 16px 0;
+}
+
+@media (min-width: 1024px) {
+    .section {
+        padding: 56px 24px 0;
+    }
+}

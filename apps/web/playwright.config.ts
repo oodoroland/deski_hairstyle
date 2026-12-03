@@ -42,7 +42,7 @@ export default defineConfig({
             url: `${WEB_URL}/login`,
             reuseExistingServer: !isCI,
             timeout: 180_000,
-            env: { NEXT_PUBLIC_API_URL: API_URL },
+            env: { NEXT_PUBLIC_API_URL: API_URL, NEXT_DIST_DIR: ".next-e2e" },
         },
     ],
 });

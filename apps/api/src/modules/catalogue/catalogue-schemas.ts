@@ -102,6 +102,14 @@ const tags = z
         "Each tag can appear once.",
     );
 
+/** Shop sections a style can be shown under; the web names them. */
+export const PRODUCT_LOOKS = ["EVERYDAY", "OCCASION", "GLUELESS"] as const;
+export type ProductLook = (typeof PRODUCT_LOOKS)[number];
+
+const looks = z
+    .array(z.enum(PRODUCT_LOOKS, "Choose a known shop section."))
+    .refine((list) => new Set(list).size === list.length, "Each section can be chosen once.");
+
 export const PRODUCT_STATUSES = ["DRAFT", "PUBLISHED"] as const;
 const status = z.enum(PRODUCT_STATUSES);
 /**
@@ -134,6 +142,7 @@ export const productCreateSchema = z
         description: description.default(""),
         features: features.default([]),
         tags: tags.default([]),
+        looks: looks.default([]),
         categoryId: categoryId.default(null),
         status: status.default("PUBLISHED"),
         publishAt: publishAt.default(null),
@@ -169,7 +178,7 @@ export type ProductCreate = z.infer<typeof productCreateSchema>;
 
 /** status and publishAt are checked against stored values in the service (either may be omitted). */
 export const productUpdateSchema = z
-    .strictObject({ name, description, features, tags, categoryId, status, publishAt })
+    .strictObject({ name, description, features, tags, looks, categoryId, status, publishAt })
     .partial();
 export type ProductUpdate = z.infer<typeof productUpdateSchema>;
 

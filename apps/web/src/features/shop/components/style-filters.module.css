@@ -55,8 +55,8 @@
 }
 
 .choice[aria-current] {
-    border-color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+    border-color: var(--shop-primary);
+    background: color-mix(in srgb, var(--shop-primary) 22%, transparent);
 }
 
 .choice[aria-current] svg {
@@ -154,7 +154,7 @@
         border-radius: 16px;
         background: linear-gradient(
             160deg,
-            color-mix(in srgb, var(--color-primary) 22%, var(--shop-surface)),
+            color-mix(in srgb, var(--shop-primary) 22%, var(--shop-surface)),
             var(--shop-surface)
         );
         color: var(--shop-text);
@@ -192,8 +192,8 @@
         min-height: 40px;
         margin-top: 6px;
         border-radius: 999px;
-        background: var(--color-primary);
-        color: var(--color-text-inverse);
+        background: var(--shop-primary);
+        color: var(--shop-on-primary);
         font-size: 0.875rem;
         font-weight: 600;
     }

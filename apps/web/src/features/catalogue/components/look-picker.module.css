@@ -1,0 +1,35 @@
+.picker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.legend {
+    margin-bottom: 2px;
+    padding: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.hint {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}

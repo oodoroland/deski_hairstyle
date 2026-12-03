@@ -3,7 +3,7 @@ import { z } from "zod";
 import { errors } from "../../lib/errors.js";
 import { parseInput } from "../../lib/parse-input.js";
 import { getBagItems, getShopInfo, getStyle } from "./storefront-service.js";
-import { COLLECTIONS, listStyles } from "./style-list-service.js";
+import { COLLECTIONS, LOOK_SLUGS, listStyles } from "./style-list-service.js";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isSlug = (value: string) => SLUG.test(value) && value.length <= 80;
@@ -25,8 +25,12 @@ const listQuerySchema = z
     .object({
         collection: z.enum(COLLECTIONS, "Choose a known collection.").optional(),
         category: z.string().refine(isSlug, "Give a category slug.").optional(),
+        look: z.enum(LOOK_SLUGS, "Choose a known look.").optional(),
     })
-    .refine((query) => !(query.collection && query.category), "Filter by one thing at a time.");
+    .refine(
+        (query) => [query.collection, query.category, query.look].filter(Boolean).length <= 1,
+        "Filter by one thing at a time.",
+    );
 
 /**
  * Shop pages read the same answers for every visitor: shared caches (the web

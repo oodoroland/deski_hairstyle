@@ -7,6 +7,7 @@ describe("style filter", () => {
             kind: "collection",
             key: "best-sellers",
         });
+        expect(parseFilter({ look: "glueless" })).toEqual({ kind: "look", slug: "glueless" });
         expect(parseFilter({ category: "body-wave" })).toEqual({
             kind: "category",
             slug: "body-wave",
@@ -15,6 +16,7 @@ describe("style filter", () => {
 
     it("falls back to every style for anything unknown", () => {
         expect(parseFilter(new URLSearchParams("collection=cheap"))).toEqual({ kind: "all" });
+        expect(parseFilter({ look: "bridal" })).toEqual({ kind: "all" });
         expect(parseFilter({ category: "Not A Slug" })).toEqual({ kind: "all" });
         expect(parseFilter({ category: ["bob", "wave"] })).toEqual({ kind: "all" });
         expect(parseFilter({})).toEqual({ kind: "all" });

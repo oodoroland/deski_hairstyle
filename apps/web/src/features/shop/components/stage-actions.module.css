@@ -18,7 +18,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--shop-text);
+    color: var(--shop-on-media);
     font-size: 0.75rem;
     font-weight: 600;
     text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
@@ -45,12 +45,12 @@
 }
 
 .action:focus-visible .actionIcon {
-    outline: 2px solid var(--shop-accent);
+    outline: 2px solid var(--shop-on-media);
     outline-offset: 2px;
 }
 
 .action[aria-pressed="true"] .actionIcon {
-    color: var(--shop-accent);
+    color: var(--shop-accent-on-media);
 }
 
 @media (min-width: 1024px) {

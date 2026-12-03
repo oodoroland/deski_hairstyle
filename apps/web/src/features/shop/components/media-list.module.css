@@ -65,7 +65,7 @@
 }
 
 .item[aria-current] .thumb {
-    border-color: var(--color-primary);
+    border-color: var(--shop-primary);
 }
 
 .thumb img {
@@ -87,6 +87,7 @@
     background: var(--shop-scrim);
     backdrop-filter: blur(4px);
     transform: translate(-50%, -50%);
+    color: var(--shop-on-media);
 }
 
 .duration {
@@ -99,6 +100,7 @@
     font-size: 0.6875rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    color: var(--shop-on-media);
 }
 
 .name {

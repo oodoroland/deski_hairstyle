@@ -11,6 +11,7 @@ import {
     type LucideIcon,
 } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
+import { LOOKS } from "../looks";
 import type { Shop } from "../shop-schemas";
 import {
     ALL_STYLES,
@@ -31,10 +32,10 @@ const COLLECTION_ICONS: Record<string, LucideIcon> = {
 };
 
 /**
- * All (with the count, so the range shows), the collections, then the shop's
- * categories; the price collection last.
+ * All (with the count, so the range shows), the collections, the looks that
+ * have styles, then the shop's categories; the price collection last.
  */
-export function filterChoices(shop: Pick<Shop, "categories" | "styleCount">): Choice[] {
+export function filterChoices(shop: Pick<Shop, "categories" | "styleCount" | "looks">): Choice[] {
     const collections = COLLECTIONS.map((c) => ({
         filter: { kind: "collection", key: c.key } as const,
         label: c.label,
@@ -43,6 +44,11 @@ export function filterChoices(shop: Pick<Shop, "categories" | "styleCount">): Ch
     return [
         { filter: ALL_STYLES, label: "All styles", count: shop.styleCount, icon: LayoutGrid },
         ...collections.slice(0, 3),
+        ...LOOKS.filter((look) => shop.looks.some((l) => l.slug === look.slug)).map((look) => ({
+            filter: { kind: "look", slug: look.slug } as const,
+            label: look.label,
+            icon: look.icon,
+        })),
         ...shop.categories.map((c) => ({
             filter: { kind: "category", slug: c.slug } as const,
             label: c.name,

@@ -8,6 +8,7 @@ import { MAX_DESCRIPTION_TEXT, MAX_FEATURES, MAX_TAGS } from "../catalogue-schem
 import { useProductTags } from "../catalogue-queries";
 import type { useProductCreateForm } from "../hooks/use-product-create-form";
 import { CategorySelect } from "./category-select";
+import { LookPicker } from "./look-picker";
 import { NewVariantList } from "./new-variant-list";
 import { PriceFields } from "./price-fields";
 import { TagInput } from "./tag-input";
@@ -37,6 +38,7 @@ export function DetailsStep({ fields, set, errors }: StepProps) {
                     onChange={set.categoryId}
                     error={errors.categoryId}
                 />
+                <LookPicker value={fields.looks} onChange={set.looks} error={errors.looks} />
                 <RichTextEditor
                     label="Product Description"
                     defaultValue=""

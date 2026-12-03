@@ -11,19 +11,23 @@ type ShopContextValue = {
     isSavedOpen: boolean;
     openSaved: () => void;
     closeSaved: () => void;
+    isMenuOpen: boolean;
+    openMenu: () => void;
+    closeMenu: () => void;
 };
+
+type Sheet = "bag" | "saved" | "menu";
 
 const ShopContext = createContext<ShopContextValue | null>(null);
 
 /**
- * The shop's details (from the server) and which sheet is open, the bag or
- * the saved styles (one at a time), for every shop page.
+ * The shop's details (from the server) and which sheet is open, the bag,
+ * the saved styles or the menu (one at a time), for every shop page.
  */
 export function ShopProvider({ shop, children }: { shop: Shop; children: ReactNode }) {
-    const [sheet, setSheet] = useState<"bag" | "saved" | null>(null);
+    const [sheet, setSheet] = useState<Sheet | null>(null);
     const value = useMemo(() => {
-        const closeIf = (name: "bag" | "saved") => () =>
-            setSheet((open) => (open === name ? null : open));
+        const closeIf = (name: Sheet) => () => setSheet((open) => (open === name ? null : open));
         return {
             shop,
             isBagOpen: sheet === "bag",
@@ -32,6 +36,9 @@ export function ShopProvider({ shop, children }: { shop: Shop; children: ReactNo
             isSavedOpen: sheet === "saved",
             openSaved: () => setSheet("saved"),
             closeSaved: closeIf("saved"),
+            isMenuOpen: sheet === "menu",
+            openMenu: () => setSheet("menu"),
+            closeMenu: closeIf("menu"),
         };
     }, [shop, sheet]);
     return <ShopContext value={value}>{children}</ShopContext>;

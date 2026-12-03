@@ -13,7 +13,8 @@ const shop: Shop = {
     tiktokHandle: "",
     logoUrl: null,
     trustItems: [],
-    categories: [{ name: "Bob", slug: "bob" }],
+    categories: [{ name: "Bob", slug: "bob", imageUrl: null }],
+    looks: [],
     styleCount: 7,
 };
 
@@ -27,9 +28,9 @@ const card = (slug: string, name: string, extra: Partial<StyleCard> = {}): Style
     ...extra,
 });
 
-function renderGrid(props: Parameters<typeof StyleGrid>[0]) {
+function renderGrid(props: Parameters<typeof StyleGrid>[0], withShop: Shop = shop) {
     return render(
-        <ShopProvider shop={shop}>
+        <ShopProvider shop={withShop}>
             <StyleGrid {...props} />
         </ShopProvider>,
     );
@@ -62,6 +63,21 @@ describe("StyleGrid", () => {
             "/styles",
         );
         expect(within(filters).getByRole("link", { name: /All styles/ })).toHaveTextContent("(7)");
+    });
+
+    it("offers only the looks that have styles, by their shop names", () => {
+        renderGrid(
+            { filter: { kind: "look", slug: "glueless" }, styles: [] },
+            { ...shop, looks: [{ slug: "glueless", imageUrl: null }] },
+        );
+        const filters = screen.getByRole("navigation", { name: "Explore styles" });
+        const glueless = within(filters).getByRole("link", { name: /Easy to Wear \(Glueless\)/ });
+        expect(glueless).toHaveAttribute("href", "/styles?look=glueless");
+        expect(glueless).toHaveAttribute("aria-current", "true");
+        expect(within(filters).queryByRole("link", { name: /Everyday Wear/ })).toBeNull();
+        expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+            "Easy to Wear (Glueless)",
+        );
     });
 
     it("offers every style when a list is empty", () => {

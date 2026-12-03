@@ -16,6 +16,7 @@ import { useFieldErrors } from "@/lib/use-field-errors";
 import { apiErrors, type FormErrors } from "../form-errors";
 import { EDIT_STEPS, type EditStepId } from "../product-form-steps";
 import { CategorySelect } from "./category-select";
+import { LookPicker } from "./look-picker";
 import { preventEnterSubmit } from "./product-create-form";
 import { MediaStep } from "./product-create-steps";
 import { useProductMedia } from "../media/media-queries";
@@ -41,6 +42,7 @@ export function ProductDetailsForm({ product }: { product: Product }) {
     const [description, setDescription] = useState(product.description);
     const [features, setFeatures] = useState(product.features);
     const [tags, setTags] = useState(product.tags);
+    const [looks, setLooks] = useState(product.looks);
     const [publish, setPublish] = useState(() => publishChoiceFrom(product));
     const { errors, setErrors, clear } = useFieldErrors<FormErrors>();
     /** Changing a field clears its error straight away. */
@@ -59,6 +61,7 @@ export function ProductDetailsForm({ product }: { product: Product }) {
         description !== product.description ||
         features.join("\n") !== product.features.join("\n") ||
         tags.join("\n") !== product.tags.join("\n") ||
+        looks.join() !== product.looks.join() ||
         publish.mode !== saved.mode ||
         publish.scheduledFor !== saved.scheduledFor;
     useUnsavedChangesWarning(isDirty && status !== "saving");
@@ -83,6 +86,7 @@ export function ProductDetailsForm({ product }: { product: Product }) {
                     description,
                     features,
                     tags,
+                    looks,
                     categoryId: categoryId || null,
                     ...toPublishFields(publish),
                 },
@@ -134,6 +138,11 @@ export function ProductDetailsForm({ product }: { product: Product }) {
                         value={categoryId}
                         onChange={edit(setCategoryId, "categoryId")}
                         error={errors.categoryId}
+                    />
+                    <LookPicker
+                        value={looks}
+                        onChange={edit(setLooks, "looks")}
+                        error={errors.looks}
                     />
                     <RichTextEditor
                         label="Product Description"

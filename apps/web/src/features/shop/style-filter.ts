@@ -1,7 +1,9 @@
+import { isLookSlug, type LookSlug } from "./looks";
+
 /**
- * The showroom shows one filter at a time: every style, a collection, or a
- * category. It lives in the address (?collection= or ?category=), so a
- * reload, a shared link or the back button keeps the same list.
+ * The showroom shows one filter at a time: every style, a collection, a look
+ * or a category. It lives in the address (?collection=, ?look= or ?category=),
+ * so a reload, a shared link or the back button keeps the same list.
  */
 
 export const COLLECTIONS = [
@@ -16,6 +18,7 @@ export type CollectionKey = (typeof COLLECTIONS)[number]["key"];
 export type StyleFilter =
     | { kind: "all" }
     | { kind: "collection"; key: CollectionKey }
+    | { kind: "look"; slug: LookSlug }
     | { kind: "category"; slug: string };
 
 export const ALL_STYLES: StyleFilter = { kind: "all" };
@@ -33,6 +36,8 @@ function param(params: Params, name: string): string | undefined {
 export function parseFilter(params: Params): StyleFilter {
     const collection = COLLECTIONS.find((c) => c.key === param(params, "collection"));
     if (collection) return { kind: "collection", key: collection.key };
+    const look = param(params, "look");
+    if (isLookSlug(look)) return { kind: "look", slug: look };
     const category = param(params, "category");
     if (category && SLUG.test(category) && category.length <= 80) {
         return { kind: "category", slug: category };
@@ -43,6 +48,7 @@ export function parseFilter(params: Params): StyleFilter {
 /** The query string for a filter, with its "?", or "" for every style. */
 export function filterQuery(filter: StyleFilter): string {
     if (filter.kind === "collection") return `?collection=${filter.key}`;
+    if (filter.kind === "look") return `?look=${filter.slug}`;
     if (filter.kind === "category") return `?category=${filter.slug}`;
     return "";
 }

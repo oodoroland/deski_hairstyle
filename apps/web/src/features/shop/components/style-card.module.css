@@ -29,8 +29,8 @@
 
 /* The style on the stage. */
 .card[aria-current] .imageBox {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
+    border-color: var(--shop-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-primary) 35%, transparent);
 }
 
 .card[aria-current] .name {
@@ -48,6 +48,7 @@
     border-radius: 50%;
     background: var(--shop-scrim);
     backdrop-filter: blur(4px);
+    color: var(--shop-on-media);
 }
 
 .imageBox img {
@@ -80,6 +81,7 @@
     background: var(--shop-scrim);
     font-size: 0.75rem;
     font-weight: 600;
+    color: var(--shop-on-media);
 }
 
 .name {

@@ -89,6 +89,13 @@ model Category {
   products Product[]
 }
 
+/// Where a style is shown in the shop (home tiles, grid filters). A style can have several.
+enum ProductLook {
+  EVERYDAY
+  OCCASION
+  GLUELESS
+}
+
 enum ProductStatus {
   DRAFT
   PUBLISHED
@@ -105,6 +112,8 @@ model Product {
   features    String[]      @default([])
   /// Search and grouping labels, e.g. "lace front". At most 20.
   tags        String[]      @default([])
+  /// Shop sections the owner put the style under ("Show this wig under"). Each at most once.
+  looks       ProductLook[] @default([])
   /// PUBLISHED with a future publishAt = scheduled; visible from publishAt (no job needed).
   status      ProductStatus @default(PUBLISHED)
   publishAt   DateTime?

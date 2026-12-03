@@ -57,7 +57,7 @@
     aspect-ratio: 4 / 5;
     border-radius: 14px;
     background: color-mix(in srgb, var(--shop-scrim) 55%, transparent);
-    color: var(--shop-text);
+    color: var(--shop-on-media);
 }
 
 .opening svg {

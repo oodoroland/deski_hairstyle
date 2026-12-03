@@ -58,7 +58,7 @@ describe("showroom list", () => {
     it("filters by category, and the shop lists only categories with styles", async () => {
         const bobs = await createCategory(owner, "Bob");
         const empty = await createCategory(owner, "Empty");
-        await createStyle(owner, { name: "Short Bob", categoryId: bobs });
+        const short = await createStyle(owner, { name: "Short Bob", categoryId: bobs });
         await createStyle(owner, { name: "Wave" });
         await createStyle(owner, { name: "Hidden", categoryId: empty, status: "DRAFT" });
 
@@ -66,8 +66,47 @@ describe("showroom list", () => {
             "Short Bob",
         ]);
         const { shop } = (await visitor("/public/shop").expect(200)).body;
-        expect(shop.categories).toEqual([{ name: "Bob", slug: "bob" }]);
+        expect(shop.categories).toEqual([
+            { name: "Bob", slug: "bob", imageUrl: expect.stringContaining(short.id) },
+        ]);
         expect(shop.styleCount).toBe(2);
+    });
+
+    it("gives each category the photo of its newest style with media", async () => {
+        const bobs = await createCategory(owner, "Bob");
+        const waves = await createCategory(owner, "Wave");
+        const older = await createStyle(owner, { name: "Older Bob", categoryId: bobs });
+        await createStyle(owner, { name: "Newer Bob", categoryId: bobs, media: [] });
+        await createStyle(owner, { name: "Bare Wave", categoryId: waves, media: [] });
+
+        const { shop } = (await visitor("/public/shop").expect(200)).body;
+        expect(shop.categories).toEqual([
+            { name: "Bob", slug: "bob", imageUrl: expect.stringContaining(older.id) },
+            { name: "Wave", slug: "wave", imageUrl: null },
+        ]);
+    });
+
+    it("filters by look, and the shop lists only looks with styles, each with its photo", async () => {
+        const glueless = await createStyle(owner, {
+            name: "Glueless Bob",
+            looks: ["GLUELESS", "EVERYDAY"],
+        });
+        await createStyle(owner, { name: "Bare Everyday", looks: ["EVERYDAY"], media: [] });
+        await createStyle(owner, { name: "Hidden Party", looks: ["OCCASION"], status: "DRAFT" });
+
+        expect(names(await visitor("/public/styles?look=everyday").expect(200))).toEqual([
+            "Glueless Bob",
+            "Bare Everyday",
+        ]);
+        expect(names(await visitor("/public/styles?look=occasion").expect(200))).toEqual([]);
+        await visitor("/public/styles?look=bridal").expect(400);
+        await visitor("/public/styles?look=everyday&category=bob").expect(400);
+
+        const { shop } = (await visitor("/public/shop").expect(200)).body;
+        expect(shop.looks).toEqual([
+            { slug: "everyday", imageUrl: expect.stringContaining(glueless.id) },
+            { slug: "glueless", imageUrl: expect.stringContaining(glueless.id) },
+        ]);
     });
 
     it("keeps styles with a version on sale under 100k", async () => {

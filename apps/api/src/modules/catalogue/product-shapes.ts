@@ -23,6 +23,7 @@ export const productDetailSelect = {
     description: true,
     features: true,
     tags: true,
+    looks: true,
     status: true,
     publishAt: true,
     options: true,

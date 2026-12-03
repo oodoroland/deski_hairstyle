@@ -10,6 +10,7 @@ type StyleInput = {
     status?: "DRAFT" | "PUBLISHED";
     publishAt?: string | null;
     media?: ("IMAGE" | "VIDEO")[];
+    looks?: ("EVERYDAY" | "OCCASION" | "GLUELESS")[];
 };
 
 export async function createStyle(owner: OwnerClient, input: StyleInput) {
@@ -20,6 +21,7 @@ export async function createStyle(owner: OwnerClient, input: StyleInput) {
             categoryId: input.categoryId ?? null,
             status: input.status ?? "PUBLISHED",
             publishAt: input.publishAt ?? null,
+            looks: input.looks ?? [],
             variants: prices.map((priceKobo, index) => ({
                 options: [{ name: "Length", value: `${16 + index * 2}"` }],
                 priceKobo,

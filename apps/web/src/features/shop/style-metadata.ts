@@ -75,3 +75,21 @@ export async function stylesMetadata(shop: Shop, first: StyleCard | null): Promi
         twitter: { card: "summary_large_image", title: shop.name, description, images },
     };
 }
+
+/** The shop's home page: its name and tagline. */
+export async function homeMetadata(shop: Shop): Promise<Metadata> {
+    const description = shop.tagline || `Hair styles from ${shop.name}, in photos and video.`;
+    return {
+        metadataBase: await siteOrigin(),
+        title: { absolute: shop.name },
+        description,
+        alternates: { canonical: "/" },
+        openGraph: {
+            type: "website",
+            siteName: shop.name,
+            title: shop.name,
+            description,
+            url: "/",
+        },
+    };
+}

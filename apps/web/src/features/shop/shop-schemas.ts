@@ -24,8 +24,16 @@ export const shopSchema = z.object({
     tiktokHandle: z.string(),
     logoUrl: z.string().nullable(),
     trustItems: z.array(trustItemSchema),
-    /** Categories with styles in the showroom, by name. */
-    categories: z.array(z.object({ name: z.string(), slug: z.string() })),
+    /** Categories with styles in the showroom, by name, each with a cover photo (or null). */
+    categories: z.array(
+        z.object({
+            name: z.string(),
+            slug: z.string(),
+            imageUrl: z.string().nullable().default(null),
+        }),
+    ),
+    /** Looks with styles, in order, each with a cover photo (or null). Unknown slugs are dropped by the shop. */
+    looks: z.array(z.object({ slug: z.string(), imageUrl: z.string().nullable() })).default([]),
     // Defaults so the shop still works while an older API is live.
     styleCount: z.int().nonnegative().default(0),
 });

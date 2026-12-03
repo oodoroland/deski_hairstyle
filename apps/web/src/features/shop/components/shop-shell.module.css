@@ -1,7 +1,14 @@
+/* Header, the page, then the footer at the bottom even on a short page. */
 .shell {
     position: relative;
+    display: flex;
+    flex-direction: column;
     min-height: 100svh;
     background: var(--shop-bg);
     color: var(--shop-text);
-    color-scheme: dark;
+    color-scheme: light;
+}
+
+.shell > main {
+    flex: 1;
 }

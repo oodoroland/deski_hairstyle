@@ -31,17 +31,23 @@
 
     --transition-fast: 150ms ease;
 
-    /* The public shop: a dark showroom, so photos and videos carry the colour. */
-    --shop-bg: #140a10;
-    --shop-surface: #1e1018;
-    --shop-raised: #2a1822;
-    --shop-line: rgb(255 255 255 / 0.1);
-    --shop-line-strong: rgb(255 255 255 / 0.24);
-    --shop-text: #fbf5f8;
-    --shop-muted: rgb(251 245 248 / 0.68);
-    --shop-accent: #ff6aa2;
-    --shop-scrim: rgb(10 4 8 / 0.55);
-    --shop-success: #4ade80;
+    /* The public shop: light cream with burgundy (ADR-025). */
+    --shop-bg: #fbf6f3;
+    --shop-surface: #f3e9e4;
+    --shop-raised: #ffffff;
+    --shop-line: rgb(58 20 34 / 0.1);
+    --shop-line-strong: rgb(58 20 34 / 0.22);
+    --shop-text: #24161c;
+    --shop-muted: rgb(36 22 28 / 0.68);
+    --shop-accent: #7b1e3a;
+    --shop-primary: #7b1e3a;
+    --shop-primary-hover: #63172e;
+    --shop-on-primary: #ffffff;
+    --shop-success: #067647;
+    /* Over photos and videos: a dark scrim with light text and icons. */
+    --shop-scrim: rgb(20 8 12 / 0.55);
+    --shop-on-media: #ffffff;
+    --shop-accent-on-media: #ff8ab3;
 }
 
 *,

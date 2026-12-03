@@ -1,11 +1,17 @@
 import type { Prisma } from "../../generated/prisma/client.js";
+import type { ProductLook } from "../catalogue/catalogue-schemas.js";
 import { prisma } from "../../lib/prisma.js";
 import { mediaContext } from "./storefront-service.js";
 import { cardSelect, showroomProduct, toStyleCard } from "./storefront-shapes.js";
 
 export const COLLECTIONS = ["best-sellers", "new-arrivals", "in-stock", "under-100k"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
-export type StyleFilter = { collection?: Collection; category?: string };
+/** In addresses the shop sections are lower case: ?look=everyday. */
+export const LOOK_SLUGS = ["everyday", "occasion", "glueless"] as const;
+export type LookSlug = (typeof LOOK_SLUGS)[number];
+export const lookOf = (slug: LookSlug) => slug.toUpperCase() as ProductLook;
+
+export type StyleFilter = { collection?: Collection; category?: string; look?: LookSlug };
 
 /** The whole showroom fits in one answer; a shop with more styles than this needs paging. */
 const LIST_LIMIT = 100;
@@ -22,7 +28,7 @@ const newestFirst = [
 
 /**
  * The styles in the showroom's strip, for one filter at a time: all of them,
- * a collection, or a category. Best sellers keep their sales order; the rest
+ * a collection, a category or a shop section (look). Best sellers keep their sales order; the rest
  * are newest first, with the styles that have photos or videos ahead.
  */
 export async function listStyles(filter: StyleFilter, now = new Date()) {
@@ -52,6 +58,7 @@ function withMediaFirst<T extends { media: unknown[] }>(rows: T[]): T[] {
 function listWhere(filter: StyleFilter, now: Date): Prisma.ProductWhereInput {
     const where = showroomProduct(now);
     if (filter.category) where.category = { slug: filter.category };
+    if (filter.look) where.looks = { has: lookOf(filter.look) };
     if (filter.collection === "under-100k") {
         where.variants = { some: { isActive: true, priceKobo: { lte: UNDER_PRICE_KOBO } } };
     }

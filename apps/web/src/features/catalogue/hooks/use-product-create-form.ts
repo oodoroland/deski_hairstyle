@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { ProductLook } from "../product-looks";
 import { useRouter } from "next/navigation";
 import { useCreateProduct } from "../catalogue-queries";
 import { attachPendingMedia } from "../media/attach-pending-media";
@@ -48,6 +49,7 @@ export function useProductCreateForm({ onInvalid }: Options = {}) {
     const [description, setDescription] = useState("");
     const [features, setFeatures] = useState<string[]>([]);
     const [tags, setTags] = useState<string[]>([]);
+    const [looks, setLooks] = useState<ProductLook[]>([]);
     const [variant, setVariant] = useState<VariantFormValues>(EMPTY_VARIANT);
     /** The answer to "does it come in different versions?"; options only count when true. */
     const [hasVersions, setHasVersions] = useState(false);
@@ -133,6 +135,7 @@ export function useProductCreateForm({ onInvalid }: Options = {}) {
                     description,
                     features,
                     tags,
+                    looks,
                     categoryId: categoryId || null,
                     ...toPublishFields(publish),
                     variants: built.variants,
@@ -165,6 +168,7 @@ export function useProductCreateForm({ onInvalid }: Options = {}) {
             description ||
             features.length ||
             tags.length ||
+            looks.length ||
             drafts.length ||
             media.length ||
             Object.entries(variant).some(([key, value]) => key !== "options" && value),
@@ -181,6 +185,7 @@ export function useProductCreateForm({ onInvalid }: Options = {}) {
             description,
             features,
             tags,
+            looks,
             variant,
             hasVersions,
             drafts,
@@ -202,6 +207,7 @@ export function useProductCreateForm({ onInvalid }: Options = {}) {
             description: clearing(setDescription, "description"),
             features: clearing(setFeatures, "features"),
             tags: clearing(setTags, "tags"),
+            looks: clearing(setLooks, "looks"),
             variant: patchVariant,
             hasVersions: changingRows(setHasVersions),
             drafts: changingRows(setDrafts),

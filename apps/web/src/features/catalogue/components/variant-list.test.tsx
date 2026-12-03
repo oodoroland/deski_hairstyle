@@ -34,6 +34,7 @@ const product = (overrides: Partial<Product> = {}): Product => ({
     description: "",
     features: [],
     tags: [],
+    looks: [],
     status: "PUBLISHED",
     publishAt: null,
     category: null,

@@ -16,6 +16,7 @@ const shop: Shop = {
     logoUrl: null,
     trustItems: [{ icon: "TRUCK", title: "Delivery", text: "1 to 3 days" }],
     categories: [],
+    looks: [],
     styleCount: 0,
 };
 
