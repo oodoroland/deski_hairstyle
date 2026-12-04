@@ -41,6 +41,7 @@ describe("public style", () => {
             "options",
             "previewImageUrl",
             "price",
+            "reviews",
             "slug",
             "variants",
         ]);

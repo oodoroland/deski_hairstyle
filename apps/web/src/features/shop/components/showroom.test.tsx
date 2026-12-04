@@ -77,6 +77,7 @@ const style = (slug: string, name: string): Style => ({
     price: { minKobo: 8_500_000, maxKobo: 8_500_000 },
     media: [],
     previewImageUrl: null,
+    reviews: [],
 });
 
 const cards = [card("body-wave", "Body Wave"), card("kinky", "Kinky"), card("deep", "Deep")];

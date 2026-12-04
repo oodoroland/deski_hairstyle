@@ -38,5 +38,6 @@
     background: none;
     color: var(--shop-text);
     font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
 }

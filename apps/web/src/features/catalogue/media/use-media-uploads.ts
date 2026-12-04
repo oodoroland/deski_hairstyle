@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { uploadFile, type UploadResult } from "@/lib/cloudinary-upload";
+import { uploadFile, type UploadPurpose, type UploadResult } from "@/lib/cloudinary-upload";
 import { errorMessage } from "@/lib/api-error";
 import {
     IMAGE_TYPES,
@@ -105,14 +105,30 @@ async function problemWith(file: File): Promise<string | null> {
     return null;
 }
 
+type UploadOptions = {
+    /** Where the files go: product media unless said otherwise. */
+    purposes?: { image: UploadPurpose; video: UploadPurpose };
+    /** Shown when there is no room left at all. */
+    fullMessage?: string;
+    /** Where upload signatures come from: the owner's endpoint unless said otherwise. */
+    signaturePath?: string;
+};
+
+const PRODUCT_PURPOSES = { image: "productImage", video: "productVideo" } as const;
+
 /**
  * Uploads chosen files straight to Cloudinary, one after another, with
- * progress per file. `room` is how many more the product can take; extra
- * files are refused with a message. Each finished file is handed to `onUploaded`.
+ * progress per file. `room` is how many more the product (or review) can take;
+ * extra files are refused with a message. Each finished file is handed to `onUploaded`.
  */
 export function useMediaUploads(
     room: number,
     onUploaded: (file: Uploaded) => Promise<void> | void,
+    {
+        purposes = PRODUCT_PURPOSES,
+        fullMessage = "This product already has 5 photos and videos. Remove one first.",
+        signaturePath,
+    }: UploadOptions = {},
 ) {
     const [uploads, setUploads] = useState<Upload[]>([]);
     const [errors, setErrors] = useState<string[]>([]);
@@ -122,7 +138,7 @@ export function useMediaUploads(
         if (files.length > room) {
             problems.push(
                 room === 0
-                    ? "This product already has 5 photos and videos. Remove one first."
+                    ? fullMessage
                     : `Only ${room} more can be added; the rest were left out.`,
             );
         }
@@ -147,8 +163,8 @@ export function useMediaUploads(
             const progress = (percent: number) =>
                 setUploads((current) => current.map((u) => (u.id === id ? { ...u, percent } : u)));
             try {
-                const purpose = kind === "VIDEO" ? "productVideo" : "productImage";
-                const upload = await uploadFile(file, purpose, progress);
+                const purpose = kind === "VIDEO" ? purposes.video : purposes.image;
+                const upload = await uploadFile(file, purpose, progress, signaturePath);
                 const isVideo = kind === "VIDEO";
                 const durationSec = isVideo ? await videoDuration(file) : null;
                 const previewUrl = isVideo ? await videoPreview(file) : URL.createObjectURL(file);

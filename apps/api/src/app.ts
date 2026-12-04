@@ -10,6 +10,7 @@ import { verifyOrigin } from "./middleware/verify-origin.js";
 import { createAdminRouter } from "./modules/admin/admin-router.js";
 import { createAuthRouter } from "./modules/auth/auth-routes.js";
 import { createWebhookRouter } from "./modules/media/webhook-routes.js";
+import { createReviewLinkRouter } from "./modules/reviews/review-link-routes.js";
 import { createStorefrontRouter } from "./modules/storefront/storefront-routes.js";
 import { createHealthRouter, type DatabaseCheck } from "./modules/health/health-routes.js";
 
@@ -41,6 +42,7 @@ export function createApp({ checkDatabase = defaultDatabaseCheck }: AppOptions =
     // must never depend on who asks: mounted before the cookie parser, its routes
     // cannot read a session (requireOwner there would always answer 401).
     app.use("/public", createStorefrontRouter());
+    app.use("/review-links", createReviewLinkRouter());
 
     app.use(cookieParser());
     app.use(express.json({ limit: "100kb" }));

@@ -2,7 +2,12 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { env } from "@/lib/env";
 import { z } from "zod";
-import { shopSchema, styleResponseSchema, stylesResponseSchema } from "./shop-schemas";
+import {
+    reviewsResponseSchema,
+    shopSchema,
+    styleResponseSchema,
+    stylesResponseSchema,
+} from "./shop-schemas";
 import { filterQuery, type StyleFilter } from "./style-filter";
 
 /**
@@ -44,3 +49,13 @@ const listStylesByQuery = cache(
 export function listStyles(filter: StyleFilter) {
     return listStylesByQuery(filterQuery(filter));
 }
+
+/** How many the home row shows; the reviews page shows all the API gives (60). */
+export const HOME_REVIEWS = 12;
+export const ALL_REVIEWS = 60;
+
+/** Approved customer reviews, newest first. */
+export const listReviews = cache(
+    async (limit: number) =>
+        (await getPublic(`/reviews?limit=${limit}`, reviewsResponseSchema)).reviews,
+);

@@ -1,11 +1,10 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, ImageOff } from "lucide-react";
 import { LOOKS } from "@/features/shop/looks";
 import { getShop, listStyles } from "@/features/shop/shop-api";
 import { COLLECTIONS } from "@/features/shop/style-filter";
+import { publicImage } from "../public-image";
 import sectionStyles from "./home-section.module.css";
 import { SectionHead } from "./section-head";
 import styles from "./shop-by-look.module.css";
@@ -22,16 +21,6 @@ type Look = {
 };
 
 const UNDER_100K = COLLECTIONS.find((c) => c.key === "under-100k")!;
-const IMAGE_DIR = path.join(process.cwd(), "public", "home", "looks");
-
-/** public/home/looks/<name>.webp, .jpg or .png, if the owner has added one. */
-function tileImage(name: string): string | null {
-    const file = ["webp", "jpg", "png"]
-        .map((ext) => `${name}.${ext}`)
-        .find((candidate) => existsSync(path.join(IMAGE_DIR, candidate)));
-    return file ? `/home/looks/${file}` : null;
-}
-
 /**
  * The looks (everyday, occasions, glueless), then the budget list, as tiles;
  * all four always show, and one with no styles yet reads "Coming soon" and is
@@ -49,7 +38,7 @@ export async function ShopByLook() {
         return {
             href: `/styles?look=${look.slug}`,
             name: look.label,
-            staticImage: tileImage(look.slug),
+            staticImage: publicImage("looks", look.slug),
             imageUrl: found?.imageUrl ?? null,
             isEmpty: !found,
         };
@@ -57,7 +46,7 @@ export async function ShopByLook() {
     looks.push({
         href: `/styles?collection=${UNDER_100K.key}`,
         name: UNDER_100K.label,
-        staticImage: tileImage(UNDER_100K.key),
+        staticImage: publicImage("looks", UNDER_100K.key),
         imageUrl: budget.find((card) => card.imageUrl)?.imageUrl ?? null,
         isEmpty: budget.length === 0,
     });

@@ -429,8 +429,12 @@
         order: 5;
     }
 
-    .slotActivity {
+    .slotReview {
         order: 6;
+    }
+
+    .slotActivity {
+        order: 7;
     }
 
     .actions {

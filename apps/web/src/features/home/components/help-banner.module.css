@@ -1,0 +1,204 @@
+/* Phones: the picture on top, fading into the burgundy behind the text.
+   From 768 px: text on the left, the picture on the right behind a gold arc. */
+.banner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 20px;
+    background: linear-gradient(
+        120deg,
+        var(--shop-primary),
+        color-mix(in srgb, var(--shop-primary) 82%, #000)
+    );
+    color: var(--shop-on-primary);
+}
+
+.media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    mask-image: linear-gradient(180deg, #000 65%, transparent);
+}
+
+.media img {
+    object-fit: cover;
+    object-position: 50% 30%;
+}
+
+.text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px 20px 24px;
+}
+
+.banner:not([data-image]) .text {
+    padding-top: 28px;
+}
+
+.eyebrow {
+    color: var(--shop-gold);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+.lead {
+    max-width: 46ch;
+    color: color-mix(in srgb, var(--shop-on-primary) 85%, transparent);
+    font-size: 0.9375rem;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.primary,
+.secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid var(--shop-on-primary);
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background var(--transition-fast);
+}
+
+.primary {
+    background: var(--shop-on-primary);
+    color: var(--shop-primary);
+}
+
+.primary:hover {
+    background: color-mix(in srgb, var(--shop-on-primary) 90%, var(--shop-primary));
+}
+
+.secondary {
+    background: transparent;
+    color: var(--shop-on-primary);
+}
+
+.secondary:hover {
+    background: color-mix(in srgb, var(--shop-on-primary) 12%, transparent);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+    outline: 2px solid var(--shop-gold);
+    outline-offset: 2px;
+}
+
+.trust {
+    margin-top: 16px;
+}
+
+.trust:empty {
+    display: none;
+}
+
+/* On the home page the strip spans the width: larger, each item centred. */
+.trust :global(ul) {
+    padding: 16px;
+}
+
+@media (min-width: 768px) {
+    .trust :global(ul) {
+        padding: 20px 24px;
+    }
+
+    .trust :global(li) {
+        justify-content: center;
+    }
+
+    .trust :global(strong) {
+        font-size: 0.9375rem;
+    }
+
+    .trust :global(li > span > span) {
+        font-size: 0.8125rem;
+    }
+}
+
+.placeholder {
+    height: 520px;
+    border-radius: 20px;
+    background: var(--shop-surface);
+}
+
+@media (min-width: 480px) {
+    .actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}
+
+@media (min-width: 768px) {
+    .banner {
+        flex-direction: row;
+        min-height: 240px;
+    }
+
+    .media {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 46%;
+        aspect-ratio: auto;
+        mask-image: none;
+        overflow: hidden;
+        /* As in the design: one wide arc from the top edge down to the
+           bottom-left corner, traced in gold. */
+        border-start-start-radius: 42% 100%;
+        box-shadow: -3px 0 0 var(--shop-gold);
+    }
+
+    .text {
+        max-width: 54%;
+        justify-content: center;
+        padding: 32px 36px;
+    }
+
+    .banner:not([data-image]) .text {
+        max-width: 640px;
+        padding-top: 32px;
+    }
+
+    .placeholder {
+        height: 340px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .banner {
+        min-height: 260px;
+    }
+
+    .media img {
+        object-position: 50% 40%;
+    }
+
+    .text {
+        padding: 36px 48px;
+    }
+
+    .title {
+        font-size: 2.5rem;
+    }
+}

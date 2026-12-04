@@ -1,0 +1,66 @@
+/* The review link dialog: the link, then send or copy it. */
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.url {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-tinted);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+}
+
+.url:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* WhatsApp's own green: owners recognise it at a glance. */
+.whatsApp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-md);
+    background: #1a7f4b;
+    white-space: nowrap;
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.whatsApp:hover {
+    background: #146a3e;
+}
+
+.whatsApp:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.note {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+@media (max-width: 479px) {
+    .actions {
+        grid-template-columns: 1fr;
+    }
+}

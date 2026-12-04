@@ -14,6 +14,7 @@ import type { Order } from "../order-schemas";
 import { OrderCustomerCard } from "./order-customer-card";
 import { OrderItemsCard } from "./order-items-card";
 import { OrderPaymentsCard } from "./order-payments-card";
+import { OrderReviewLink } from "./order-review-link";
 import { OrderActivityCard, OrderStatusCard } from "./order-side-cards";
 import { OrderSummaryStrip } from "./order-summary-strip";
 import styles from "./order-view.module.css";
@@ -154,6 +155,11 @@ function OrderDetails({ order }: { order: Order }) {
                     <div className={styles.slotPayments}>
                         <OrderPaymentsCard order={order} />
                     </div>
+                    {order.status !== "CANCELLED" && (
+                        <div className={styles.slotReview}>
+                            <OrderReviewLink order={order} />
+                        </div>
+                    )}
                     <div className={styles.slotActivity}>
                         <OrderActivityCard order={order} />
                     </div>

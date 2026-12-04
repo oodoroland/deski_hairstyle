@@ -13,6 +13,7 @@ import { initialVariant } from "../variant-choice";
 import { MediaList } from "./media-list";
 import { OptionPicker } from "./option-picker";
 import { StyleDetails } from "./style-details";
+import { StyleReviews } from "./style-reviews";
 import { TrustStrip } from "./trust-strip";
 import styles from "./style-panel.module.css";
 
@@ -108,6 +109,8 @@ export function StylePanel({ hairStyle, mediaIndex, onMediaChange }: StylePanelP
             </p>
 
             <MediaList media={hairStyle.media} activeIndex={mediaIndex} onChoose={onMediaChange} />
+
+            <StyleReviews reviews={hairStyle.reviews} />
 
             {shop.whatsappPhone && (
                 <a

@@ -8,6 +8,7 @@ import {
     FolderTree,
     LayoutDashboard,
     LogOut,
+    MessageSquareQuote,
     Package,
     Scissors,
     Settings,
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
     { href: "/dashboard/stock", label: "Stock", icon: Boxes, exact: false },
     { href: "/dashboard/categories", label: "Categories", icon: FolderTree, exact: false },
     { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
+    { href: "/dashboard/reviews", label: "Reviews", icon: MessageSquareQuote, exact: false },
     { href: "/dashboard/settings", label: "Settings", icon: Settings, exact: false },
 ] as const;
 

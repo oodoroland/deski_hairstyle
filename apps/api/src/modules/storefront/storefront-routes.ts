@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import { errors } from "../../lib/errors.js";
 import { parseInput } from "../../lib/parse-input.js";
+import { MAX_PUBLIC_REVIEWS, listPublicReviews } from "../reviews/public-review-service.js";
 import { getBagItems, getShopInfo, getStyle } from "./storefront-service.js";
 import { COLLECTIONS, LOOK_SLUGS, listStyles } from "./style-list-service.js";
 
@@ -20,6 +21,19 @@ const bagQuerySchema = z.object({
                 .max(MAX_BAG_ITEMS, `At most ${MAX_BAG_ITEMS} versions.`),
         ),
 });
+
+/** The home row asks for a handful, the reviews page for all it can show. */
+const reviewsQuerySchema = z.object({
+    limit: z.coerce
+        .number("Give a number.")
+        .int("Give a whole number.")
+        .min(1, "At least 1.")
+        .max(MAX_PUBLIC_REVIEWS, `At most ${MAX_PUBLIC_REVIEWS}.`)
+        .default(12),
+});
+
+/** Customers wearing a style, shown on its page. */
+const STYLE_REVIEWS = 6;
 
 const listQuerySchema = z
     .object({
@@ -63,7 +77,16 @@ export function createStorefrontRouter(): Router {
     router.get("/styles/:slug", async (req, res) => {
         const slug = req.params.slug;
         if (!isSlug(slug)) throw errors.notFound();
-        res.json({ style: await getStyle(slug) });
+        const [style, reviews] = await Promise.all([
+            getStyle(slug),
+            listPublicReviews({ limit: STYLE_REVIEWS, styleSlug: slug }),
+        ]);
+        res.json({ style: { ...style, reviews } });
+    });
+
+    router.get("/reviews", async (req, res) => {
+        const { limit } = parseInput(reviewsQuerySchema, req.query);
+        res.json({ reviews: await listPublicReviews({ limit }) });
     });
 
     router.get("/bag", async (req, res) => {

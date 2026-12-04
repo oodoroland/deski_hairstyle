@@ -1,0 +1,85 @@
+/* A customer's photo or video, their words over the bottom of it. */
+.tile {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--shop-surface);
+}
+
+.media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+}
+
+img.media {
+    background: var(--shop-surface);
+}
+
+.play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: auto;
+    padding: 0 0 0 3px;
+    border: 2px solid var(--shop-on-media);
+    border-radius: 50%;
+    background: var(--shop-scrim);
+    backdrop-filter: blur(4px);
+    color: var(--shop-on-media);
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+}
+
+.play:hover {
+    transform: scale(1.06);
+}
+
+.play:focus-visible {
+    outline: 2px solid var(--shop-on-media);
+    outline-offset: 3px;
+}
+
+/* The words over the bottom of the picture, on a fade so they always read. */
+.caption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 48px 16px 16px;
+    background: linear-gradient(180deg, transparent, rgb(20 8 12 / 0.78));
+    color: var(--shop-on-media);
+    text-align: center;
+    pointer-events: none;
+}
+
+.quote {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+.who {
+    font-size: 0.8125rem;
+    opacity: 0.9;
+}
+
+.styleLink {
+    color: inherit;
+    pointer-events: auto;
+}
+
+.styleLink:focus-visible {
+    outline: 2px solid var(--shop-on-media);
+    outline-offset: 2px;
+}
