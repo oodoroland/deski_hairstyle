@@ -1,4 +1,5 @@
 import type { Prisma } from "../../generated/prisma/client.js";
+import { refreshShop } from "../../lib/shop-cache.js";
 import { destroyInBackground, destroyResource, getResource } from "../../lib/cloudinary-admin.js";
 import { checkedUpload } from "./checked-upload.js";
 import { errors } from "../../lib/errors.js";
@@ -128,6 +129,8 @@ export async function markReadyIfConverted(publicId: string): Promise<boolean> {
     const details = await getResource("video", publicId);
     if (!details?.derived.includes(stream)) return false;
     await prisma.productMedia.update({ where: { id: row.id }, data: { status: "READY" } });
+    // Can happen on a webhook or a dashboard read, which the admin change hook does not see.
+    void refreshShop();
     return true;
 }
 

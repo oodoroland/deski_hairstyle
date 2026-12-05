@@ -12,13 +12,14 @@ test("a shopper opens a style, adds it to the bag and sends the order", async ({
     page,
     browser,
 }) => {
+    // The owner's setup and the whole shopper journey in one test: past the
+    // 30 second default on a busy machine.
+    test.setTimeout(60_000);
     const run = Date.now().toString(36);
     const name = `Shop Wave ${run}`;
-    await signIn(page, { next: "/dashboard/settings" });
-    const business = page.getByRole("region", { name: "Business" });
-    await business.getByLabel("WhatsApp number").fill("0803 999 0000");
-    await business.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByRole("region", { name: "Notifications" })).toContainText("saved");
+    // The shop's WhatsApp number (+234 803 999 0000) is set by prepare-database.ts.
+    await signIn(page, { next: "/dashboard/products/new" });
+    await expect(page).toHaveURL("/dashboard/products/new");
     await productWithStock(page, name, "3");
 
     const shopper = await browser.newPage();

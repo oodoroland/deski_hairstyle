@@ -49,6 +49,19 @@ describe("parseEnv", () => {
         expect(env.CLOUDINARY_CLOUD_NAME).toBeUndefined();
     });
 
+    it("takes the shop cache settings together or not at all", () => {
+        const secret = "a".repeat(32);
+        const url = "http://localhost:3000/api/revalidate";
+        expect(parseEnv({ ...valid, SHOP_REVALIDATE_URL: url, REVALIDATE_SECRET: secret })).toMatchObject(
+            { SHOP_REVALIDATE_URL: url, REVALIDATE_SECRET: secret },
+        );
+        expect(() => parseEnv({ ...valid, SHOP_REVALIDATE_URL: url })).toThrow(/together/);
+        expect(() => parseEnv({ ...valid, REVALIDATE_SECRET: secret })).toThrow(/together/);
+        expect(() =>
+            parseEnv({ ...valid, SHOP_REVALIDATE_URL: url, REVALIDATE_SECRET: "short" }),
+        ).toThrow(/32 characters/);
+    });
+
     it("defaults COOKIE_SECURE to true in production", () => {
         const env = parseEnv({ ...valid, NODE_ENV: "production", WEB_ORIGIN: "https://deski.ng" });
         expect(env.COOKIE_SECURE).toBe(true);

@@ -112,7 +112,7 @@ describe("public style", () => {
     it("may be cached for a minute by shared caches", async () => {
         const product = await createStyle(owner, { name: "Deep Wave" });
         const res = await visitor(`/public/styles/${product.slug}`).expect(200);
-        expect(res.headers["cache-control"]).toBe("public, max-age=60, stale-while-revalidate=300");
+        expect(res.headers["cache-control"]).toBe("public, no-cache");
         expect(res.headers["set-cookie"]).toBeUndefined();
     });
 

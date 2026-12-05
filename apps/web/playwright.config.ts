@@ -17,6 +17,8 @@ const DATABASE_URL =
     "postgresql://deski:local_dev_password@localhost:5433/deski_e2e";
 const WEB_URL = `http://localhost:${WEB_PORT}`;
 const API_URL = `http://localhost:${API_PORT}`;
+/** The API clears the shop's cache after each change, as in production. Test-only value. */
+const REVALIDATE_SECRET = "e2e-revalidate-secret-0123456789abcdef";
 
 export default defineConfig({
     testDir: "./e2e",
@@ -43,6 +45,8 @@ export default defineConfig({
                 PORT: API_PORT,
                 WEB_ORIGIN: WEB_URL,
                 DATABASE_URL,
+                SHOP_REVALIDATE_URL: `${WEB_URL}/api/revalidate`,
+                REVALIDATE_SECRET,
                 E2E_OWNER_EMAIL: owner.email,
                 E2E_OWNER_PASSWORD: owner.password,
             },
@@ -53,7 +57,7 @@ export default defineConfig({
             url: `${WEB_URL}/login`,
             reuseExistingServer: !isCI,
             timeout: 180_000,
-            env: { NEXT_PUBLIC_API_URL: API_URL, NEXT_DIST_DIR: ".next-e2e" },
+            env: { NEXT_PUBLIC_API_URL: API_URL, NEXT_DIST_DIR: ".next-e2e", REVALIDATE_SECRET },
         },
     ],
 });

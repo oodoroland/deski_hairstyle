@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { env } from "./lib/env.js";
 import { prisma } from "./lib/prisma.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { refreshShopAfterChange } from "./middleware/refresh-shop.js";
 import { requestLogger } from "./middleware/request-logger.js";
 import { verifyOrigin } from "./middleware/verify-origin.js";
 import { createAdminRouter } from "./modules/admin/admin-router.js";
@@ -48,7 +49,7 @@ export function createApp({ checkDatabase = defaultDatabaseCheck }: AppOptions =
     app.use(express.json({ limit: "100kb" }));
 
     app.use("/auth", createAuthRouter());
-    app.use("/admin", createAdminRouter());
+    app.use("/admin", refreshShopAfterChange, createAdminRouter());
 
     app.use(notFoundHandler);
     app.use(errorHandler);

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { env } from "@/lib/env";
 import { z } from "zod";
 import {
@@ -8,22 +9,29 @@ import {
     styleResponseSchema,
     stylesResponseSchema,
 } from "./shop-schemas";
+import { SHOP_CACHE_TAG } from "./shop-cache-tag";
 import { filterQuery, type StyleFilter } from "./style-filter";
 
 /**
- * Shop pages are rendered on the server. Next keeps each API answer a minute
- * for every visitor (`revalidate`), on top of the API's own cache headers
- * (storefront-routes.ts): an owner's change usually shows within two or three
- * minutes, and a shared link going viral costs the API about one request a
- * minute. `cache` is separate: within one request, the page and its metadata
- * share a single fetch.
+ * Shop pages are rendered on the server. Next keeps each API answer for every
+ * visitor, tagged "shop": when the owner changes anything, the API calls
+ * /api/revalidate, which drops them all, so the next page shows the change.
+ * The 60-second timer is only a safety net (the API's call failed, or it is
+ * not set up). A shared link going viral costs the API about one request per
+ * change, not one per visitor. `cache` is separate: within one request, the
+ * page and its metadata share a single fetch.
+ *
+ * `connection()`: shop pages are never built ahead of time. A page without a
+ * request-time input (like /reviews) would otherwise be rendered during the
+ * build, which then needs the API and caches the shop as it was at build time.
  */
 const REVALIDATE_SECONDS = 60;
 
 async function getPublic<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>> {
+    await connection();
     const response = await fetch(`${env.NEXT_PUBLIC_API_URL}/public${path}`, {
         headers: { Accept: "application/json" },
-        next: { revalidate: REVALIDATE_SECONDS },
+        next: { revalidate: REVALIDATE_SECONDS, tags: [SHOP_CACHE_TAG] },
         signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 404) notFound();

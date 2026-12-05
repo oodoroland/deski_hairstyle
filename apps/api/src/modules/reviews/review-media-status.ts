@@ -1,4 +1,5 @@
 import { getResource } from "../../lib/cloudinary-admin.js";
+import { refreshShop } from "../../lib/shop-cache.js";
 import { prisma } from "../../lib/prisma.js";
 import { currentWatermark, renditions } from "../media/media-renditions.js";
 
@@ -17,6 +18,8 @@ export async function markReviewVideoReady(publicId: string): Promise<boolean> {
     const details = await getResource("video", publicId);
     if (!details?.derived.includes(stream)) return false;
     await prisma.reviewMedia.update({ where: { id: row.id }, data: { status: "READY" } });
+    // Can happen on a webhook or a dashboard read, which the admin change hook does not see.
+    void refreshShop();
     return true;
 }
 

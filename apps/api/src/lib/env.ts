@@ -58,6 +58,15 @@ export const envSchema = z
         LOG_LEVEL: z
             .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
             .default("info"),
+        /**
+         * The web shop's cache-clearing route (e.g. http://localhost:3000/api/revalidate)
+         * and the secret both sides share. Both or neither; without them the shop
+         * still updates, a minute or so after a change (its cache timer).
+         */
+        SHOP_REVALIDATE_URL: emptyAsUndefined(z.url()),
+        REVALIDATE_SECRET: emptyAsUndefined(
+            z.string().min(32, "must be at least 32 characters (e.g. openssl rand -hex 32)"),
+        ),
         /** Media uploads (ADR-023). All three or none; without them uploads are switched off. */
         CLOUDINARY_CLOUD_NAME: emptyAsUndefined(z.string().regex(/^[a-z0-9_-]+$/i)),
         CLOUDINARY_API_KEY: emptyAsUndefined(z.string().regex(/^\d+$/, "must be digits")),
@@ -78,6 +87,13 @@ export const envSchema = z
                 code: "custom",
                 path: ["CLOUDINARY_CLOUD_NAME"],
                 message: "set all three CLOUDINARY_ values, or none",
+            });
+        }
+        if (Boolean(value.SHOP_REVALIDATE_URL) !== Boolean(value.REVALIDATE_SECRET)) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["SHOP_REVALIDATE_URL"],
+                message: "set SHOP_REVALIDATE_URL and REVALIDATE_SECRET together, or neither",
             });
         }
         if (value.NODE_ENV !== "production") return;
