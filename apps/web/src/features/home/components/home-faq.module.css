@@ -1,0 +1,198 @@
+/* Phones: the intro, the questions, then the WhatsApp card. From 900 px: the
+   intro and card on the left (staying in view), the questions on the right. */
+.frame {
+    display: grid;
+    gap: 20px;
+    padding-bottom: 8px;
+}
+
+.side {
+    display: contents;
+}
+
+.intro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.eyebrow {
+    color: var(--shop-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.title {
+    color: var(--shop-text);
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+.title span {
+    color: var(--shop-primary);
+    font-style: italic;
+}
+
+.lead {
+    max-width: 44ch;
+    color: var(--shop-muted);
+}
+
+.ask {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--shop-surface);
+}
+
+.askTitle {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.askText {
+    color: var(--shop-muted);
+    font-size: 0.9375rem;
+}
+
+.askButton {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background var(--transition-fast);
+}
+
+.askButton:hover {
+    background: var(--shop-primary-hover);
+}
+
+.askButton:focus-visible {
+    outline: 2px solid var(--shop-accent);
+    outline-offset: 2px;
+}
+
+.list {
+    border-top: 1px solid var(--shop-line);
+}
+
+.item {
+    border-bottom: 1px solid var(--shop-line);
+}
+
+.question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+    padding: 14px 0;
+    color: var(--shop-text);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    list-style: none;
+    cursor: pointer;
+}
+
+.question::-webkit-details-marker {
+    display: none;
+}
+
+.question:hover {
+    color: var(--shop-primary);
+}
+
+.question:focus-visible {
+    outline: 2px solid var(--shop-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 50%;
+    color: var(--shop-primary);
+    transition:
+        transform var(--transition-fast),
+        background var(--transition-fast);
+}
+
+.item[open] .icon {
+    transform: rotate(45deg);
+    border-color: var(--shop-primary);
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
+}
+
+.answer {
+    max-width: 62ch;
+    padding: 0 48px 20px 0;
+    color: var(--shop-muted);
+    line-height: 1.6;
+}
+
+.answer a {
+    color: var(--shop-primary);
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+    .frame {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: start;
+        gap: 48px;
+    }
+
+    .side {
+        position: sticky;
+        top: 96px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .frame {
+        gap: 72px;
+    }
+
+    .title {
+        font-size: 2.5rem;
+    }
+
+    .question {
+        font-size: 1.125rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .icon {
+        transition: none;
+    }
+}
