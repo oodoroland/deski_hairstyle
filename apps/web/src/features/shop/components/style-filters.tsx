@@ -1,15 +1,6 @@
 "use client";
 
-import {
-    Award,
-    LayoutGrid,
-    Loader2,
-    Sparkles,
-    Tag,
-    Truck,
-    Wallet,
-    type LucideIcon,
-} from "lucide-react";
+import { Award, LayoutGrid, Loader2, Sparkles, Tag, Wallet, type LucideIcon } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { LOOKS } from "../looks";
 import type { Shop } from "../shop-schemas";
@@ -27,7 +18,6 @@ export type Choice = { filter: StyleFilter; label: string; count?: number; icon:
 const COLLECTION_ICONS: Record<string, LucideIcon> = {
     "best-sellers": Award,
     "new-arrivals": Sparkles,
-    "in-stock": Truck,
     "under-100k": Wallet,
 };
 

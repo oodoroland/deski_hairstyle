@@ -54,6 +54,8 @@ const card = (slug: string, name: string): StyleCard => ({
     compareAtKobo: null,
     inStock: true,
     hasVideo: false,
+    lengths: [],
+    isNew: false,
     imageUrl: `https://res.cloudinary.com/demo/${slug}.jpg`,
 });
 

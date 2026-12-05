@@ -10,25 +10,19 @@ import { useShop } from "../shop-context";
 import { usePageUrl } from "../use-page-url";
 import type { Style } from "../shop-schemas";
 import { initialVariant } from "../variant-choice";
-import { MediaList } from "./media-list";
 import { OptionPicker } from "./option-picker";
-import { StyleDetails } from "./style-details";
-import { StyleReviews } from "./style-reviews";
 import { TrustStrip } from "./trust-strip";
 import styles from "./style-panel.module.css";
 
-type StylePanelProps = {
-    hairStyle: Style;
-    mediaIndex: number;
-    onMediaChange: (index: number) => void;
-};
-
 /**
- * Name, price, choices and buying for the style on the stage. Keyed by the
- * style, so a new style starts on its default version. On phones the buy
- * buttons sit in a bar at the bottom.
+ * The buy box for the style on the stage: name, price, choices, stock, the
+ * buttons, a person to ask, and the shop's promises. Short enough to stay in
+ * view beside the photos on wide screens; the story of the style and the
+ * customer looks follow in the page. Keyed by the style, so a new style
+ * starts on its default version. On phones the buy buttons sit in a bar at
+ * the bottom.
  */
-export function StylePanel({ hairStyle, mediaIndex, onMediaChange }: StylePanelProps) {
+export function StylePanel({ hairStyle }: { hairStyle: Style }) {
     const { shop, openBag } = useShop();
     const [selected, setSelected] = useState(() => initialVariant(hairStyle.variants));
     const [notice, setNotice] = useState<{ text: string; added: boolean } | null>(null);
@@ -108,10 +102,6 @@ export function StylePanel({ hairStyle, mediaIndex, onMediaChange }: StylePanelP
                 {notice?.text}
             </p>
 
-            <MediaList media={hairStyle.media} activeIndex={mediaIndex} onChoose={onMediaChange} />
-
-            <StyleReviews reviews={hairStyle.reviews} />
-
             {shop.whatsappPhone && (
                 <a
                     className={styles.help}
@@ -133,7 +123,6 @@ export function StylePanel({ hairStyle, mediaIndex, onMediaChange }: StylePanelP
             )}
 
             <TrustStrip items={shop.trustItems} />
-            <StyleDetails features={hairStyle.features} description={hairStyle.description} />
         </section>
     );
 }

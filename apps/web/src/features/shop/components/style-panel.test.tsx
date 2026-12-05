@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clearBag } from "../bag/bag-store";
 import { ShopProvider } from "../shop-context";
 import type { Shop, Style, StyleMedia, StyleVariant } from "../shop-schemas";
+import { MediaList } from "./media-list";
+import { StyleDetails } from "./style-details";
 import { StylePanel } from "./style-panel";
+import { StyleReviews } from "./style-reviews";
 
 const shop: Shop = {
     name: "Deski Hairstyle",
@@ -63,10 +66,14 @@ const media = (id: string, kind: StyleMedia["kind"], label: string): StyleMedia 
     durationSec: kind === "VIDEO" ? 18 : null,
 });
 
+/** The buy box with the sections the showroom puts around it. */
 function Harness({ style = hairStyle, onMediaChange = () => {} }) {
     return (
         <ShopProvider shop={shop}>
-            <StylePanel hairStyle={style} mediaIndex={0} onMediaChange={onMediaChange} />
+            <MediaList media={style.media} activeIndex={0} onChoose={onMediaChange} />
+            <StylePanel hairStyle={style} />
+            <StyleDetails features={style.features} description={style.description} />
+            <StyleReviews reviews={style.reviews} />
         </ShopProvider>
     );
 }

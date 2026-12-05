@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ShopProvider } from "../shop-context";
 import type { Shop, StyleCard } from "../shop-schemas";
@@ -25,6 +25,8 @@ const card = (slug: string, name: string, extra: Partial<StyleCard> = {}): Style
     compareAtKobo: null,
     inStock: true,
     hasVideo: false,
+    lengths: [],
+    isNew: false,
     imageUrl: `https://res.cloudinary.com/demo/${slug}.jpg`,
     ...extra,
 });
@@ -52,10 +54,37 @@ describe("StyleGrid", () => {
         expect(within(results).getByRole("link", { name: /Pixie/ })).toHaveTextContent("Sold out");
     });
 
+    it("shows a card's lengths and new styles, one badge at a time", () => {
+        renderGrid({
+            filter: { kind: "all" },
+            styles: [
+                card("short-bob", "Short Bob", { lengths: ['10"', '14"'], isNew: true }),
+                card("pixie", "Pixie", { inStock: false, isNew: true }),
+            ],
+        });
+        const bob = screen.getByRole("link", { name: /Short Bob/ });
+        expect(bob).toHaveTextContent("New");
+        expect(bob).toHaveTextContent("10 to 14 inches");
+        const pixie = screen.getByRole("link", { name: /Pixie/ });
+        expect(pixie).toHaveTextContent("Sold out");
+        expect(pixie).not.toHaveTextContent("New");
+    });
+
+    it("saves a style from its card without opening it", () => {
+        renderGrid({ filter: { kind: "all" }, styles: [card("short-bob", "Short Bob")] });
+        const heart = screen.getByRole("button", { name: "Save Short Bob" });
+        expect(heart.closest("a")).toBeNull();
+        fireEvent.click(heart);
+        expect(screen.getByRole("button", { name: "Remove Short Bob from saved" })).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
+    });
+
     it("marks the chosen filter and gives each filter its own address", () => {
-        renderGrid({ filter: { kind: "collection", key: "in-stock" }, styles: [] });
+        renderGrid({ filter: { kind: "collection", key: "under-100k" }, styles: [] });
         const filters = screen.getByRole("navigation", { name: "Explore styles" });
-        expect(within(filters).getByRole("link", { name: /Ready to ship/ })).toHaveAttribute(
+        expect(within(filters).getByRole("link", { name: /Under ₦100k/ })).toHaveAttribute(
             "aria-current",
             "true",
         );

@@ -13,7 +13,7 @@ import styles from "./popular-row.module.css";
 import { SectionHead } from "./section-head";
 
 export type PopularTab = {
-    key: "new-arrivals" | "in-stock";
+    key: "new-arrivals" | "best-sellers";
     label: string;
     styles: StyleCard[];
 };
@@ -35,7 +35,11 @@ export function PopularRow({ tabs }: { tabs: [PopularTab, ...PopularTab[]] }) {
             <SectionHead
                 id="popular-title"
                 title="Explore Our Styles"
-                subtitle="The newest wigs, and the ones ready to ship today."
+                subtitle={
+                    tabs.length > 1
+                        ? "The newest wigs, and the ones customers love most."
+                        : "The newest wigs in the shop."
+                }
                 link={{ href: `/styles${filterQuery(filter)}`, label: "View all" }}
             >
                 {(row.canBack || row.canForward) && (

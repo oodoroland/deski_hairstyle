@@ -73,6 +73,10 @@ const styleCardSchema = z.object({
     inStock: z.boolean(),
     hasVideo: z.boolean(),
     imageUrl: z.string().nullable(),
+    /** Lengths on sale as the owner typed them ("16\""); empty without a Length option. */
+    lengths: z.array(z.string()).default([]),
+    /** Added in the last 30 days. */
+    isNew: z.boolean().default(false),
 });
 export type StyleCard = z.infer<typeof styleCardSchema>;
 

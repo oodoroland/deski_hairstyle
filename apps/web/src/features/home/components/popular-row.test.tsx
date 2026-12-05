@@ -10,6 +10,8 @@ const card = (slug: string, name: string): StyleCard => ({
     compareAtKobo: null,
     inStock: true,
     hasVideo: false,
+    lengths: [],
+    isNew: false,
     imageUrl: null,
 });
 
@@ -23,7 +25,7 @@ describe("PopularRow", () => {
             <PopularRow
                 tabs={[
                     { key: "new-arrivals", label: "New arrivals", styles: [card("bob", "Bob")] },
-                    { key: "in-stock", label: "Ready to ship", styles: [card("wave", "Wave")] },
+                    { key: "best-sellers", label: "Best sellers", styles: [card("wave", "Wave")] },
                 ]}
             />,
         );
@@ -32,20 +34,20 @@ describe("PopularRow", () => {
             "/styles/bob?collection=new-arrivals",
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Ready to ship" }));
-        expect(screen.getByRole("button", { name: "Ready to ship" })).toHaveAttribute(
+        fireEvent.click(screen.getByRole("button", { name: "Best sellers" }));
+        expect(screen.getByRole("button", { name: "Best sellers" })).toHaveAttribute(
             "aria-pressed",
             "true",
         );
-        const list = screen.getByRole("list", { name: "Ready to ship" });
+        const list = screen.getByRole("list", { name: "Best sellers" });
         expect(within(list).getByRole("link", { name: /Wave/ })).toHaveAttribute(
             "href",
-            "/styles/wave?collection=in-stock",
+            "/styles/wave?collection=best-sellers",
         );
         expect(screen.queryByRole("link", { name: /Bob/ })).toBeNull();
         expect(screen.getByRole("link", { name: /View all/ })).toHaveAttribute(
             "href",
-            "/styles?collection=in-stock",
+            "/styles?collection=best-sellers",
         );
     });
 

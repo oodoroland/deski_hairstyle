@@ -72,6 +72,8 @@ export const cardSelect = {
     id: true,
     slug: true,
     name: true,
+    options: true,
+    createdAt: true,
     variants: activeVariants,
     media: readyMedia,
 } satisfies Prisma.ProductSelect;
@@ -170,8 +172,13 @@ export function toStyle(row: StyleRow, ctx: MediaContext) {
     };
 }
 
-export function toStyleCard(row: CardRow, ctx: MediaContext) {
+/** How long a style shows as new on its card. */
+const NEW_DAYS = 30;
+const isLength = (name: string) => name.trim().toLowerCase() === "length";
+
+export function toStyleCard(row: CardRow, ctx: MediaContext, now = new Date()) {
     const cover = coverFirst(row.media)[0];
+    const options = usedOptions(row.options as OptionDefinition[], row.variants);
     return {
         slug: row.slug,
         name: row.name,
@@ -180,5 +187,8 @@ export function toStyleCard(row: CardRow, ctx: MediaContext) {
         inStock: row.variants.some(inStock),
         hasVideo: row.media.some((media) => media.kind === "VIDEO"),
         imageUrl: cover && ctx.config ? cardUrl(cover, ctx.watermark, ctx.config) : null,
+        /** The lengths on sale, in the owner's order ("14\"", "18\""); empty without a Length option. */
+        lengths: options.find((option) => isLength(option.name))?.values ?? [],
+        isNew: now.getTime() - row.createdAt.getTime() < NEW_DAYS * 86_400_000,
     };
 }

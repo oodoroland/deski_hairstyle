@@ -47,15 +47,7 @@ export function StyleStrip(props: StyleStripProps) {
     const row = useRowScroll(listRef, list.status === "ready" ? list.styles : null);
 
     return (
-        <section
-            className={styles.section}
-            aria-labelledby="strip-title"
-            data-cards={
-                list.status === "loading" || (list.status === "ready" && list.styles.length > 0)
-                    ? true
-                    : undefined
-            }
-        >
+        <section className={styles.section} aria-labelledby="strip-title">
             <div className={styles.head}>
                 <h2 id="strip-title" className={styles.title}>
                     {title}

@@ -41,3 +41,31 @@
     text-decoration: none;
     cursor: pointer;
 }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.actions .retry {
+    margin-top: 0;
+}
+
+.primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: var(--shop-primary);
+    color: var(--shop-on-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.primary:hover {
+    background: var(--shop-primary-hover);
+}

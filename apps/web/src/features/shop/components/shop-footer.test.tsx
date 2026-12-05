@@ -21,20 +21,41 @@ describe("ShopFooter", () => {
     it("links to the shop's lists and categories", () => {
         render(<ShopFooter shop={shop} />);
         expect(screen.getByRole("link", { name: "All styles" })).toHaveAttribute("href", "/styles");
-        expect(screen.getByRole("link", { name: "Ready to ship" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Under ₦100k" })).toHaveAttribute(
             "href",
-            "/styles?collection=in-stock",
+            "/styles?collection=under-100k",
         );
         expect(screen.getByRole("link", { name: "Bob" })).toHaveAttribute(
             "href",
             "/styles?category=bob",
+        );
+        expect(screen.getByRole("link", { name: "Questions" })).toHaveAttribute(
+            "href",
+            "/#questions",
+        );
+    });
+
+    it("shows the shop's promises, and none when Settings has none", () => {
+        const { rerender } = render(<ShopFooter shop={shop} />);
+        expect(screen.queryByRole("list", { name: "Shopping with us" })).not.toBeInTheDocument();
+
+        rerender(
+            <ShopFooter
+                shop={{
+                    ...shop,
+                    trustItems: [{ icon: "TRUCK", title: "Delivery", text: "1 to 3 days" }],
+                }}
+            />,
+        );
+        expect(screen.getByRole("list", { name: "Shopping with us" })).toHaveTextContent(
+            "Delivery1 to 3 days",
         );
     });
 
     it("shows only the channels the owner filled in", () => {
         const { rerender } = render(<ShopFooter shop={shop} />);
         expect(screen.queryByRole("link", { name: "Instagram" })).not.toBeInTheDocument();
-        expect(screen.queryByRole("heading", { name: "Talk to us" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Chat on WhatsApp" })).not.toBeInTheDocument();
 
         rerender(
             <ShopFooter

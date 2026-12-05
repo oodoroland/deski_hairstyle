@@ -44,7 +44,7 @@
     list-style: none;
 }
 
-/* The photo box is the card's first child: the spinner sits over it. */
+/* The photo box is the card's first child: the spinner and save heart sit over it. */
 .grid li {
     position: relative;
 }

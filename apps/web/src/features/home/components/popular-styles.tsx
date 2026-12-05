@@ -7,18 +7,19 @@ import styles from "./popular-row.module.css";
 const PER_TAB = 12;
 
 /**
- * New arrivals and ready-to-ship styles, one tab at a time. Both lists come
- * with the page, so switching tabs needs no request. A tab with no styles
- * is left out; with none in either, the section is.
+ * New arrivals and best sellers, one tab at a time. Both lists come with the
+ * page, so switching tabs needs no request. A tab with no styles is left out
+ * (best sellers until the first completed sale); with none in either, the
+ * section is.
  */
 export async function PopularStyles() {
-    const [newest, inStock] = await Promise.all([
+    const [newest, bestSellers] = await Promise.all([
         listStyles({ kind: "collection", key: "new-arrivals" }),
-        listStyles({ kind: "collection", key: "in-stock" }),
+        listStyles({ kind: "collection", key: "best-sellers" }),
     ]);
     const tabs: PopularTab[] = [
         { key: "new-arrivals" as const, label: "New arrivals", styles: newest },
-        { key: "in-stock" as const, label: "Ready to ship", styles: inStock },
+        { key: "best-sellers" as const, label: "Best sellers", styles: bestSellers },
     ]
         .filter((tab) => tab.styles.length > 0)
         .map((tab) => ({ ...tab, styles: tab.styles.slice(0, PER_TAB) }));
