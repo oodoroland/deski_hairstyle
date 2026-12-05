@@ -51,6 +51,15 @@ describe("categories", () => {
         await owner.delete(`/admin/categories/${id}`).expect(404);
     });
 
+    it("saves every name in title case, keeping capitals typed inside a word", async () => {
+        const lace = await owner.post("/admin/categories", { name: "HD  lace wigs" }).expect(201);
+        expect(lace.body.category).toMatchObject({ name: "HD Lace Wigs", slug: "hd-lace-wigs" });
+        const renamed = await owner
+            .patch(`/admin/categories/${lace.body.category.id}`, { name: "closures & frontals" })
+            .expect(200);
+        expect(renamed.body.category.name).toBe("Closures & Frontals");
+    });
+
     it("rejects a duplicate name regardless of case and punctuation", async () => {
         await owner.post("/admin/categories", { name: "Hair Care" }).expect(201);
         const res = await owner.post("/admin/categories", { name: "hair-care!" }).expect(409);

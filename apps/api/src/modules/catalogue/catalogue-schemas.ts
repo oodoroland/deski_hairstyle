@@ -12,7 +12,19 @@ export const MAX_VARIANTS_ON_CREATE = 50;
 
 const name = z.string().trim().min(1, "Required.").max(120, "At most 120 characters.");
 
-export const categoryInputSchema = z.strictObject({ name });
+/**
+ * Category names read the same everywhere (menus, tiles, filters): each word
+ * starts with a capital, "lace wigs" becomes "Lace Wigs". Capitals typed
+ * inside a word stay, so "HD lace" becomes "HD Lace", not "Hd Lace".
+ */
+export function categoryName(value: string): string {
+    return value
+        .split(/\s+/)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+}
+
+export const categoryInputSchema = z.strictObject({ name: name.transform(categoryName) });
 export type CategoryInput = z.infer<typeof categoryInputSchema>;
 
 const option = z.strictObject({

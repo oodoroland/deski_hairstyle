@@ -32,6 +32,7 @@ export function CategoryManager() {
     const query = search.trim().toLowerCase();
     const shown = query ? items.filter((c) => c.name.toLowerCase().includes(query)) : items;
 
+
     function add(value: string) {
         if (!value.trim() || createCategory.isPending) return;
         createCategory.mutate([value.trim()], { onSuccess: () => setName("") });

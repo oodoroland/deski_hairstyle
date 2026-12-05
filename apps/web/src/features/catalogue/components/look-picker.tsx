@@ -37,9 +37,10 @@ export function LookPicker({ value, onChange, error }: LookPickerProps) {
                     {error}
                 </p>
             ) : (
-                <p id="looks-hint" className={styles.hint}>
-                    Home page sections and shop filters. Choose all that fit, or none.
-                </p>
+                // <p id="looks-hint" className={styles.hint}>
+                //     Home page sections and shop filters. Choose all that fit, or none.
+                // </p>""
+                ""
             )}
         </fieldset>
     );
