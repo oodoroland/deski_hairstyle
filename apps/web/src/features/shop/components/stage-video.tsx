@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import type { StyleMedia } from "../shop-schemas";
+import { StageSpinner } from "./stage-spinner";
 import styles from "./style-stage.module.css";
 
 type StageVideoProps = {
@@ -21,7 +22,10 @@ export function StageVideo({ item, isActive, canAutoplay, alt }: StageVideoProps
     const ref = useRef<HTMLVideoElement>(null);
     const [wantsPlay, setWantsPlay] = useState<boolean | null>(null);
     const [isPlaying, setPlaying] = useState(false);
+    const [isWaiting, setWaiting] = useState(false);
     const shouldPlay = isActive && (wantsPlay ?? canAutoplay);
+    // Starting, or stalled mid-play for more of the video.
+    const isLoading = (shouldPlay && !isPlaying) || isWaiting;
 
     useEffect(() => {
         const video = ref.current;
@@ -29,11 +33,21 @@ export function StageVideo({ item, isActive, canAutoplay, alt }: StageVideoProps
         // React sets `muted` as a property only after hydration; browsers block
         // unmuted autoplay, so make sure before playing.
         video.muted = true;
-        if (shouldPlay) video.play().catch(() => setPlaying(false));
-        else video.pause();
+        if (!shouldPlay) {
+            video.pause();
+            return;
+        }
+        video.play().catch((error: unknown) => {
+            setPlaying(false);
+            // Autoplay refused (e.g. power saving): offer the play button instead.
+            if (error instanceof DOMException && error.name === "NotAllowedError") {
+                setWantsPlay(false);
+            }
+        });
     }, [shouldPlay]);
 
-    const toggle = () => setWantsPlay(!isPlaying);
+    // A tap while it starts means stop, as it does while it plays.
+    const toggle = () => setWantsPlay(!(isPlaying || isLoading));
 
     return (
         <>
@@ -49,9 +63,15 @@ export function StageVideo({ item, isActive, canAutoplay, alt }: StageVideoProps
                 aria-label={alt}
                 onClick={toggle}
                 onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
+                onPlaying={() => setWaiting(false)}
+                onWaiting={() => setWaiting(true)}
+                onPause={() => {
+                    setPlaying(false);
+                    setWaiting(false);
+                }}
             />
-            {!isPlaying && (
+            {isLoading && <StageSpinner />}
+            {!isPlaying && !isLoading && (
                 <button
                     type="button"
                     className={styles.play}

@@ -10,7 +10,7 @@
     font-weight: 600;
 }
 
-/* A sideways row of tiles; on wide screens they wrap, four across. */
+/* A sideways row of tiles, edge to edge on phones. */
 .list {
     display: grid;
     grid-auto-columns: 96px;
@@ -68,11 +68,46 @@
     border-color: var(--shop-primary);
 }
 
+/* Shimmers while its photo loads; the photo then fades in over it. */
+.thumb:has(img:not([data-loaded])) {
+    background: linear-gradient(
+            100deg,
+            transparent 30%,
+            var(--shop-raised) 50%,
+            transparent 70%
+        )
+        var(--shop-surface);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 150% 0;
+    }
+
+    to {
+        background-position: -50% 0;
+    }
+}
+
 .thumb img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 240ms ease-out;
+}
+
+.thumb img[data-loaded] {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .thumb:has(img:not([data-loaded])) {
+        animation: none;
+    }
 }
 
 .play {
@@ -113,12 +148,38 @@
     -webkit-line-clamp: 2;
 }
 
+/* Wide screens: a slim column beside the stage, as tall as the stage; more
+   tiles than fit scroll within it. The heading stays for screen readers. */
 @media (min-width: 1024px) {
+    .section {
+        height: 100%;
+        gap: 0;
+    }
+
+    .title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .list {
+        flex: 1;
+        min-height: 0;
         grid-auto-flow: row;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-columns: auto;
+        align-content: start;
+        gap: 12px;
         margin: 0;
-        padding: 0;
-        overflow: visible;
+        padding: 2px;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .name {
+        font-size: 0.75rem;
     }
 }

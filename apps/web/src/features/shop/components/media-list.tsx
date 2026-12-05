@@ -1,6 +1,7 @@
 import { Play } from "lucide-react";
 import { formatDuration } from "../format-duration";
 import type { StyleMedia } from "../shop-schemas";
+import { useImageLoaded } from "../use-image-loaded";
 import styles from "./media-list.module.css";
 
 type MediaListProps = {
@@ -11,6 +12,15 @@ type MediaListProps = {
 
 function title(item: StyleMedia, index: number): string {
     return item.label || `${item.kind === "VIDEO" ? "Video" : "Photo"} ${index + 1}`;
+}
+
+/** A tile's photo: it shimmers until the photo arrives, then fades in. */
+function Thumb({ src }: { src: string }) {
+    const { isLoaded, imgProps } = useImageLoaded(src);
+    return (
+        // oxlint-disable-next-line nextjs/no-img-element -- Cloudinary thumbnail
+        <img src={src} alt="" decoding="async" data-loaded={isLoaded || undefined} {...imgProps} />
+    );
 }
 
 /**
@@ -39,8 +49,7 @@ export function MediaList({ media, activeIndex, onChoose }: MediaListProps) {
                                 onClick={() => onChoose(index)}
                             >
                                 <span className={styles.thumb}>
-                                    {/* oxlint-disable-next-line nextjs/no-img-element -- Cloudinary thumbnail */}
-                                    <img src={item.cardUrl} alt="" loading="lazy" />
+                                    <Thumb src={item.cardUrl} />
                                     {item.kind === "VIDEO" && (
                                         <span className={styles.play} aria-hidden>
                                             <Play size={14} fill="currentColor" />
