@@ -9,6 +9,8 @@ import { COLLECTIONS, LOOK_SLUGS, listStyles } from "./style-list-service.js";
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isSlug = (value: string) => SLUG.test(value) && value.length <= 80;
 const MAX_BAG_ITEMS = 20;
+/** The web keeps at most this many saved styles (saved-store.ts). */
+const MAX_SAVED_STYLES = 50;
 
 const bagQuerySchema = z.object({
     ids: z
@@ -40,23 +42,35 @@ const listQuerySchema = z
         collection: z.enum(COLLECTIONS, "Choose a known collection.").optional(),
         category: z.string().refine(isSlug, "Give a category slug.").optional(),
         look: z.enum(LOOK_SLUGS, "Choose a known look.").optional(),
+        /** The shopper's saved styles, to show them with today's price and stock. */
+        slugs: z
+            .string()
+            .transform((value) => [...new Set(value.split(",").filter(Boolean))])
+            .pipe(
+                z
+                    .array(z.string().refine(isSlug, "Each must be a style slug."))
+                    .min(1, "Give at least one style slug.")
+                    .max(MAX_SAVED_STYLES, `At most ${MAX_SAVED_STYLES} styles.`),
+            )
+            .optional(),
     })
     .refine(
-        (query) => [query.collection, query.category, query.look].filter(Boolean).length <= 1,
+        (query) =>
+            [query.collection, query.category, query.look, query.slugs].filter(Boolean).length <=
+            1,
         "Filter by one thing at a time.",
     );
 
 /**
- * Every visitor gets the same answers, so shared caches (a CDN) and browsers
- * may keep them a minute, then serve the old copy once more while fetching a
- * new one. The web server keeps its own copy a minute on top (shop-api.ts).
- * So an owner's change usually shows within two or three minutes; a cache
- * nobody asked for a while can hand out one older copy, up to about six minutes
- * old. A browser keeps its copy until it expires: purging a CDN cannot reach it.
- * Only for routes that answer the same to everyone: never anything personal.
+ * Every visitor gets the same answers. Browsers may store them but must check
+ * with the API before each use (`no-cache`); Express's ETag makes an unchanged
+ * answer a short 304. So a shopper never sees an older copy than the web
+ * server's, which is cleared whenever the owner changes something
+ * (lib/shop-cache.ts). Only for routes that answer the same to everyone: never
+ * anything personal.
  */
 const publicCache: RequestHandler = (_req, res, next) => {
-    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    res.set("Cache-Control", "public, no-cache");
     next();
 };
 

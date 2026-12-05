@@ -2,17 +2,29 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { Heart, Trash2, X } from "lucide-react";
-import { removeSaved, useSaved } from "../saved-store";
+import { Heart, X } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { savedMessage, whatsAppLink } from "../order-message";
+import { useSaved } from "../saved-store";
 import { useShop } from "../shop-context";
-import rowStyles from "./bag-row.module.css";
-import styles from "./bag-sheet.module.css";
+import { usePageUrl } from "../use-page-url";
+import { useSavedCards } from "../use-saved-cards";
+import { SavedCard } from "./saved-card";
+import sheetStyles from "./bag-sheet.module.css";
+import styles from "./saved-sheet.module.css";
 
-/** Styles saved for later on this device. Same sheet as the bag. */
+/**
+ * Styles saved for later on this device, as the shop's cards with today's
+ * price and stock, two across. Opening one leads to choosing a length and
+ * buying; a shopper still weighing them up can send the list to the shop on
+ * WhatsApp. Same sheet as the bag.
+ */
 export function SavedSheet() {
-    const { isSavedOpen, closeSaved } = useShop();
+    const { shop, isSavedOpen, closeSaved } = useShop();
     const ref = useRef<HTMLDialogElement>(null);
     const saved = useSaved();
+    const cards = useSavedCards(saved, isSavedOpen);
+    const origin = usePageUrl("");
 
     useEffect(() => {
         const dialog = ref.current;
@@ -21,22 +33,36 @@ export function SavedSheet() {
         if (!isSavedOpen && dialog.open) dialog.close();
     }, [isSavedOpen]);
 
+    const onShow = cards.status === "ready" ? saved.filter((s) => cards.bySlug.has(s.slug)) : saved;
+    const message = savedMessage(
+        shop.name,
+        onShow.map((style) => ({ name: style.name, url: `${origin}/styles/${style.slug}` })),
+    );
+
     return (
         <dialog
             ref={ref}
-            className={styles.sheet}
+            className={sheetStyles.sheet}
             aria-labelledby="saved-title"
             onClose={closeSaved}
             onClick={(event) => {
                 if (event.target === event.currentTarget) closeSaved();
             }}
         >
-            <div className={styles.panel}>
-                <header className={styles.header}>
-                    <h2 id="saved-title">Saved styles</h2>
+            <div className={sheetStyles.panel}>
+                <header className={sheetStyles.header}>
+                    <div className={styles.heading}>
+                        <h2 id="saved-title">
+                            Saved styles
+                            {saved.length > 0 && (
+                                <span className={styles.count}>({saved.length})</span>
+                            )}
+                        </h2>
+                        {saved.length > 0 && <p>Kept on this device.</p>}
+                    </div>
                     <button
                         type="button"
-                        className={styles.close}
+                        className={sheetStyles.close}
                         onClick={closeSaved}
                         aria-label="Close saved styles"
                     >
@@ -46,42 +72,56 @@ export function SavedSheet() {
 
                 {saved.length === 0 ? (
                     <div className={styles.empty}>
-                        <Heart size={32} aria-hidden />
-                        <p>Tap the heart on a style to keep it here.</p>
-                        <button type="button" className={styles.secondary} onClick={closeSaved}>
-                            Keep browsing
-                        </button>
+                        <span className={styles.emptyIcon}>
+                            <Heart size={28} aria-hidden />
+                        </span>
+                        <h3>No saved styles yet</h3>
+                        <p>Tap the heart on any style to keep it here and compare later.</p>
+                        <Link href="/styles" className={sheetStyles.primary} onClick={closeSaved}>
+                            Browse styles
+                        </Link>
                     </div>
                 ) : (
-                    <ul className={styles.list}>
-                        {saved.map((style) => (
-                            <li key={style.slug} className={rowStyles.row}>
-                                <span className={rowStyles.thumb}>
-                                    {style.imageUrl && (
-                                        // oxlint-disable-next-line nextjs/no-img-element -- Cloudinary thumbnail
-                                        <img src={style.imageUrl} alt="" loading="lazy" />
-                                    )}
-                                </span>
-                                <div className={rowStyles.info}>
-                                    <Link
-                                        href={`/styles/${style.slug}`}
-                                        className={rowStyles.name}
-                                        onClick={closeSaved}
-                                    >
-                                        {style.name}
-                                    </Link>
-                                </div>
-                                <button
-                                    type="button"
-                                    className={rowStyles.remove}
-                                    onClick={() => removeSaved(style.slug)}
-                                    aria-label={`Remove ${style.name} from saved`}
+                    <>
+                        {cards.status === "error" && (
+                            <p className={sheetStyles.problem} role="alert">
+                                We could not load today&apos;s prices. Check your connection and
+                                open this list again.
+                            </p>
+                        )}
+                        <ul className={styles.grid}>
+                            {saved.map((style) => (
+                                <SavedCard
+                                    key={style.slug}
+                                    saved={style}
+                                    card={
+                                        cards.status === "ready"
+                                            ? cards.bySlug.get(style.slug)
+                                            : undefined
+                                    }
+                                    status={cards.status}
+                                    onOpen={closeSaved}
+                                />
+                            ))}
+                        </ul>
+
+                        {shop.whatsappPhone && onShow.length > 0 && (
+                            <footer className={sheetStyles.footer}>
+                                <a
+                                    className={sheetStyles.secondary}
+                                    href={whatsAppLink(shop.whatsappPhone, message)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                 >
-                                    <Trash2 size={18} aria-hidden />
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
+                                    <WhatsAppIcon size={20} />
+                                    Ask us on WhatsApp
+                                </a>
+                                <p className={sheetStyles.note}>
+                                    Open a style to choose your length and buy.
+                                </p>
+                            </footer>
+                        )}
+                    </>
                 )}
             </div>
         </dialog>
