@@ -4,7 +4,16 @@
 # The API address is written into the browser code at build time, so each
 # environment (test, production) needs its own build.
 
-FROM node:24.20.0-bookworm-slim AS base
+# What the shipped images start from: Debian's security fixes since the Node
+# image was published, and no package managers (npm, Yarn, Corepack). The apps
+# never install anything at runtime, and those tools bundle their own packages.
+FROM node:24.20.0-trixie-slim AS run-base
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    && cd /usr/local/bin && rm -f npm npx corepack yarn yarnpkg
+
+# Build tooling only; never shipped.
+FROM node:24.20.0-trixie-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
 WORKDIR /repo
@@ -24,7 +33,7 @@ RUN pnpm --filter @deski/web build \
     && cp -r apps/web/public apps/web/.next/standalone/apps/web/public \
     && cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static
 
-FROM node:24.20.0-bookworm-slim AS runtime
+FROM run-base AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 # Files owned by root, process run as node: the app cannot change its own code.

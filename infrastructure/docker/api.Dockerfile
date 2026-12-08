@@ -2,7 +2,16 @@
 #   docker build -f infrastructure/docker/api.Dockerfile --target runtime -t deski-api .
 #   docker build -f infrastructure/docker/api.Dockerfile --target migrate -t deski-api-migrate .
 
-FROM node:24.20.0-bookworm-slim AS base
+# What the shipped images start from: Debian's security fixes since the Node
+# image was published, and no package managers (npm, Yarn, Corepack). The apps
+# never install anything at runtime, and those tools bundle their own packages.
+FROM node:24.20.0-trixie-slim AS run-base
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    && cd /usr/local/bin && rm -f npm npx corepack yarn yarnpkg
+
+# Build tooling only; never shipped.
+FROM node:24.20.0-trixie-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN corepack enable
 WORKDIR /repo
@@ -20,28 +29,39 @@ COPY apps/api apps/api
 RUN pnpm --filter @deski/api exec prisma generate \
     && pnpm --filter @deski/api build
 
-# Production dependencies only, in a folder of their own.
+# Production dependencies only, in a folder of their own. The Prisma CLI is one
+# of them (migrations run in production); pnpm also links TypeScript and React,
+# its optional peers, because the workspace has them. Neither is ever used.
 FROM build AS prod-deps
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm --filter @deski/api deploy --legacy --prod --ignore-scripts /out
-# @prisma/client lists the Prisma CLI and TypeScript as optional peers, and
-# pnpm links them because the workspace has them. The running API needs
-# neither: dropping them (and what only they use: Studio, an embedded Postgres,
-# React) halves the image and what a vulnerability scan has to cover.
-RUN cd /out/node_modules/.pnpm \
-    && rm -f @prisma+client@*/node_modules/prisma @prisma+client@*/node_modules/typescript \
+    pnpm --filter @deski/api deploy --legacy --prod --ignore-scripts /out \
+    && cd /out/node_modules/.pnpm \
+    && find . -path '*/node_modules/typescript' -type l -delete \
+    && rm -rf typescript@* @typescript+* react@* react-dom@* @radix-ui+*
+# The migrate step keeps the CLI, plus the schema engine `prisma generate`
+# downloaded above (install scripts are off, so the deploy copy has none). The
+# API drops the CLI and what only it uses (Studio, an embedded Postgres).
+RUN cp -a /out /migrate \
+    && cp /repo/node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/schema-engine-* \
+        /migrate/node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/ \
+    && cd /out/node_modules \
+    && rm -f prisma .pnpm/@prisma+client@*/node_modules/prisma \
+    && cd .pnpm \
     && rm -rf prisma@* @prisma+studio-core@* @prisma+dev@* @prisma+config@* @electric-sql+* \
-        typescript@* @typescript+* effect@* elkjs@* remeda@* react@* react-dom@* @radix-ui+*
+        effect@* elkjs@* remeda@*
 
-# `prisma migrate deploy` needs the Prisma CLI (a dev dependency), so it gets
-# its own image. Run once per release, before the new API starts.
-FROM build AS migrate
+# `prisma migrate deploy`: run once per release, before the new API starts.
+FROM run-base AS migrate
 ENV NODE_ENV=production
-WORKDIR /repo/apps/api
+WORKDIR /app
+COPY --from=prod-deps --chown=root:root /migrate/package.json ./package.json
+COPY --from=prod-deps --chown=root:root /migrate/node_modules ./node_modules
+COPY --chown=root:root apps/api/prisma.config.ts ./
+COPY --chown=root:root apps/api/prisma ./prisma
 USER node
-CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
+CMD ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
 
-FROM node:24.20.0-bookworm-slim AS runtime
+FROM run-base AS runtime
 ENV NODE_ENV=production PORT=4000
 WORKDIR /app
 COPY --from=prod-deps --chown=root:root /out/package.json ./package.json
