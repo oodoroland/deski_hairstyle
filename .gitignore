@@ -24,3 +24,11 @@ playwright-report/
 
 # Generated Prisma client (rebuilt by postinstall)
 apps/api/src/generated/
+
+# Demo photos for media:demo (not ours to commit)
+apps/api/demo-media/
+
+# Production settings on the server (infrastructure/deploy)
+infrastructure/deploy/*.env
+infrastructure/deploy/backups/
+infrastructure/deploy/releases.log

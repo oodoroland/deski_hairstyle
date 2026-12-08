@@ -1,0 +1,20 @@
+# Only what the images build from goes to Docker: no secrets, no local builds.
+**/node_modules
+**/.next
+**/.next-*
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+apps/api/src/generated
+apps/api/demo-media
+.git
+.github
+docs
+infrastructure
+**/*.log
+.DS_Store

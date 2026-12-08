@@ -115,7 +115,7 @@ export function PricingStep({ fields, set, errors, variantList }: StepProps) {
                             value={fields.variant.openingStock}
                             onChange={(event) => set.variant({ openingStock: event.target.value })}
                             placeholder="0"
-                            hint="Units on the shelf now."
+                            // hint="Units on the shelf now."
                             error={errors.openingStock}
                         />
                     </div>

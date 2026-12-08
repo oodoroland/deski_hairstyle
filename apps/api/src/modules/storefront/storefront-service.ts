@@ -65,6 +65,7 @@ export async function getShopInfo(now = new Date()) {
         prisma.product.count({ where: showroomProduct(now) }),
         mediaContext(),
     ]);
+
     if (!shop) throw errors.notFound();
     const { logoPublicId, trustItems, ...rest } = shop;
     const saved = trustItems as TrustItem[];

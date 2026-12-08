@@ -22,10 +22,14 @@ export const notFoundHandler: RequestHandler = (_req, _res, next) => next(errors
 /**
  * Single exit point for errors (ADR-007). Expected errors keep their status and
  * code; anything else is logged in full and returned as a generic 500 so no
- * stack trace, SQL or internal message ever reaches the client.
+ * stack trace, SQL or internal message ever reaches the client. No error
+ * answer is cacheable.
  */
 export const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next) => {
     if (res.headersSent) return next(error);
+    // A route may have marked its answer cacheable before failing (the public
+    // shop does); an error must never be kept and shown to other visitors.
+    res.set("Cache-Control", "no-store");
 
     const known = error instanceof AppError ? error : fromBodyParser(error as BodyParserError);
 

@@ -34,6 +34,21 @@ export function adviceMessage(): string {
     return "Hi, I'm not sure which hair suits me. Can you help me choose?";
 }
 
+/** From the home page questions: anything else before buying. */
+export function beforeBuyingMessage(): string {
+    return "Hi, I have a question before I buy.";
+}
+
+/** From the saved list: the styles a shopper is weighing up, with their links. */
+export function savedMessage(shopName: string, saved: { name: string; url: string }[]): string {
+    const items = saved.map((style) => `${style.name}\n${style.url}`);
+    return [
+        `Hi ${shopName}, I'm interested in these styles:`,
+        ...items,
+        "Can you help me choose?",
+    ].join("\n\n");
+}
+
 /** wa.me wants the number without the plus. */
 export function whatsAppLink(phoneE164: string, text: string): string {
     return `https://wa.me/${phoneE164.replace(/^\+/, "")}?text=${encodeURIComponent(text)}`;

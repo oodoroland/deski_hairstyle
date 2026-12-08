@@ -56,6 +56,7 @@ export async function createOrder(input: OrderCreate) {
             },
         });
         const byId = new Map(variants.map((variant) => [variant.id, variant]));
+
         input.items.forEach((item, index) => {
             const variant = byId.get(item.variantId);
             if (!variant) {

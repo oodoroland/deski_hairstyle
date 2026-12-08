@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { logout } from "@/features/auth/auth-api";
 import { useSessionGuard } from "@/features/auth/hooks/use-session-guard";
+import { BrandLoader } from "@/components/ui/brand-loader/brand-loader";
 import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { ToastProvider } from "@/components/ui/toast";
@@ -29,7 +30,7 @@ export default function DashboardLayout({ children }: Readonly<{ children: React
     }
 
     if (session.status === "loading") {
-        return <main aria-busy="true">Checking your session…</main>;
+        return <BrandLoader label="Checking your session" />;
     }
 
     if (session.status === "error") {

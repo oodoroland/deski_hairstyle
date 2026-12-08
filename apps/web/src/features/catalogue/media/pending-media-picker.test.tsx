@@ -50,6 +50,7 @@ describe("PendingMediaPicker", () => {
             expect.any(File),
             "productImage",
             expect.any(Function),
+            undefined, // the owner's signature endpoint
         );
         expect(within(grid).getByText("Cover")).toBeInTheDocument();
         expect(latest.map((m) => m.upload.publicId)).toEqual([

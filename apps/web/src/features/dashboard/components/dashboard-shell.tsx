@@ -8,13 +8,14 @@ import {
     FolderTree,
     LayoutDashboard,
     LogOut,
+    MessageSquareQuote,
     Package,
-    Scissors,
     Settings,
     ShoppingBag,
     Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSettings } from "@/features/settings/settings-queries";
 import styles from "./dashboard-shell.module.css";
 
 /** Only sections that exist. New phases add their entry here. */
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
     { href: "/dashboard/stock", label: "Stock", icon: Boxes, exact: false },
     { href: "/dashboard/categories", label: "Categories", icon: FolderTree, exact: false },
     { href: "/dashboard/customers", label: "Customers", icon: Users, exact: false },
+    { href: "/dashboard/reviews", label: "Reviews", icon: MessageSquareQuote, exact: false },
     { href: "/dashboard/settings", label: "Settings", icon: Settings, exact: false },
 ] as const;
 
@@ -38,18 +40,22 @@ type DashboardShellProps = {
 
 export function DashboardShell(props: DashboardShellProps) {
     const pathname = usePathname();
+    const settings = useSettings().data?.settings;
     const isActive = (href: string, exact: boolean) =>
         exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
     return (
         <div className={styles.shell}>
             <aside className={styles.sidebar}>
-                <p className={styles.brand}>
-                    <span className={styles.mark} aria-hidden>
-                        <Scissors size={18} strokeWidth={1.75} />
-                    </span>
-                    Deski Hairstyle
-                </p>
+                {/* The logo from Settings, else the shop's name; the space is held while it loads. */}
+                <Link href="/dashboard" className={styles.brand}>
+                    {settings?.logoUrl ? (
+                        // oxlint-disable-next-line nextjs/no-img-element -- Cloudinary already sizes and compresses it
+                        <img src={settings.logoUrl} alt={settings.name} className={styles.logo} />
+                    ) : (
+                        settings?.name
+                    )}
+                </Link>
                 <nav aria-label="Dashboard" className={styles.nav}>
                     {NAV_ITEMS.map(({ href, label, icon: Icon, exact }) => (
                         <Link

@@ -4,6 +4,8 @@ on:
     pull_request:
     push:
         branches: [main]
+    # The release workflow runs these checks first.
+    workflow_call:
 
 permissions:
     contents: read
@@ -60,14 +62,12 @@ jobs:
                     --health-cmd "pg_isready -U deski"
                     --health-interval 5s --health-timeout 5s --health-retries 10
         env:
+            # Playwright migrates and empties it, and creates the owner
+            # (apps/web/e2e/prepare-database.ts).
+            E2E_DATABASE_URL: postgresql://deski:ci_password@localhost:5432/deski_e2e
             # Read by the API that Playwright starts (src/lib/env.ts).
-            DATABASE_URL: postgresql://deski:ci_password@localhost:5432/deski_e2e
-            WEB_ORIGIN: http://localhost:3000
             COOKIE_SECURE: "false"
             LOG_LEVEL: warn
-            # Owner account created below in the throwaway database.
-            E2E_OWNER_EMAIL: owner@deski.test
-            E2E_OWNER_PASSWORD: ci-only-owner-password
         steps:
             - uses: actions/checkout@v5
             - uses: pnpm/action-setup@v4
@@ -76,11 +76,6 @@ jobs:
                   node-version: 24
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
-            - run: pnpm --filter @deski/api db:deploy
-            - name: Create owner
-              run: |
-                  printf '%s\n%s\n%s\n' "$E2E_OWNER_EMAIL" "$E2E_OWNER_PASSWORD" "$E2E_OWNER_PASSWORD" \
-                    | pnpm --filter @deski/api owner:create
             - run: pnpm --filter @deski/web exec playwright install --with-deps chromium
             - run: pnpm --filter @deski/web test:e2e
             - uses: actions/upload-artifact@v4

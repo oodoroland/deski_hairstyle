@@ -72,6 +72,8 @@ export const cardSelect = {
     id: true,
     slug: true,
     name: true,
+    options: true,
+    createdAt: true,
     variants: activeVariants,
     media: readyMedia,
 } satisfies Prisma.ProductSelect;
@@ -91,6 +93,18 @@ export function priceRange(variants: VariantRow[]) {
     if (!variants.length) return null;
     const prices = variants.map((variant) => variant.priceKobo);
     return { minKobo: Math.min(...prices), maxKobo: Math.max(...prices) };
+}
+
+/**
+ * The crossed-out old price on a card: the cheapest version's, when the owner
+ * set one. It sits beside the card's price, which is that same version's.
+ */
+function compareAtPrice(variants: VariantRow[]): number | null {
+    const [first, ...rest] = variants;
+    if (!first) return null;
+    const cheapest = rest.reduce((low, v) => (v.priceKobo < low.priceKobo ? v : low), first);
+    const was = cheapest.compareAtPriceKobo;
+    return was !== null && was > cheapest.priceKobo ? was : null;
 }
 
 export function toPublicVariant(variant: VariantRow) {
@@ -158,14 +172,23 @@ export function toStyle(row: StyleRow, ctx: MediaContext) {
     };
 }
 
-export function toStyleCard(row: CardRow, ctx: MediaContext) {
+/** How long a style shows as new on its card. */
+const NEW_DAYS = 30;
+const isLength = (name: string) => name.trim().toLowerCase() === "length";
+
+export function toStyleCard(row: CardRow, ctx: MediaContext, now = new Date()) {
     const cover = coverFirst(row.media)[0];
+    const options = usedOptions(row.options as OptionDefinition[], row.variants);
     return {
         slug: row.slug,
         name: row.name,
         price: priceRange(row.variants),
+        compareAtKobo: compareAtPrice(row.variants),
         inStock: row.variants.some(inStock),
         hasVideo: row.media.some((media) => media.kind === "VIDEO"),
         imageUrl: cover && ctx.config ? cardUrl(cover, ctx.watermark, ctx.config) : null,
+        /** The lengths on sale, in the owner's order ("14\"", "18\""); empty without a Length option. */
+        lengths: options.find((option) => isLength(option.name))?.values ?? [],
+        isNew: now.getTime() - row.createdAt.getTime() < NEW_DAYS * 86_400_000,
     };
 }

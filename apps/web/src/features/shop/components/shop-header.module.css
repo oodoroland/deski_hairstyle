@@ -55,12 +55,15 @@
     outline-offset: 2px;
 }
 
+/* The logo at a fixed height; its width follows its shape (wordmark or badge),
+   capped so a very wide one leaves room for Saved and Bag. */
 .logo {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--shop-raised);
+    display: block;
+    width: auto;
+    max-width: min(180px, 42vw);
+    height: 40px;
+    object-fit: contain;
+    object-position: left center;
 }
 
 .name {
@@ -121,6 +124,11 @@
 }
 
 @media (min-width: 1024px) {
+    .logo {
+        max-width: 220px;
+        height: 48px;
+    }
+
     .header {
         /* Lined up with the showroom's edges. */
         padding: 14px 24px;

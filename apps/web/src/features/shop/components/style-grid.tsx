@@ -7,6 +7,7 @@ import { markOpenedFromGrid } from "../grid-return";
 import { useShop } from "../shop-context";
 import type { StyleCard } from "../shop-schemas";
 import { filterQuery, styleHref, type StyleFilter } from "../style-filter";
+import { SaveHeart } from "./save-heart";
 import { StyleAdvice } from "./style-advice";
 import { cardLinkClass, StyleCardBody } from "./style-card";
 import { filterChoices, filterLabel, StyleFilters } from "./style-filters";
@@ -70,6 +71,13 @@ export function StyleGrid({ filter, styles: cards }: StyleGridProps) {
                                     <StyleCardBody card={card} eager={index < 4} />
                                     <OpeningSpinner />
                                 </Link>
+                                <SaveHeart
+                                    style={{
+                                        slug: card.slug,
+                                        name: card.name,
+                                        imageUrl: card.imageUrl,
+                                    }}
+                                />
                             </li>
                         ))}
                     </ul>

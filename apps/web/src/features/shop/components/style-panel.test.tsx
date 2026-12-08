@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clearBag } from "../bag/bag-store";
 import { ShopProvider } from "../shop-context";
 import type { Shop, Style, StyleMedia, StyleVariant } from "../shop-schemas";
+import { MediaList } from "./media-list";
+import { StyleDetails } from "./style-details";
 import { StylePanel } from "./style-panel";
+import { StyleReviews } from "./style-reviews";
 
 const shop: Shop = {
     name: "Deski Hairstyle",
@@ -48,6 +51,7 @@ const hairStyle: Style = {
     price: { minKobo: 6_500_000, maxKobo: 8_500_000 },
     media: [],
     previewImageUrl: null,
+    reviews: [],
 };
 
 const media = (id: string, kind: StyleMedia["kind"], label: string): StyleMedia => ({
@@ -62,10 +66,14 @@ const media = (id: string, kind: StyleMedia["kind"], label: string): StyleMedia 
     durationSec: kind === "VIDEO" ? 18 : null,
 });
 
+/** The buy box with the sections the showroom puts around it. */
 function Harness({ style = hairStyle, onMediaChange = () => {} }) {
     return (
         <ShopProvider shop={shop}>
-            <StylePanel hairStyle={style} mediaIndex={0} onMediaChange={onMediaChange} />
+            <MediaList media={style.media} activeIndex={0} onChoose={onMediaChange} />
+            <StylePanel hairStyle={style} />
+            <StyleDetails features={style.features} description={style.description} />
+            <StyleReviews reviews={style.reviews} />
         </ShopProvider>
     );
 }
@@ -100,6 +108,37 @@ describe("StylePanel", () => {
         expect(JSON.parse(window.localStorage.getItem("deski.bag")!)).toEqual([
             { variantId: hairStyle.variants[0]!.id, quantity: 1 },
         ]);
+    });
+
+    it("shows customers wearing the style, without linking back to it", () => {
+        const { unmount } = render(<Harness />);
+        expect(screen.queryByRole("region", { name: "Worn by our customers" })).toBeNull();
+        unmount();
+
+        const review = {
+            id: "r1",
+            name: "Ada",
+            quote: "So soft and full!",
+            style: { name: "Body Wave", slug: "body-wave" },
+            media: [
+                {
+                    kind: "IMAGE" as const,
+                    url: "https://res.cloudinary.com/demo/r.jpg",
+                    posterUrl: null,
+                    cardUrl: "https://res.cloudinary.com/demo/rc.jpg",
+                    width: 1080,
+                    height: 1350,
+                },
+            ],
+        };
+        render(<Harness style={{ ...hairStyle, reviews: [review] }} />);
+        const looks = screen.getByRole("region", { name: "Worn by our customers" });
+        expect(looks).toHaveTextContent("So soft and full!");
+        expect(within(looks).queryByRole("link", { name: "Body Wave" })).toBeNull();
+        expect(within(looks).getByRole("link", { name: "See all looks" })).toHaveAttribute(
+            "href",
+            "/reviews",
+        );
     });
 
     it("lists the features and the owner's description", () => {

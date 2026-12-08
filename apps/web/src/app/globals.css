@@ -48,6 +48,8 @@
     --shop-scrim: rgb(20 8 12 / 0.55);
     --shop-on-media: #ffffff;
     --shop-accent-on-media: #ff8ab3;
+    /* The gold of the logo: thin accents on burgundy only. */
+    --shop-gold: #c9a063;
 }
 
 *,

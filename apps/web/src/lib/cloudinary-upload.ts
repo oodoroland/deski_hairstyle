@@ -2,7 +2,8 @@ import { z } from "zod";
 import { apiRequest } from "./api-client";
 
 /** Matches the API's upload purposes (apps/api media-service.ts). */
-export type UploadPurpose = "logo" | "productImage" | "productVideo";
+export type UploadPurpose =
+    "logo" | "productImage" | "productVideo" | "reviewImage" | "reviewVideo";
 
 const signatureSchema = z.object({
     uploadUrl: z.string().url(),
@@ -18,6 +19,8 @@ const cloudinaryAnswerSchema = z.object({
 /** Cloudinary's own signed answer; the API checks it before using the file. */
 export type UploadResult = { publicId: string; version: number; signature: string };
 
+const OWNER_SIGNATURE_PATH = "/admin/media/upload-signature";
+
 export class UploadError extends Error {
     override name = "UploadError";
 }
@@ -26,14 +29,16 @@ export class UploadError extends Error {
  * Uploads a file straight from the browser to Cloudinary (no file bytes pass
  * through our API): the API signs where it may go, Cloudinary stores it and
  * answers with a signature the API verifies. XHR, not fetch, so large videos
- * can report progress.
+ * can report progress. `signaturePath` is the owner's by default; a buyer's
+ * review link has its own.
  */
 export async function uploadFile(
     file: File,
     purpose: UploadPurpose,
     onProgress?: (percent: number) => void,
+    signaturePath = OWNER_SIGNATURE_PATH,
 ): Promise<UploadResult> {
-    const { uploadUrl, params } = await apiRequest("/admin/media/upload-signature", {
+    const { uploadUrl, params } = await apiRequest(signaturePath, {
         method: "POST",
         json: { purpose },
         schema: signatureSchema,

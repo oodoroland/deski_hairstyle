@@ -27,6 +27,19 @@ export const UPLOAD_PURPOSES = {
         formats: "mp4,mov,webm",
         authenticated: true,
     },
+    /** Customers' photos and videos (ADR-027): stored and shown like product media. */
+    reviewImage: {
+        folder: "deski/reviews",
+        resourceType: "image",
+        formats: "jpg,jpeg,png,webp",
+        authenticated: true,
+    },
+    reviewVideo: {
+        folder: "deski/reviews",
+        resourceType: "video",
+        formats: "mp4,mov,webm",
+        authenticated: true,
+    },
 } as const;
 export type UploadPurpose = keyof typeof UPLOAD_PURPOSES;
 
@@ -45,7 +58,7 @@ export async function uploadSignature(purpose: UploadPurpose, now = new Date()) 
         timestamp: Math.floor(now.getTime() / 1000),
         ...(rules.authenticated ? { type: "authenticated" } : {}),
     };
-    if (purpose === "productVideo") {
+    if (rules.resourceType === "video") {
         // Start converting at once, in the versions the shop will serve.
         const watermark = await currentWatermark();
         params.eager = [

@@ -1,0 +1,30 @@
+.page {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px;
+    background: var(--color-surface-tinted);
+}
+
+/* Holds its size before the animation arrives, so nothing moves. */
+.animation {
+    width: 160px;
+    height: 160px;
+}
+
+/* Fades in once the player has drawn it, rather than popping in. */
+.animation :global(svg) {
+    animation: appear 200ms ease-out;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animation :global(svg) {
+        animation: none;
+    }
+}

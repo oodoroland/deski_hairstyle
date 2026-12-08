@@ -72,7 +72,9 @@
     inset: auto 0 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: auto 1fr 1fr;
+    /* minmax(0, ...) so the buttons share what is left instead of pushing
+       the bar past the screen edge. */
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
     gap: 8px;
     padding: 10px 16px;
@@ -83,7 +85,21 @@
 }
 
 .actions:has(> button:only-of-type) {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* Narrow phones: words only, so both buttons fit beside the price. */
+@media (max-width: 399px) {
+    .actions .primary,
+    .actions .secondary {
+        padding: 0 8px;
+        font-size: 0.9375rem;
+    }
+
+    .actions .primary svg,
+    .actions .secondary svg {
+        display: none;
+    }
 }
 
 .barPrice .price {

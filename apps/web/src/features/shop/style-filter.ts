@@ -9,7 +9,6 @@ import { isLookSlug, type LookSlug } from "./looks";
 export const COLLECTIONS = [
     { key: "best-sellers", label: "Best sellers" },
     { key: "new-arrivals", label: "New arrivals" },
-    { key: "in-stock", label: "Ready to ship" },
     { key: "under-100k", label: "Under ₦100k" },
 ] as const;
 

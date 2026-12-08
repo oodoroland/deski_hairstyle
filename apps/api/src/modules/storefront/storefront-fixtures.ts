@@ -6,6 +6,8 @@ import type { OwnerClient } from "../../test/helpers.js";
 type StyleInput = {
     name: string;
     prices?: number[];
+    /** Old prices, by the same position as `prices`. */
+    compareAt?: (number | null)[];
     categoryId?: string | null;
     status?: "DRAFT" | "PUBLISHED";
     publishAt?: string | null;
@@ -25,6 +27,7 @@ export async function createStyle(owner: OwnerClient, input: StyleInput) {
             variants: prices.map((priceKobo, index) => ({
                 options: [{ name: "Length", value: `${16 + index * 2}"` }],
                 priceKobo,
+                compareAtPriceKobo: input.compareAt?.[index] ?? null,
             })),
         })
         .expect(201);

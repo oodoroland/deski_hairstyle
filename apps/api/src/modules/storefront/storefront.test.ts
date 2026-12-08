@@ -2,7 +2,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
 import { prisma } from "../../lib/prisma.js";
-import { signedInOwner, type OwnerClient } from "../../test/helpers.js";
+import { loginAs, signedInOwner, type OwnerClient } from "../../test/helpers.js";
 import { addMedia, createStyle, setStock } from "./storefront-fixtures.js";
 
 vi.mock("../../lib/cloudinary-admin.js", () => ({
@@ -41,6 +41,7 @@ describe("public style", () => {
             "options",
             "previewImageUrl",
             "price",
+            "reviews",
             "slug",
             "variants",
         ]);
@@ -111,8 +112,26 @@ describe("public style", () => {
     it("may be cached for a minute by shared caches", async () => {
         const product = await createStyle(owner, { name: "Deep Wave" });
         const res = await visitor(`/public/styles/${product.slug}`).expect(200);
-        expect(res.headers["cache-control"]).toBe("public, max-age=60, stale-while-revalidate=300");
+        expect(res.headers["cache-control"]).toBe("public, no-cache");
         expect(res.headers["set-cookie"]).toBeUndefined();
+    });
+
+    it("never lets a cache keep an error", async () => {
+        const missing = await visitor("/public/styles/no-such-style").expect(404);
+        expect(missing.headers["cache-control"]).toBe("no-store");
+        const invalid = await visitor("/public/styles?collection=nope").expect(400);
+        expect(invalid.headers["cache-control"]).toBe("no-store");
+    });
+
+    it("answers the same whether or not the visitor is signed in", async () => {
+        const product = await createStyle(owner, { name: "Same For All" });
+        const cookie = await loginAs(app);
+        const anonymous = await visitor(`/public/styles/${product.slug}`).expect(200);
+        const signedIn = await visitor(`/public/styles/${product.slug}`)
+            .set("Cookie", cookie)
+            .expect(200);
+        expect(signedIn.body).toEqual(anonymous.body);
+        expect(signedIn.headers["set-cookie"]).toBeUndefined();
     });
 });
 

@@ -1,16 +1,11 @@
 import type { Prisma } from "../../generated/prisma/client.js";
+import { refreshShop } from "../../lib/shop-cache.js";
 import { destroyInBackground, destroyResource, getResource } from "../../lib/cloudinary-admin.js";
+import { checkedUpload } from "./checked-upload.js";
 import { errors } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { currentWatermark, mediaUrls, renditions, type Watermark } from "./media-renditions.js";
-import { verifiedPublicId } from "./media-service.js";
-import {
-    MAX_IMAGE_BYTES,
-    MAX_MEDIA_PER_PRODUCT,
-    MAX_VIDEO_BYTES,
-    MAX_VIDEO_SECONDS,
-    type MediaAttach,
-} from "./product-media-schemas.js";
+import { MAX_MEDIA_PER_PRODUCT, type MediaAttach } from "./product-media-schemas.js";
 
 const mediaSelect = {
     id: true,
@@ -49,36 +44,14 @@ async function lockProduct(tx: Prisma.TransactionClient, productId: string) {
     if (!row) throw errors.notFound();
 }
 
-const sizeLabel = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`;
-
 /**
- * Adds a file the browser has just uploaded. Its details (kind, length, size)
- * come from Cloudinary, never the request. A file that breaks a rule is
- * deleted from Cloudinary as well, so nothing is left behind.
+ * Adds a file the browser has just uploaded, after checkedUpload (its details
+ * come from Cloudinary, never the request; a refused file is deleted).
  */
 export async function attachMedia(productId: string, input: MediaAttach) {
     const purpose = input.kind === "VIDEO" ? "productVideo" : "productImage";
-    const publicId = verifiedPublicId(purpose, input);
+    const { publicId, details } = await checkedUpload(purpose, input.kind, input);
     const type = resourceType(input.kind);
-    const details = await getResource(type, publicId);
-    if (!details)
-        throw errors.validation({ upload: "This upload could not be found. Please try again." });
-
-    const refuse = async (error: Error) => {
-        await destroyResource(type, publicId);
-        throw error;
-    };
-    if (input.kind === "VIDEO" && (details.durationSec ?? 0) > MAX_VIDEO_SECONDS + 0.5) {
-        await refuse(
-            errors.validation({
-                upload: `Videos can be up to ${MAX_VIDEO_SECONDS} seconds; this one is ${Math.round(details.durationSec ?? 0)} seconds.`,
-            }),
-        );
-    }
-    const maxBytes = input.kind === "VIDEO" ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-    if (details.bytes > maxBytes) {
-        await refuse(errors.validation({ upload: `Files can be up to ${sizeLabel(maxBytes)}.` }));
-    }
 
     const watermark = await currentWatermark();
     const ready =
@@ -156,6 +129,8 @@ export async function markReadyIfConverted(publicId: string): Promise<boolean> {
     const details = await getResource("video", publicId);
     if (!details?.derived.includes(stream)) return false;
     await prisma.productMedia.update({ where: { id: row.id }, data: { status: "READY" } });
+    // Can happen on a webhook or a dashboard read, which the admin change hook does not see.
+    void refreshShop();
     return true;
 }
 

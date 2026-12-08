@@ -1,39 +1,126 @@
-/* Burgundy band at the foot of every shop page. */
+/* Burgundy band at the foot of every shop page. Phones: promises, the brand,
+   then the link columns two across. From 768 px: brand beside the columns. */
 .footer {
-    margin-top: 48px;
-    padding: 40px 16px calc(24px + env(safe-area-inset-bottom));
-    background: var(--shop-primary);
+    margin-top: 56px;
+    padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+    background: linear-gradient(
+        180deg,
+        var(--shop-primary),
+        color-mix(in srgb, var(--shop-primary) 80%, #000)
+    );
     color: var(--shop-on-primary);
+}
+
+/* Stacked on small phones so three never sit two and one; side by side above. */
+.promises {
+    display: grid;
+    gap: 12px 24px;
+    margin: 0;
+    padding: 24px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--shop-on-primary) 16%, transparent);
+    list-style: none;
+}
+
+.promises li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.promiseIcon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid color-mix(in srgb, var(--shop-gold) 60%, transparent);
+    border-radius: 50%;
+    color: var(--shop-gold);
+}
+
+.promises li > span:last-child {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.promises strong {
+    font-size: 0.9375rem;
+    line-height: 1.25;
+}
+
+.promises li > span:last-child > span {
+    color: color-mix(in srgb, var(--shop-on-primary) 75%, transparent);
+    font-size: 0.8125rem;
+    line-height: 1.3;
 }
 
 .inner {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 32px 24px;
+    padding-top: 36px;
 }
 
 .brand {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 10px;
     grid-column: 1 / -1;
 }
 
 .name {
     font-family: var(--font-serif);
-    font-size: 1.5rem;
+    font-size: 1.75rem;
     font-weight: 600;
+    line-height: 1.1;
 }
 
 .tagline {
-    max-width: 36ch;
+    max-width: 34ch;
     color: color-mix(in srgb, var(--shop-on-primary) 80%, transparent);
+}
+
+.chat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: var(--shop-on-primary);
+    color: var(--shop-primary);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background var(--transition-fast);
+}
+
+.chat:hover {
+    background: color-mix(in srgb, var(--shop-on-primary) 90%, var(--shop-primary));
+}
+
+.phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: color-mix(in srgb, var(--shop-on-primary) 85%, transparent);
+    font-size: 0.9375rem;
+    text-decoration: none;
+}
+
+.phone:hover {
+    color: var(--shop-on-primary);
 }
 
 .socials {
     display: flex;
     gap: 10px;
-    margin: 8px 0 0;
+    margin: 4px 0 0;
     padding: 0;
     list-style: none;
 }
@@ -55,8 +142,11 @@
 
 .heading {
     margin-bottom: 12px;
-    font-size: 0.9375rem;
+    color: var(--shop-gold);
+    font-size: 0.75rem;
     font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
 }
 
 .links {
@@ -71,8 +161,8 @@
 .links a {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
-    color: color-mix(in srgb, var(--shop-on-primary) 82%, transparent);
+    min-height: 40px;
+    color: color-mix(in srgb, var(--shop-on-primary) 85%, transparent);
     font-size: 0.9375rem;
     text-decoration: none;
 }
@@ -83,37 +173,66 @@
     text-underline-offset: 3px;
 }
 
-.contact {
-    gap: 10px;
-}
-
 .footer a:focus-visible {
-    outline: 2px solid var(--shop-on-primary);
+    outline: 2px solid var(--shop-gold);
     outline-offset: 2px;
     border-radius: 6px;
 }
 
-.legal {
+.bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
     margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid color-mix(in srgb, var(--shop-on-primary) 20%, transparent);
-    color: color-mix(in srgb, var(--shop-on-primary) 72%, transparent);
+    padding-top: 16px;
+    border-top: 1px solid color-mix(in srgb, var(--shop-on-primary) 16%, transparent);
+    color: color-mix(in srgb, var(--shop-on-primary) 70%, transparent);
     font-size: 0.875rem;
+}
+
+.top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.top:hover {
+    color: var(--shop-on-primary);
+}
+
+@media (min-width: 480px) {
+    .promises {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
 }
 
 @media (min-width: 768px) {
     .inner {
         /* Brand wider; the link columns share what is left, however many there are. */
-        grid-template-columns: minmax(0, 1.4fr) repeat(auto-fit, minmax(160px, 1fr));
+        grid-template-columns: minmax(0, 1.5fr) repeat(auto-fit, minmax(150px, 1fr));
+        padding-top: 48px;
     }
 
     .brand {
         grid-column: auto;
     }
+
+    .promises li {
+        justify-content: center;
+    }
 }
 
 @media (min-width: 1024px) {
     .footer {
-        padding: 56px 24px 28px;
+        padding: 0 24px 24px;
+    }
+
+    .promises {
+        padding: 28px 0;
     }
 }

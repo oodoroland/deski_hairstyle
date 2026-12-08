@@ -2,6 +2,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
 import { signedInOwner, type OwnerClient } from "../../test/helpers.js";
+import { prisma } from "../../lib/prisma.js";
 import { placeOrder } from "../../test/order-fixtures.js";
 import { createCategory, createStyle, setStock } from "./storefront-fixtures.js";
 
@@ -39,9 +40,12 @@ describe("showroom list", () => {
         const res = await visitor("/public/styles").expect(200);
         expect(names(res)).toEqual(["Newer Bob", "Older Wave", "No Media"]);
         expect(Object.keys(res.body.styles[0]).sort()).toEqual([
+            "compareAtKobo",
             "hasVideo",
             "imageUrl",
             "inStock",
+            "isNew",
+            "lengths",
             "name",
             "price",
             "slug",
@@ -52,7 +56,58 @@ describe("showroom list", () => {
             false,
         ]);
         expect(res.body.styles[2].imageUrl).toBeNull();
-        expect(res.headers["cache-control"]).toBe("public, max-age=60, stale-while-revalidate=300");
+        expect(res.headers["cache-control"]).toBe("public, no-cache");
+    });
+
+    it("tells a card its lengths on sale and whether it is new", async () => {
+        const fresh = await createStyle(owner, {
+            name: "Fresh Bob",
+            prices: [6_000_000, 7_000_000],
+        });
+        const old = await createStyle(owner, { name: "Old Wave" });
+        await prisma.product.update({
+            where: { id: old.id },
+            data: { createdAt: new Date(Date.now() - 31 * 86_400_000) },
+        });
+        // A version taken off sale takes its length off the card.
+        await prisma.productVariant.update({
+            where: { id: fresh.variants[1]!.id },
+            data: { isActive: false },
+        });
+
+        const res = await visitor("/public/styles").expect(200);
+        const cards = Object.fromEntries(
+            (res.body.styles as { name: string; lengths: string[]; isNew: boolean }[]).map((s) => [
+                s.name,
+                { lengths: s.lengths, isNew: s.isNew },
+            ]),
+        );
+        expect(cards).toEqual({
+            "Fresh Bob": { lengths: ['16"'], isNew: true },
+            "Old Wave": { lengths: ['16"'], isNew: false },
+        });
+    });
+
+    it("gives a card the old price of its cheapest version, when it has one", async () => {
+        await createStyle(owner, {
+            name: "Sale Bob",
+            prices: [9_000_000, 7_000_000],
+            compareAt: [null, 8_500_000],
+        });
+        await createStyle(owner, {
+            name: "Pricier Sale",
+            prices: [6_000_000, 9_000_000],
+            compareAt: [null, 12_000_000],
+        });
+
+        const res = await visitor("/public/styles").expect(200);
+        const was = Object.fromEntries(
+            (res.body.styles as { name: string; compareAtKobo: number | null }[]).map((s) => [
+                s.name,
+                s.compareAtKobo,
+            ]),
+        );
+        expect(was).toEqual({ "Pricier Sale": null, "Sale Bob": 8_500_000 });
     });
 
     it("filters by category, and the shop lists only categories with styles", async () => {
@@ -117,18 +172,6 @@ describe("showroom list", () => {
         ]);
     });
 
-    it("keeps styles ready to ship: more on hand than promised to open orders", async () => {
-        const stocked = await createStyle(owner, { name: "Stocked" });
-        await createStyle(owner, { name: "Empty" });
-        const promised = await createStyle(owner, { name: "Promised" });
-        await setStock(stocked.variants[0]!.id, 2);
-        await setStock(promised.variants[0]!.id, 1);
-        await placeOrder(owner, [{ variantId: promised.variants[0]!.id, quantity: 1 }]).expect(201);
-        expect(names(await visitor("/public/styles?collection=in-stock").expect(200))).toEqual([
-            "Stocked",
-        ]);
-    });
-
     it("ranks best sellers by pieces sold in completed orders", async () => {
         const few = await createStyle(owner, { name: "Few" });
         const many = await createStyle(owner, { name: "Many" });
@@ -145,8 +188,26 @@ describe("showroom list", () => {
         ]);
     });
 
+    it("lists the saved styles still on show, by slug", async () => {
+        const bob = await createStyle(owner, { name: "Saved Bob" });
+        const wave = await createStyle(owner, { name: "Saved Wave" });
+        const hidden = await createStyle(owner, { name: "Saved Draft", status: "DRAFT" });
+        await createStyle(owner, { name: "Not Saved" });
+
+        const res = await visitor(
+            `/public/styles?slugs=${bob.slug},${wave.slug},${hidden.slug},gone-style`,
+        ).expect(200);
+        expect(names(res).sort()).toEqual(["Saved Bob", "Saved Wave"]);
+        await visitor("/public/styles?slugs=").expect(400);
+        await visitor("/public/styles?slugs=Not%20A%20Slug").expect(400);
+        await visitor(`/public/styles?slugs=${bob.slug}&look=everyday`).expect(400);
+        const tooMany = Array.from({ length: 51 }, (_, i) => `style-${i}`).join(",");
+        await visitor(`/public/styles?slugs=${tooMany}`).expect(400);
+    });
+
     it("rejects unknown or combined filters", async () => {
         await visitor("/public/styles?collection=cheap").expect(400);
+        await visitor("/public/styles?collection=in-stock").expect(400);
         await visitor("/public/styles?category=Not%20A%20Slug").expect(400);
         await visitor("/public/styles?collection=new-arrivals&category=bob").expect(400);
     });

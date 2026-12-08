@@ -5,7 +5,9 @@ import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { formatDuration } from "../format-duration";
 import type { Style, StyleCard } from "../shop-schemas";
 import { useCanAutoplay } from "../use-can-autoplay";
+import { useImageLoaded } from "../use-image-loaded";
 import { StageActions } from "./stage-actions";
+import { StageSpinner } from "./stage-spinner";
 import { StageVideo } from "./stage-video";
 import styles from "./style-stage.module.css";
 
@@ -70,8 +72,12 @@ export function StyleStage(props: StyleStageProps) {
     const duration = item?.kind === "VIDEO" ? formatDuration(item.durationSec) : null;
     const slug = hairStyle?.slug ?? card?.slug;
     const savedImage = hairStyle?.media[0]?.cardUrl ?? card?.imageUrl ?? null;
-    // Wide screens show the whole photo, over a blurred copy that fills the frame.
-    const backdrop = item ? (item.kind === "VIDEO" ? item.posterUrl : item.url) : card?.imageUrl;
+    // A blurred copy fills the frame: on wide screens around the whole photo, and
+    // everywhere while the photo loads. The card size is small and usually
+    // already in the browser (the strip, the tiles), so it shows at once.
+    const backdrop = item ? item.cardUrl : card?.imageUrl;
+    const photo = useImageLoaded(item?.kind === "IMAGE" ? item.url : null);
+    const isLoading = !hairStyle || (item?.kind === "IMAGE" && !photo.isLoaded);
 
     let content;
     if (item?.kind === "VIDEO") {
@@ -95,6 +101,7 @@ export function StyleStage(props: StyleStageProps) {
                 width={item.width}
                 height={item.height}
                 fetchPriority="high"
+                {...photo.imgProps}
             />
         );
     } else if (hairStyle) {
@@ -113,7 +120,7 @@ export function StyleStage(props: StyleStageProps) {
         <div
             ref={stageRef}
             className={styles.stage}
-            aria-busy={!hairStyle || undefined}
+            aria-busy={isLoading || undefined}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
             onPointerCancel={() => (swipeStart.current = null)}
@@ -133,6 +140,8 @@ export function StyleStage(props: StyleStageProps) {
                     aria-hidden
                 />
             )}
+            {/* Under the photo, so the photo covers it the moment it paints. */}
+            {isLoading && <StageSpinner />}
             {content}
 
             {position && (

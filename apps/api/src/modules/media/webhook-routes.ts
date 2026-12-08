@@ -1,6 +1,7 @@
 import express, { Router } from "express";
 import { cloudinaryConfig, isGenuineNotification } from "../../lib/cloudinary.js";
 import { logger } from "../../lib/logger.js";
+import { markReviewVideoReady } from "../reviews/review-media-status.js";
 import { markReadyIfConverted } from "./product-media-service.js";
 
 /**
@@ -28,7 +29,9 @@ export function createWebhookRouter(): Router {
         }
         const body = JSON.parse(raw) as { notification_type?: string; public_id?: string };
         if (body.public_id) {
-            const ready = await markReadyIfConverted(body.public_id);
+            const ready =
+                (await markReadyIfConverted(body.public_id)) ||
+                (await markReviewVideoReady(body.public_id));
             logger.info({ type: body.notification_type, ready }, "Cloudinary notification");
         }
         // Always 200 for a genuine notification, so Cloudinary does not retry.

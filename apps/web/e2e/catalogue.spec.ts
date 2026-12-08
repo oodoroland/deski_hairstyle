@@ -8,7 +8,8 @@ import { openStep, signIn } from "./owner";
  */
 test("owner builds a product with two lengths", async ({ page }) => {
     const run = Date.now().toString(36);
-    const categoryName = `Wigs ${run}`;
+    // Typed in title case: the API saves category names that way.
+    const categoryName = `Wigs ${run.toUpperCase()}`;
     const productName = `Bone Straight ${run}`;
 
     await signIn(page, { next: "/dashboard/categories" });

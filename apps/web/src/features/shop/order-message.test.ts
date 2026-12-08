@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderMessage, questionMessage, whatsAppLink } from "./order-message";
+import { orderMessage, questionMessage, savedMessage, whatsAppLink } from "./order-message";
 
 describe("orderMessage", () => {
     it("lists each item with its link, then the total", () => {
@@ -26,6 +26,19 @@ describe("orderMessage", () => {
                 "1 x Edge Control (₦4,500.50)\nhttps://deski.ng/styles/edge-control",
                 "Total: ₦174,500.50",
             ].join("\n\n"),
+        );
+    });
+});
+
+describe("savedMessage", () => {
+    it("lists each saved style with its link, then asks for help", () => {
+        expect(
+            savedMessage("Deski", [
+                { name: "Bob", url: "https://shop.test/styles/bob" },
+                { name: "Wave", url: "https://shop.test/styles/wave" },
+            ]),
+        ).toBe(
+            "Hi Deski, I'm interested in these styles:\n\nBob\nhttps://shop.test/styles/bob\n\nWave\nhttps://shop.test/styles/wave\n\nCan you help me choose?",
         );
     });
 });

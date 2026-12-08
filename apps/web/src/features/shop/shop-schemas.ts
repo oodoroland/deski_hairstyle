@@ -68,13 +68,41 @@ const styleCardSchema = z.object({
     slug: z.string(),
     name: z.string(),
     price: priceRange,
+    /** The cheapest version's old price, shown crossed out; null when not on sale. */
+    compareAtKobo: z.number().nullable().default(null),
     inStock: z.boolean(),
     hasVideo: z.boolean(),
     imageUrl: z.string().nullable(),
+    /** Lengths on sale as the owner typed them ("16\""); empty without a Length option. */
+    lengths: z.array(z.string()).default([]),
+    /** Added in the last 30 days. */
+    isNew: z.boolean().default(false),
 });
 export type StyleCard = z.infer<typeof styleCardSchema>;
 
 export const stylesResponseSchema = z.object({ styles: z.array(styleCardSchema) });
+
+/** An approved customer review for the home row (ADR-027). */
+export const publicReviewSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    quote: z.string(),
+    style: z.object({ name: z.string(), slug: z.string() }).nullable(),
+    media: z
+        .array(
+            z.object({
+                kind: z.enum(["IMAGE", "VIDEO"]),
+                url: z.string(),
+                posterUrl: z.string().nullable(),
+                cardUrl: z.string(),
+                width: z.number(),
+                height: z.number(),
+            }),
+        )
+        .min(1),
+});
+export type PublicReview = z.infer<typeof publicReviewSchema>;
+export const reviewsResponseSchema = z.object({ reviews: z.array(publicReviewSchema) });
 
 export const styleResponseSchema = z.object({
     style: z.object({
@@ -89,6 +117,8 @@ export const styleResponseSchema = z.object({
         price: priceRange,
         media: z.array(mediaSchema),
         previewImageUrl: z.string().nullable(),
+        /** Approved customers wearing it, newest first. */
+        reviews: z.array(publicReviewSchema),
     }),
 });
 export type Style = z.infer<typeof styleResponseSchema>["style"];

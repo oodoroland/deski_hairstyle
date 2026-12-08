@@ -14,7 +14,8 @@
         "db:generate": "prisma generate",
         "owner:create": "tsx src/scripts/create-owner.ts",
         "owner:reset-password": "tsx src/scripts/reset-owner-password.ts",
-        "postinstall": "prisma generate"
+        "postinstall": "prisma generate",
+        "media:demo": "tsx src/scripts/attach-demo-media.ts"
     },
     "devDependencies": {
         "@deski/config": "workspace:*",

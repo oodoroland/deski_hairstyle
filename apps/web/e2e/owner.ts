@@ -1,20 +1,15 @@
 import type { Page } from "@playwright/test";
 
-/** Fails loudly: a silently skipped auth suite is worse than a red one. */
-function requireEnv(name: string): string {
-    const value = process.env[name];
-    if (!value) {
-        throw new Error(`${name} must be set to run the end-to-end suite.`);
-    }
-    return value;
-}
-
+/**
+ * The e2e run's own owner, created by prepare-database.ts in the throwaway
+ * e2e database: not a real account, so the defaults are fine to commit.
+ */
 export const owner = {
-    email: requireEnv("E2E_OWNER_EMAIL"),
-    password: requireEnv("E2E_OWNER_PASSWORD"),
+    email: process.env.E2E_OWNER_EMAIL ?? "owner@deski.test",
+    password: process.env.E2E_OWNER_PASSWORD ?? "e2e-only-owner-password",
 };
 
-export const API_URL = `http://localhost:${process.env.E2E_API_PORT ?? "4000"}`;
+export const API_URL = `http://localhost:${process.env.E2E_API_PORT ?? "4100"}`;
 export const SESSION_COOKIE = /^(__Host-)?deski_session$/;
 
 export async function fillLogin(page: Page, credentials: { email: string; password: string }) {

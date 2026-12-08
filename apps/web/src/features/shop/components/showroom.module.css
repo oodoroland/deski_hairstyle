@@ -1,14 +1,24 @@
-/* Phones: back link, stage, then the panel (swipe the stage for the next
-   style). Room at the bottom for the buy bar. */
+/* Phones: one column. The buy box comes straight after the stage so the name
+   and price are on the first screen; then the other photos and videos, about
+   the style, customer looks, more styles. Room at the bottom for the buy bar. */
 .page {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.layout {
     display: flex;
     flex-direction: column;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
 
 .back {
     display: flex;
     padding: 2px 8px;
+}
+
+/* On phones their parts take their own places in the column. */
+.gallery,
+.side {
+    display: contents;
 }
 
 .stage {
@@ -19,60 +29,120 @@
     order: 1;
 }
 
-/* Wide screens: the panel holds the right side, fixed in place under the
-   header. Back link, stage and strip sit to its left; the stage leaves room
-   for the strip on the first screen. */
+.media {
+    order: 2;
+    padding: 8px 16px 0;
+}
+
+.details {
+    order: 3;
+    margin: 24px 16px 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--shop-line);
+}
+
+.reviews {
+    order: 4;
+    margin: 32px 16px 0;
+}
+
+/* Nothing to show (one photo; no description or features; no looks). */
+.media:empty,
+.details:empty,
+.reviews:empty {
+    display: none;
+}
+
+.strip {
+    margin-top: 16px;
+}
+
+/* Wide screens, two columns that always end together: on the left a slim
+   strip of the style's photos and videos beside the stage; on the right the
+   buy box, then about the style. The stage grows to the height of the right
+   column, and the right column's description is shortened ("Read more"), so
+   neither side is left blank. Customer looks and more styles run full width
+   below. Nothing is pinned and nothing scrolls on its own. */
 @media (min-width: 1024px) {
     .page {
-        --room-height: max(400px, calc(100svh - 420px));
+        padding: 16px 24px 56px;
+    }
+
+    .layout {
         display: grid;
         grid-template-areas:
-            "back panel"
-            "stage panel"
-            "strip panel";
-        grid-template-rows: auto auto 1fr;
+            "back    back"
+            "gallery side"
+            "reviews reviews";
         grid-template-columns: minmax(0, 1fr) 400px;
-        align-items: start;
-        gap: 12px 24px;
-        padding: 16px 24px;
+        gap: 16px 32px;
     }
 
     .back {
         grid-area: back;
         padding: 0;
-        margin: -6px 0 -4px -8px;
+        margin: -6px 0 -8px -8px;
     }
 
+    .gallery {
+        grid-area: gallery;
+        display: flex;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    /* Its height comes from the row (at least this much), never from the
+       photo's own size, so a tall photo cannot push the columns apart. */
     .stage {
-        grid-area: stage;
-        height: var(--room-height);
+        flex: 1;
+        min-width: 0;
+        min-height: clamp(420px, calc(100svh - 280px), 640px);
+        contain: size;
     }
 
-    /* As tall as the screen under the header; a long description scrolls inside it. */
+    .media {
+        order: -1;
+        flex-shrink: 0;
+        width: 84px;
+        padding: 0;
+    }
+
+    .side {
+        grid-area: side;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
     .panel {
-        position: sticky;
-        top: 88px;
-        grid-area: panel;
-        height: calc(100svh - 104px);
-        padding: 24px;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        border: 1px solid var(--shop-line);
-        border-radius: 20px;
-        background: var(--shop-surface);
-        scrollbar-color: var(--shop-line-strong) transparent;
-        scrollbar-width: thin;
+        padding-top: 4px;
+    }
+
+    .details {
+        margin: 24px 0 0;
+    }
+
+    .reviews {
+        grid-area: reviews;
+        margin: 24px 0 0;
+        padding-top: 32px;
+        border-top: 1px solid var(--shop-line);
     }
 
     .strip {
-        grid-area: strip;
-        min-width: 0;
-        padding-top: 4px;
+        margin-top: 40px;
+        padding-top: 32px;
+        border-top: 1px solid var(--shop-line);
     }
 }
 
 @media (min-width: 1200px) {
-    .page {
-        grid-template-columns: minmax(0, 1fr) 420px;
+    .layout {
+        grid-template-columns: minmax(0, 1fr) 440px;
+        gap: 16px 40px;
+    }
+
+    .media {
+        width: 92px;
     }
 }
