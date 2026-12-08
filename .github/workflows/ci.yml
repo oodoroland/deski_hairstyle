@@ -50,6 +50,12 @@ jobs:
         name: End-to-end
         runs-on: ubuntu-latest
         timeout-minutes: 20
+        # Chromium and every system package it needs come preinstalled, so no
+        # run installs them. The tag must match @playwright/test in
+        # apps/web/package.json; Playwright says so clearly when it does not.
+        container:
+            image: mcr.microsoft.com/playwright:v1.65.1-noble
+            options: --ipc=host
         services:
             postgres:
                 image: postgres:18
@@ -57,14 +63,14 @@ jobs:
                     POSTGRES_USER: deski
                     POSTGRES_PASSWORD: ci_password
                     POSTGRES_DB: deski_e2e
-                ports: ["5432:5432"]
                 options: >-
                     --health-cmd "pg_isready -U deski"
                     --health-interval 5s --health-timeout 5s --health-retries 10
         env:
             # Playwright migrates and empties it, and creates the owner
             # (apps/web/e2e/prepare-database.ts).
-            E2E_DATABASE_URL: postgresql://deski:ci_password@localhost:5432/deski_e2e
+            # Inside a job container, a service is reached by its name.
+            E2E_DATABASE_URL: postgresql://deski:ci_password@postgres:5432/deski_e2e
             # Read by the API that Playwright starts (src/lib/env.ts).
             COOKIE_SECURE: "false"
             LOG_LEVEL: warn
@@ -76,7 +82,6 @@ jobs:
                   node-version: 24
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
-            - run: pnpm --filter @deski/web exec playwright install --with-deps chromium
             - run: pnpm --filter @deski/web test:e2e
             - uses: actions/upload-artifact@v4
               if: failure()
