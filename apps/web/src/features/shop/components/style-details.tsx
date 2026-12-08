@@ -43,7 +43,6 @@ export function StyleDetails({
                             {feature}
                         </li>
                     ))}
-                 
                 </ul>
             )}
             {description && (

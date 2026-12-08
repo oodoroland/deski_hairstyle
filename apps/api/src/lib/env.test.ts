@@ -52,9 +52,9 @@ describe("parseEnv", () => {
     it("takes the shop cache settings together or not at all", () => {
         const secret = "a".repeat(32);
         const url = "http://localhost:3000/api/revalidate";
-        expect(parseEnv({ ...valid, SHOP_REVALIDATE_URL: url, REVALIDATE_SECRET: secret })).toMatchObject(
-            { SHOP_REVALIDATE_URL: url, REVALIDATE_SECRET: secret },
-        );
+        expect(
+            parseEnv({ ...valid, SHOP_REVALIDATE_URL: url, REVALIDATE_SECRET: secret }),
+        ).toMatchObject({ SHOP_REVALIDATE_URL: url, REVALIDATE_SECRET: secret });
         expect(() => parseEnv({ ...valid, SHOP_REVALIDATE_URL: url })).toThrow(/together/);
         expect(() => parseEnv({ ...valid, REVALIDATE_SECRET: secret })).toThrow(/together/);
         expect(() =>

@@ -36,10 +36,7 @@ export async function fetchStyles(filter: StyleFilter, signal: AbortSignal): Pro
 }
 
 /** The saved styles still on show, with today's price and stock, in no set order. */
-export async function fetchSavedStyles(
-    slugs: string[],
-    signal: AbortSignal,
-): Promise<StyleCard[]> {
+export async function fetchSavedStyles(slugs: string[], signal: AbortSignal): Promise<StyleCard[]> {
     const query = `?slugs=${slugs.map(encodeURIComponent).join(",")}`;
     return (await getPublic(`/styles${query}`, stylesResponseSchema, signal)).styles;
 }

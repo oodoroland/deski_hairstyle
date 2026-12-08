@@ -19,9 +19,15 @@ describe("sendRefresh", () => {
     });
 
     it("never throws when the web is down or refuses", async () => {
-        vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("ECONNREFUSED"))));
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => Promise.reject(new Error("ECONNREFUSED"))),
+        );
         await expect(sendRefresh(target)).resolves.toBeUndefined();
-        vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 401 })));
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => new Response(null, { status: 401 })),
+        );
         await expect(sendRefresh(target)).resolves.toBeUndefined();
     });
 });

@@ -2,6 +2,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { env } from "@/lib/env";
+import { serverEnv } from "@/lib/server-env";
 import { z } from "zod";
 import {
     reviewsResponseSchema,
@@ -26,10 +27,11 @@ import { filterQuery, type StyleFilter } from "./style-filter";
  * build, which then needs the API and caches the shop as it was at build time.
  */
 const REVALIDATE_SECONDS = 60;
+const API_URL = serverEnv.API_INTERNAL_URL ?? env.NEXT_PUBLIC_API_URL;
 
 async function getPublic<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>> {
     await connection();
-    const response = await fetch(`${env.NEXT_PUBLIC_API_URL}/public${path}`, {
+    const response = await fetch(`${API_URL}/public${path}`, {
         headers: { Accept: "application/json" },
         next: { revalidate: REVALIDATE_SECONDS, tags: [SHOP_CACHE_TAG] },
         signal: AbortSignal.timeout(10_000),

@@ -25,7 +25,7 @@ const bob: StyleCard = {
     compareAtKobo: null,
     inStock: true,
     hasVideo: false,
-    lengths: ["12\""],
+    lengths: ['12"'],
     isNew: false,
     imageUrl: null,
 };

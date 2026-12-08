@@ -1,0 +1,94 @@
+# Deski in production: Postgres, the API and the web app, as one Compose project
+# beside the server's other products. Nothing here is reachable from outside:
+# API and web listen on 127.0.0.1 only, and the server's reverse proxy (nginx)
+# forwards the two domains to them. Postgres has no published port at all.
+#
+# Run from this folder via ./deploy.sh (see README.md). Settings:
+#   .env      image tag and ports (not secret)
+#   db.env    Postgres user and password
+#   api.env   API settings and secrets
+#   web.env   web server settings and secrets
+name: deski
+
+x-hardened: &hardened
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs: [/tmp:size=64m]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    logging:
+        driver: json-file
+        options: { max-size: 10m, max-file: "5" }
+
+services:
+    db:
+        image: postgres:18.7-trixie
+        restart: unless-stopped
+        env_file: db.env
+        volumes:
+            - db_data:/var/lib/postgresql
+        networks: [data]
+        shm_size: 128m
+        security_opt: [no-new-privileges:true]
+        # The entrypoint starts as root, fixes data folder ownership, then
+        # switches to the postgres user: these are the rights that needs.
+        cap_drop: [ALL]
+        cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+        mem_limit: 512m
+        healthcheck:
+            test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        logging:
+            driver: json-file
+            options: { max-size: 10m, max-file: "5" }
+
+    # Run by deploy.sh before each release (`docker compose run --rm migrate`).
+    migrate:
+        <<: *hardened
+        image: ${IMAGE_PREFIX}/deski-api-migrate:${DESKI_TAG:?set DESKI_TAG in .env}
+        restart: "no"
+        profiles: [release]
+        env_file: api.env
+        networks: [data]
+        mem_limit: 512m
+        depends_on:
+            db: { condition: service_healthy }
+
+    api:
+        <<: *hardened
+        image: ${IMAGE_PREFIX}/deski-api:${DESKI_TAG:?set DESKI_TAG in .env}
+        env_file: api.env
+        ports: ["127.0.0.1:${API_PORT:-4010}:4000"]
+        # data: reaches Postgres. edge: reached by the web server, and out to
+        # Cloudinary.
+        networks: [data, edge]
+        mem_limit: 512m
+        depends_on:
+            db: { condition: service_healthy }
+
+    web:
+        <<: *hardened
+        image: ${IMAGE_PREFIX}/deski-web:${DESKI_TAG:?set DESKI_TAG in .env}
+        env_file: web.env
+        ports: ["127.0.0.1:${WEB_PORT:-3010}:3000"]
+        tmpfs:
+            - /tmp:size=64m
+            # Next's page and fetch cache: lost on restart, which only means a
+            # few fresh requests to the API.
+            - /app/apps/web/.next/cache:size=256m,uid=1000,gid=1000
+        networks: [edge]
+        mem_limit: 768m
+        depends_on:
+            api: { condition: service_healthy }
+
+networks:
+    # No route to the internet: only the API and the migrate step share it with Postgres.
+    data:
+        internal: true
+    edge: {}
+
+volumes:
+    db_data:

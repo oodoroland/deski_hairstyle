@@ -54,7 +54,10 @@ export async function listStyles(filter: StyleFilter, now = new Date()) {
                   }),
               );
 
-    console.log(">>>>>>>>>>>>>>>>", rows.map((row) => row));      
+    console.log(
+        ">>>>>>>>>>>>>>>>",
+        rows.map((row) => row),
+    );
     return rows.map((row) => toStyleCard(row, ctx));
 }
 

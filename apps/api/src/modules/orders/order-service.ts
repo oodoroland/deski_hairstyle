@@ -43,6 +43,7 @@ async function holdStock(tx: Prisma.TransactionClient, item: Item, variant: Vari
  *   changes never alter it.
  */
 export async function createOrder(input: OrderCreate) {
+ 
     const row = await prisma.$transaction(async (tx) => {
         const variants = await tx.productVariant.findMany({
             where: { id: { in: input.items.map((item) => item.variantId) } },
@@ -56,6 +57,7 @@ export async function createOrder(input: OrderCreate) {
             },
         });
         const byId = new Map(variants.map((variant) => [variant.id, variant]));
+
         input.items.forEach((item, index) => {
             const variant = byId.get(item.variantId);
             if (!variant) {

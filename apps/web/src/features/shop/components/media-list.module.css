@@ -70,12 +70,7 @@
 
 /* Shimmers while its photo loads; the photo then fades in over it. */
 .thumb:has(img:not([data-loaded])) {
-    background: linear-gradient(
-            100deg,
-            transparent 30%,
-            var(--shop-raised) 50%,
-            transparent 70%
-        )
+    background: linear-gradient(100deg, transparent 30%, var(--shop-raised) 50%, transparent 70%)
         var(--shop-surface);
     background-size: 200% 100%;
     animation: shimmer 1.2s linear infinite;

@@ -56,8 +56,7 @@ const listQuerySchema = z
     })
     .refine(
         (query) =>
-            [query.collection, query.category, query.look, query.slugs].filter(Boolean).length <=
-            1,
+            [query.collection, query.category, query.look, query.slugs].filter(Boolean).length <= 1,
         "Filter by one thing at a time.",
     );
 
