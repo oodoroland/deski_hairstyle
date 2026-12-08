@@ -1,3 +1,12 @@
 packages:
     - "apps/*"
     - "packages/*"
+
+# Security fixes for packages that a dependency pins to an older version.
+# Remove each once that dependency has caught up.
+overrides:
+    # @prisma/config 7.10.1 pins 3.20.0 (CVE-2026-121707, fixed in 3.22.1).
+    effect: 3.22.1
+    # argon2 (via cross-env) and Prisma (via foreground-child) bring 7.0.6
+    # (CVE-2026-137197, -137198, -137199; fixed in 7.1.1).
+    cross-spawn: 7.1.1
