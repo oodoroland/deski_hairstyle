@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { priceLabel } from "./price-label";
+import { siteOrigin } from "./site-origin";
 import type { Shop, Style, StyleCard } from "./shop-schemas";
 
 /** Plain text from the owner's description, for link previews. */
@@ -11,17 +11,6 @@ function summary(html: string, max = 160): string {
         .replace(/\s+/g, " ")
         .trim();
     return text.length > max ? `${text.slice(0, max - 3).trimEnd()}...` : text;
-}
-
-/**
- * The address the shopper used (behind the proxy, from its forwarded headers),
- * so preview and canonical links carry the shop's real domain.
- */
-async function siteOrigin(): Promise<URL | null> {
-    const list = await headers();
-    const host = list.get("x-forwarded-host") ?? list.get("host");
-    const protocol = list.get("x-forwarded-proto") ?? "https";
-    return host && URL.canParse(`${protocol}://${host}`) ? new URL(`${protocol}://${host}`) : null;
 }
 
 /** What WhatsApp, Instagram and search engines show for a shared style link. */
@@ -76,9 +65,13 @@ export async function stylesMetadata(shop: Shop, first: StyleCard | null): Promi
     };
 }
 
-/** The shop's home page: its name and tagline. */
+/** The home hero, cropped to the 1200 by 630 that link previews expect. */
+const HOME_SHARE_IMAGE = { url: "/home/share.jpg", width: 1200, height: 630 };
+
+/** The shop's home page: its name, tagline and hero photo. */
 export async function homeMetadata(shop: Shop): Promise<Metadata> {
     const description = shop.tagline || `Hair styles from ${shop.name}, in photos and video.`;
+    const images = [{ ...HOME_SHARE_IMAGE, alt: shop.name }];
     return {
         metadataBase: await siteOrigin(),
         title: { absolute: shop.name },
@@ -90,6 +83,8 @@ export async function homeMetadata(shop: Shop): Promise<Metadata> {
             title: shop.name,
             description,
             url: "/",
+            images,
         },
+        twitter: { card: "summary_large_image", title: shop.name, description, images },
     };
 }
