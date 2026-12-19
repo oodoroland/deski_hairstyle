@@ -11,9 +11,16 @@
     flex-direction: column;
     gap: 24px;
     overflow-y: auto;
+    /* Still scrolls on short screens; the bar itself only adds noise here. */
+    scrollbar-width: none;
     padding: 24px 16px;
     border-right: 1px solid var(--color-border);
     background: var(--color-surface-tinted);
+}
+
+.sidebar::-webkit-scrollbar,
+.nav::-webkit-scrollbar {
+    display: none;
 }
 
 .brand {
@@ -93,9 +100,41 @@
     /* Read by bars that must reach the edges of the scrolling area (product form). */
     --main-padding-block: 32px;
     --main-padding-inline: clamp(16px, 4vw, 48px);
+    /* Containing block for absolute children (screen-reader-only labels): without it
+       they are placed against the page, below the fold, and the whole page scrolls. */
+    position: relative;
     min-width: 0;
     overflow-y: auto;
     padding: var(--main-padding-block) var(--main-padding-inline);
+}
+
+/* Short screens (laptops at 125 to 150% display scaling): tighten the sidebar so
+   every section and Sign out fit without scrolling. */
+@media (min-width: 861px) and (max-height: 760px) {
+    .sidebar {
+        gap: 12px;
+        padding-block: 16px;
+    }
+
+    .brand {
+        min-height: 40px;
+    }
+
+    .logo {
+        max-height: 40px;
+    }
+
+    .nav {
+        gap: 2px;
+    }
+
+    .link {
+        padding-block: 7px;
+    }
+
+    .main {
+        --main-padding-block: 24px;
+    }
 }
 
 @media (max-width: 860px) {
@@ -120,6 +159,7 @@
         order: 3;
         width: 100%;
         overflow-x: auto;
+        scrollbar-width: none;
     }
 
     .account {
